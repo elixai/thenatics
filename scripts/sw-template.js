@@ -12,15 +12,38 @@ const SCOPE = self.registration.scope;
 const abs = (p) => new URL(p, SCOPE).href;
 const isMedia = (url) => url.startsWith(abs('media/'));
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(SHELL);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Fetch and store one file, retrying twice: hosts can answer a burst with a one-off 503. */
+async function store(cache, url) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
       // cache: 'reload' skips the browser's HTTP cache, so a new version stores new files.
-      await cache.addAll(PRECACHE.map((p) => new Request(abs(p), { cache: 'reload' })));
-      await self.skipWaiting();
-    })(),
-  );
+      const res = await fetch(new Request(url, { cache: 'reload' }));
+      if (res.ok) return cache.put(url, res);
+    } catch {}
+    await sleep(500 * (attempt + 1));
+  }
+  throw new Error(`could not save ${url}`);
+}
+
+/** Save every listed file not saved yet, four at a time. Returns how many are still missing. */
+async function fillShell() {
+  const cache = await caches.open(SHELL);
+  const queue = [];
+  for (const p of PRECACHE) if (!(await cache.match(abs(p), { ignoreVary: true }))) queue.push(abs(p));
+  let missing = 0;
+  const worker = async () => {
+    for (let url; (url = queue.shift()); ) await store(cache, url).catch(() => missing++);
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  return missing;
+}
+
+// A file that fails during install doesn't block the update; later visits fill the gaps.
+let topUp = null;
+self.addEventListener('install', (event) => {
+  event.waitUntil(fillShell().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -37,8 +60,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || !req.url.startsWith(SCOPE)) return;
-  if (req.mode === 'navigate') event.respondWith(page(req));
-  else if (isMedia(req.url)) event.respondWith(clip(req, event));
+  if (req.mode === 'navigate') {
+    event.respondWith(page(req));
+    topUp ??= fillShell().then((missing) => {
+      if (missing) topUp = null; // try again on a later visit
+    });
+    event.waitUntil(topUp);
+  } else if (isMedia(req.url)) event.respondWith(clip(req, event));
   else event.respondWith(asset(req));
 });
 

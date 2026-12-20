@@ -25,11 +25,11 @@ const files = (await walk(DIST))
 // Pages are requested as directories ("programs/x/"), so list them that way.
 const urls = files.map((p) => (p === 'index.html' ? '' : p.endsWith('/index.html') ? p.slice(0, -'index.html'.length) : p));
 
-const hash = createHash('sha256');
+const template = await readFile('scripts/sw-template.js', 'utf8');
+const hash = createHash('sha256').update(template);
 for (const f of files) hash.update(f).update(await readFile(join(DIST, f)));
 const version = hash.digest('hex').slice(0, 12);
 
-const template = await readFile('scripts/sw-template.js', 'utf8');
 const sw = template.replace("'__VERSION__'", JSON.stringify(version)).replace('__PRECACHE__', JSON.stringify(urls));
 await writeFile(join(DIST, 'sw.js'), sw);
 console.log(`sw: ${urls.length} files saved for offline use, version ${version}`);
