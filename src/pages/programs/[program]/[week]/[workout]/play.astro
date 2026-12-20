@@ -221,7 +221,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     transition: background 0.3s;
   }
   .segbar .done {
-    background: #1c1c1c;
+    background: var(--accent);
   }
   .segbar .current {
     background: #9a9a9a;
@@ -348,13 +348,13 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     inset: 0;
     background: #fff;
   }
+  /* Fills from the top as the rest runs out. The gradient spans the whole screen (light green at
+     the top, full green at the bottom) and is revealed by clipping, so it doesn't squash. */
   .p-rest__fill {
     position: absolute;
     inset: 0;
-    background: var(--rest-fill);
-    transform-origin: top;
-    transform: scaleY(0);
-    will-change: transform;
+    background: linear-gradient(to bottom, var(--accent-soft), var(--accent));
+    clip-path: inset(0 0 100% 0);
   }
   .p-rest__content {
     position: relative;
@@ -366,7 +366,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   .p-rest__label {
     font-size: 1.2rem;
     font-weight: 600;
-    color: var(--text-2);
+    color: var(--text);
   }
   .p-rest__num {
     font-size: 6rem;
@@ -419,7 +419,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     width: min(100%, 480px);
     padding: 0 var(--pad) calc(18px + var(--safe-bottom));
     border-radius: 24px 24px 0 0;
-    background: var(--surface);
+    background: rgb(240 240 240 / 0.85);
     box-shadow: 0 -2px 12px rgb(0 0 0 / 0.06);
     z-index: 10;
     /* The whole sheet is a swipe-up area. */

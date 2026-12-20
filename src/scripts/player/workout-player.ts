@@ -427,7 +427,8 @@ class WorkoutPlayer extends HTMLElement {
       const spent = stepElapsedMs(s, now);
       const total = spent + (left ?? 0);
       const fill = total > 0 ? spent / total : 1;
-      this.el.fill.style.transform = reducedMotion() ? 'scaleY(0)' : `scaleY(${Math.min(1, fill)})`;
+      const hidden = reducedMotion() ? 100 : (1 - Math.min(1, fill)) * 100;
+      this.el.fill.style.clipPath = `inset(0 0 ${hidden.toFixed(2)}% 0)`;
       this.tick(secs, s.status === 'running');
     }
   }
