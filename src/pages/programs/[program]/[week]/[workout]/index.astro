@@ -151,7 +151,7 @@ const mediaFor = (slug: string) => exerciseMedia(slug);
     slugs.map((slug) => {
       const ex = exerciseById.get(slug)!;
       return (
-        <dialog class="sheet-dialog ex-dialog" id={`ex-${slug}`} aria-label={ex.data.name}>
+        <dialog class="sheet-dialog ex-dialog" id={`ex-${slug}`} aria-label={ex.data.name} tabindex="-1">
           <button class="sheet-dialog__handle" type="button" data-close aria-label="Close" />
           <div class="ex-dialog__media">
             <ExerciseMedia media={mediaFor(slug)} name={ex.data.name} />

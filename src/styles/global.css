@@ -83,6 +83,22 @@ button {
   outline-offset: 2px;
 }
 
+/* Sheets and dialogs take focus themselves when they open: no outline on them. */
+dialog:focus,
+dialog:focus-visible {
+  outline: none;
+}
+
+/* Sheet handles: no blue outline; keyboard focus darkens the grab bar instead. */
+.sheet-dialog__handle:focus-visible,
+.p-sheet__handle:focus-visible {
+  outline: none;
+}
+.sheet-dialog__handle:focus-visible::before,
+.p-sheet__handle:focus-visible::before {
+  background: #8f8f8f !important;
+}
+
 h1,
 h2,
 h3,

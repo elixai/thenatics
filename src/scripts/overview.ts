@@ -2,6 +2,7 @@ import { loadSettings, saveSettings, type Settings } from '../lib/settings';
 import { finishedWorkoutIds } from '../lib/progress-store';
 import { toast } from './toast';
 import { onSwipe } from './swipe';
+import { openDialog } from './dialog';
 
 // Toggles: Warm-up and Auto-Toggle Exercise, saved on the phone.
 const settings = loadSettings();
@@ -37,7 +38,8 @@ document.querySelector('[data-share]')?.addEventListener('click', async () => {
 // Exercise sheets: open from the list, close by handle, backdrop tap or Escape.
 document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    (document.getElementById(btn.dataset.open!) as HTMLDialogElement | null)?.showModal();
+    const dialog = document.getElementById(btn.dataset.open!) as HTMLDialogElement | null;
+    if (dialog) openDialog(dialog);
   });
 });
 document.querySelectorAll<HTMLDialogElement>('dialog.sheet-dialog').forEach((dialog) => {

@@ -127,7 +127,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       </div>
     </footer>
 
-    <dialog class="sheet-dialog p-queue" data-el="queue" aria-labelledby="queue-title">
+    <dialog class="sheet-dialog p-queue" data-el="queue" aria-labelledby="queue-title" tabindex="-1">
       <div class="p-queue__top" data-el="queueTop">
         <button class="sheet-dialog__handle" type="button" data-act="closeQueue" aria-label="Close"></button>
         <h2 id="queue-title" data-el="queueTitle">Remaining exercises</h2>
@@ -136,7 +136,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       <ol data-el="queueList"></ol>
     </dialog>
 
-    <dialog class="p-confirm" data-el="confirm" aria-labelledby="confirm-title">
+    <dialog class="p-confirm" data-el="confirm" aria-labelledby="confirm-title" tabindex="-1">
       <h2 id="confirm-title">End this workout?</h2>
       <p>Exercises you completed are saved to your history.</p>
       <div class="p-confirm__actions">

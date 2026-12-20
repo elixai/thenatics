@@ -16,6 +16,7 @@ import type { Block, ExerciseInfo, Step, Timeline } from '../../lib/types';
 import { Sound } from './sound';
 import { ScreenWake } from './screen-wake';
 import { onSwipe } from '../swipe';
+import { openDialog } from '../dialog';
 
 interface PlayerData {
   workoutId: string;
@@ -514,7 +515,7 @@ class WorkoutPlayer extends HTMLElement {
     });
 
     this.el.queueTitle.textContent = `Remaining exercises (${remaining})`;
-    dialog.showModal();
+    openDialog(dialog);
   }
 
   // ---------- input ----------
@@ -575,7 +576,7 @@ class WorkoutPlayer extends HTMLElement {
         break;
       case 'exit':
         if (this.state.status === 'idle' || this.state.status === 'complete') location.href = this.data.overviewUrl;
-        else (this.el.confirm as HTMLDialogElement).showModal();
+        else openDialog(this.el.confirm as HTMLDialogElement);
         break;
       case 'keep':
         (this.el.confirm as HTMLDialogElement).close();
