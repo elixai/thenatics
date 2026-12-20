@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import TopBar from '../components/TopBar.astro';
+import Icon from '../components/Icon.astro';
+import { levelLabel, loadCatalog, programWorkoutCount } from '../lib/catalog';
+import { programPath, url } from '../lib/paths';
+
+const { programs } = await loadCatalog();
+const levels = ['beginner', 'intermediate', 'advanced'] as const;
+const byLevel = (level: (typeof levels)[number]) =>
+  programs.filter((p) => p.data.level === level).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="Programs">
+  <TopBar title="Thenatics" subtitle="Programs" />
+  <main class="home">
+    {
+      levels.map((level) => {
+        const list = byLevel(level);
+        return (
+          <section class="home-level">
+            <h2>{levelLabel[level]}</h2>
+            {list.length ? (
+              <ul>
+                {list.map((p) => (
+                  <li>
+                    <a class="home-card" href={programPath(p.id)}>
+                      <span class="home-card__meta">
+                        <span class="chip">{p.data.category}</span>
+                        <span>
+                          {p.data.weeks.length} weeks · {programWorkoutCount(p)} workouts
+                        </span>
+                      </span>
+                      <strong>{p.data.title}</strong>
+                      {p.data.summary && <span class="home-card__summary">{p.data.summary}</span>}
+                      <span class="home-card__go">
+                        <Icon name="chevron" />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="home-soon">Coming later.</p>
+            )}
+          </section>
+        );
+      })
+    }
+    <nav class="home-links">
+      <a href={url('heatmap/')}>Personal heatmap</a>
+      <a href={url('settings/')}>History backup</a>
+    </nav>
+  </main>
+</Base>
+
+<style>
+  .home {
+    padding: 8px var(--pad) calc(40px + var(--safe-bottom));
+  }
+  .home-level {
+    margin-top: 22px;
+  }
+  .home-level h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  .home-level ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .home-card {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding: 18px 52px 18px 18px;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .home-card__meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-2);
+    font-size: 0.9rem;
+  }
+  .home-card strong {
+    font-size: 1.25rem;
+  }
+  .home-card__summary {
+    color: var(--text-2);
+  }
+  .home-card__go {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    translate: 0 -50%;
+    width: 24px;
+  }
+  .home-soon {
+    color: var(--text-3);
+  }
+  .home-links {
+    display: flex;
+    gap: 18px;
+    margin-top: 32px;
+    font-size: 0.95rem;
+  }
+  .home-links a {
+    text-decoration: underline;
+    color: var(--text-2);
+  }
+</style>

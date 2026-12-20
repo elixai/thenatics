@@ -1,0 +1,452 @@
+---
+import Base from '../../../../../layouts/Base.astro';
+import TopBar from '../../../../../components/TopBar.astro';
+import Icon from '../../../../../components/Icon.astro';
+import BodyMap from '../../../../../components/BodyMap.astro';
+import EquipmentIcon from '../../../../../components/EquipmentIcon.astro';
+import ExerciseMedia from '../../../../../components/ExerciseMedia.astro';
+import {
+  levelLabel,
+  loadCatalog,
+  programWorkoutCount,
+  workoutEquipment,
+  workoutExercises,
+  workoutMuscles,
+} from '../../../../../lib/catalog';
+import { exerciseMedia } from '../../../../../lib/media';
+import { formatRest, formatShortDuration, formatWork } from '../../../../../lib/format';
+import { playPath, programPath, url } from '../../../../../lib/paths';
+
+export async function getStaticPaths() {
+  const { workouts } = await loadCatalog();
+  return workouts.map((w) => ({
+    params: { program: w.data.program, week: `week-${w.data.week}`, workout: w.data.slug },
+    props: { id: w.id },
+  }));
+}
+
+const { id } = Astro.props;
+const { workoutById, exerciseById, programs, equipmentById, muscleById } = await loadCatalog();
+const workout = workoutById.get(id)!;
+const program = programs.find((p) => p.id === workout.data.program)!;
+const { title, week, blocks } = workout.data;
+const total = programWorkoutCount(program);
+const muscles = workoutMuscles(workout, exerciseById);
+const equipment = workoutEquipment(workout, exerciseById);
+const slugs = workoutExercises(workout);
+
+// Hero: the first exercise of the first main round (falls back to the first exercise).
+const heroSlug = blocks.find((b) => b.kind === 'round')?.items[0]?.exercise ?? slugs[0];
+const hero = exerciseById.get(heroSlug)!;
+const mediaFor = (slug: string) => exerciseMedia(slug);
+---
+
+<Base title={`${title} · Week ${week}`} description={`${program.data.title}, week ${week}: ${title}.`}>
+  <TopBar title="Training" subtitle="Program" backHref={programPath(program.id)} share />
+
+  <main class="ov" data-workout={id}>
+    <section class="ov-summary">
+      <div class="ov-summary__row">
+        <span class="chip">{levelLabel[program.data.level]}</span>
+        <span data-progress data-program={program.id} data-total={total}>0/{total} Workouts Done</span>
+      </div>
+      <p class="ov-week">Week {week}</p>
+      <h1 class="ov-title">{title}</h1>
+    </section>
+
+    <section class="ov-setting">
+      <label>
+        <span>Warm-up</span>
+        <input type="checkbox" role="switch" data-setting="warmup" checked />
+      </label>
+    </section>
+    <section class="ov-setting">
+      <label>
+        <span>Auto-Toggle Exercise</span>
+        <input type="checkbox" role="switch" data-setting="autoAdvance" checked />
+      </label>
+    </section>
+
+    <section class="ov-hero" aria-label={`${hero.data.name} preview`}>
+      <ExerciseMedia media={mediaFor(heroSlug)} name={hero.data.name} eager />
+    </section>
+
+    {
+      equipment.length > 0 && (
+        <section class="ov-equip">
+          <h2>Required Equipment</h2>
+          <div class="ov-equip__icons pill">
+            {equipment.map((e) => (
+              <>
+                <button class="ov-equip__btn" type="button" popovertarget={`eq-${e.id}`} aria-label={equipmentById.get(e.id)?.name}>
+                  <EquipmentIcon icon={equipmentById.get(e.id)?.icon ?? e.id} />
+                </button>
+                <div class="ov-pop" id={`eq-${e.id}`} popover>
+                  <strong>{equipmentById.get(e.id)?.name}</strong>
+                  <span>Used in {e.exercises.join(', ')}</span>
+                </div>
+              </>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="ov-heat">
+      <BodyMap highlight={muscles} class="ov-heat__map" />
+      <a class="ov-heat__link pill" href={url('heatmap/')}>
+        <span>Personal Heatmap</span>
+        <span class="ov-heat__arrow"><Icon name="arrow" /></span>
+      </a>
+    </section>
+    <p class="visually-hidden">Muscles worked: {muscles.map((m) => muscleById.get(m)?.name ?? m).join(', ')}.</p>
+
+    <section class="ov-blocks" aria-label="Workout plan">
+      {
+        blocks.map((block) => (
+          <>
+            <div class="ov-block" data-block-kind={block.kind}>
+              <div class="ov-block__head pill">
+                <h2>{block.title}</h2>
+                <span>{block.sets} {block.sets === 1 ? 'Set' : 'Sets'}</span>
+              </div>
+              <ul class="ov-items">
+                {block.items.map((item) => {
+                  const ex = exerciseById.get(item.exercise)!;
+                  return (
+                    <li>
+                      <button class="ov-item" type="button" data-open={`ex-${item.exercise}`}>
+                        <span class="ov-item__thumb">
+                          <ExerciseMedia media={mediaFor(item.exercise)} name={ex.data.name} variant="thumb" />
+                        </span>
+                        <span class="ov-item__text">
+                          <strong>{ex.data.name}</strong>
+                          <span>
+                            {formatWork(item.work)} • {formatRest(item.rest)}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            {block.restAfterBlock ? (
+              <div class="ov-rest pill" data-block-kind={block.kind}>
+                <span>Rest</span>
+                <span>{formatShortDuration(block.restAfterBlock)}</span>
+              </div>
+            ) : null}
+          </>
+        ))
+      }
+    </section>
+
+    <div class="ov-cta">
+      <a class="cta" href={playPath(program.id, week, workout.data.slug)}>Start Workout</a>
+    </div>
+  </main>
+
+  {
+    slugs.map((slug) => {
+      const ex = exerciseById.get(slug)!;
+      return (
+        <dialog class="sheet-dialog ex-dialog" id={`ex-${slug}`} aria-label={ex.data.name}>
+          <button class="sheet-dialog__handle" type="button" data-close aria-label="Close" />
+          <div class="ex-dialog__media">
+            <ExerciseMedia media={mediaFor(slug)} name={ex.data.name} />
+          </div>
+          <div class="ex-dialog__body">
+            <h2>{ex.data.name}</h2>
+            <ul class="ex-dialog__tags">
+              {ex.data.muscles.map((m) => (
+                <li>{muscleById.get(m)?.name ?? m}</li>
+              ))}
+              {ex.data.equipment.map((q) => (
+                <li class="eq">{equipmentById.get(q)?.name ?? q}</li>
+              ))}
+            </ul>
+          </div>
+        </dialog>
+      );
+    })
+  }
+
+  <script>
+    import '../../../../../scripts/overview';
+  </script>
+</Base>
+
+<style>
+  .ov {
+    padding-bottom: calc(120px + var(--safe-bottom));
+  }
+
+  .ov-summary {
+    padding: 28px var(--pad) 18px;
+    background: var(--bg);
+  }
+  .ov-summary__row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 1.15rem;
+    color: var(--text);
+  }
+  .ov-week {
+    margin-top: 16px;
+    color: var(--text-2);
+    font-size: 1.15rem;
+  }
+  .ov-title {
+    margin-top: 6px;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .ov-setting {
+    background: var(--surface);
+    border-bottom: 8px solid var(--bg);
+  }
+  .ov-setting label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px var(--pad);
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  /* iOS-style switch on a native checkbox */
+  input[role='switch'] {
+    appearance: none;
+    flex: none;
+    width: 64px;
+    height: 34px;
+    border-radius: 17px;
+    background: #d4d4d4;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  input[role='switch']::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+    transition: translate 0.2s;
+  }
+  input[role='switch']:checked {
+    background: var(--accent-soft);
+  }
+  input[role='switch']:checked::after {
+    translate: 30px 0;
+    background: var(--accent);
+    box-shadow: none;
+  }
+
+  .ov-hero {
+    margin-top: 24px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #d6d6d6;
+    view-transition-name: workout-media;
+  }
+
+  .ov-equip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px var(--pad);
+  }
+  .ov-equip h2 {
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--text-2);
+  }
+  .ov-equip__icons {
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    background: #ececec;
+  }
+  .ov-equip__btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #8e8e8e;
+    color: #fff;
+    display: grid;
+    place-items: center;
+  }
+  .ov-equip__btn svg {
+    width: 30px;
+    height: 30px;
+  }
+  .ov-pop {
+    margin: 0;
+    inset: auto;
+    position-area: bottom span-left;
+    max-width: 260px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 14px;
+    background: #1c1c1c;
+    color: #fff;
+    font-size: 0.9rem;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  }
+  .ov-pop strong {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .ov-heat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px var(--pad) 0;
+    padding: 12px 16px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: #ececec;
+  }
+  .ov-heat :global(.ov-heat__map) {
+    width: 132px;
+    flex: none;
+  }
+  .ov-heat__link {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 6px 6px 22px;
+    background: #f6f6f6;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+  .ov-heat__arrow {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #fff;
+    display: grid;
+    place-items: center;
+  }
+  .ov-heat__arrow :global(svg) {
+    width: 26px;
+  }
+
+  .ov-blocks {
+    margin: 0 var(--pad);
+    padding: 16px 0 8px;
+    background: #ececec;
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .ov-block {
+    margin: 0 0 14px;
+    background: #ececec;
+  }
+  .ov-block__head,
+  .ov-rest {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 6px;
+    padding: 12px 22px;
+  }
+  .ov-block__head h2 {
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+  .ov-block__head span,
+  .ov-rest span:last-child {
+    font-size: 0.95rem;
+  }
+  .ov-rest {
+    margin-bottom: 14px;
+    font-size: 1.15rem;
+  }
+  .ov-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ov-items li + li {
+    border-top: 1px solid var(--line);
+  }
+  .ov-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 14px;
+    text-align: left;
+  }
+  .ov-item__thumb {
+    width: 80px;
+    height: 80px;
+    flex: none;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #d6d6d6;
+  }
+  .ov-item__thumb :global(.ph) {
+    font-size: 1.2rem;
+  }
+  .ov-item__text strong {
+    display: block;
+    font-weight: 500;
+    font-size: 1.1rem;
+  }
+  .ov-item__text span {
+    color: var(--text-2);
+    font-size: 0.88rem;
+  }
+
+  .ov-cta {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
+    width: min(100%, 480px);
+    padding: 12px var(--pad) calc(16px + var(--safe-bottom));
+    z-index: 30;
+  }
+
+  .ex-dialog__media {
+    aspect-ratio: 1;
+    margin: 0 var(--pad);
+    border-radius: 18px;
+    overflow: hidden;
+    background: #d6d6d6;
+  }
+  .ex-dialog__body {
+    padding: 16px var(--pad) 0;
+  }
+  .ex-dialog__body h2 {
+    font-size: 1.35rem;
+  }
+  .ex-dialog__tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+  .ex-dialog__tags li {
+    padding: 6px 12px;
+    border-radius: var(--pill);
+    background: var(--card);
+    font-size: 0.9rem;
+  }
+  .ex-dialog__tags li.eq {
+    background: #1c1c1c;
+    color: #fff;
+  }
+</style>

@@ -1,0 +1,24 @@
+# No Equipment Home Beginner · Week 1 · Day 1
+title: Upper Body
+slug: upper-body
+program: no-equipment-home-beginner
+week: 1
+day: 1
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: hand-walks, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: butterflies, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: incline-diamond-push-ups, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: decline-push-up, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: shoulder-taps, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: pike-push-up, work: { type: reps, reps: 10 }, rest: 45 }

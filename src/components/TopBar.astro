@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  backHref?: string;
+  share?: boolean;
+}
+const { title, subtitle, backHref, share = false } = Astro.props;
+---
+
+<header class="topbar">
+  {
+    backHref ? (
+      <a class="icon-btn" href={backHref} aria-label="Back">
+        <Icon name="back" />
+      </a>
+    ) : (
+      <span />
+    )
+  }
+  <div class="topbar__title">
+    <strong>{title}</strong>
+    {subtitle && <span>{subtitle}</span>}
+  </div>
+  {
+    share ? (
+      <button class="icon-btn" type="button" data-share aria-label="Share this workout">
+        <Icon name="share" />
+      </button>
+    ) : (
+      <span />
+    )
+  }
+</header>

@@ -1,0 +1,122 @@
+# Thenatics
+
+Mobile-first calisthenics programs: a static Astro + Markdown site with a workout overview and a
+full-screen workout player. Progress is stored only on the phone (IndexedDB).
+
+**Status:** Phase 0 (foundations) and Phase 1 (one workout end to end) are done:
+No Equipment Home Beginner → Week 1 → Upper Body has a working overview page and player.
+
+## Requirements
+
+- Node 22 or newer
+- A GitHub Pro or Team account (needed to publish GitHub Pages from a private repository)
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm install` | Install dependencies |
+| `npm run dev` | Process GIFs, then start the dev server at http://localhost:4321 |
+| `npm test` | Run the timeline and player tests (Vitest) |
+| `npm run typecheck` | TypeScript check |
+| `npm run media` | Turn GIFs in `media/gifs/` into posters and WebP copies |
+| `npm run build` | `media` + production build into `dist/` |
+| `npm run check:size` | Fail if `dist/` is over 900 MB (GitHub Pages allows 1 GB) |
+
+To try it on your phone during development, run `npx astro dev --host` and open the
+network URL it prints on a phone on the same Wi-Fi.
+
+## Project layout
+
+```
+src/
+  content/
+    programs/*.md            one file per program: level, category, weeks and day slots
+    workouts/<program>/*.yaml one file per workout: blocks, sets, exercises, rest
+    exercises/*.md           one file per exercise: name, muscles, equipment, sided
+  data/muscles.yaml          muscle list (ids used by exercises and the body map)
+  data/equipment.yaml        equipment list
+  content.config.ts          collections + Zod schemas (src/lib/schema.ts)
+  lib/
+    timeline.ts              buildTimeline(): blocks × sets × items → flat steps
+    player-machine.ts        pure reducer for the player (tested)
+    progress-store.ts        IndexedDB history; the one place to change for sync later
+  scripts/player/            <workout-player> element, sound, screen wake lock
+  pages/                     home, program, overview, player, heatmap, backup
+media/gifs/                  your GIF masters, named <exercise-slug>.gif
+scripts/                     GIF pipeline and size check
+.github/workflows/deploy.yml test → build → size check → deploy to Pages
+```
+
+## Adding content
+
+**An exercise:** add `src/content/exercises/<slug>.md`:
+
+```yaml
+---
+name: Shoulder Taps
+muscles: [abs, obliques, shoulders]   # ids from src/data/muscles.yaml
+equipment: []                         # ids from src/data/equipment.yaml
+sided: true                           # done on each side; the player can mirror its GIF
+---
+```
+
+**A workout:** copy `src/content/workouts/neh-beginner/w1-upper-body.yaml`. Each block repeats
+its items `sets` times; `rest` is seconds after an item; `restAfterBlock` replaces the last rest.
+Prescriptions (`work`):
+
+```yaml
+{ type: time, seconds: 30 }                  # 30 Seconds
+{ type: time, seconds: 30, perSide: true }   # left, 5 s switch, right
+{ type: reps, reps: 10, perSide: true }      # 10 Reps each
+{ type: maxReps }                            # Max reps
+{ type: maxHold }                            # count-up stopwatch
+{ type: reps, reps: 20, load: weighted vest }
+```
+
+Then link it from the program's day slot: `{ title: Lower Body, workout: neh-beginner/w1-lower-body }`.
+Days without a `workout` show as "coming soon". The build stops with a clear error on a typo in
+any exercise, muscle, equipment or workout id.
+
+## Adding GIFs
+
+1. Record one or two clean reps, 3–6 seconds, same framing and background for every exercise.
+   For sided exercises, record one side; the player mirrors it for the other.
+2. Export at 480 px wide, 12–15 fps, looping forever:
+
+   ```sh
+   ffmpeg -i shoulder-taps.mov -vf "fps=15,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3" -loop 0 shoulder-taps.gif
+   ```
+
+3. Save it as `media/gifs/<exercise-slug>.gif` and run `npm run media` (or just `npm run dev`).
+   The script writes `public/media/exercises/<slug>.gif`, an animated `.webp` copy and a
+   `-poster.webp` still. Pages serve the WebP first and fall back to the GIF. Exercises without a
+   GIF show a striped placeholder with their name.
+
+Generated files in `public/media/exercises/` are git-ignored and rebuilt by the deploy workflow,
+so only the masters in `media/gifs/` are committed.
+
+## Deploying to GitHub Pages
+
+1. Create a **private** repository (GitHub Pro/Team) and push this project to `main`.
+2. In the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Every push to `main` runs tests, builds, checks the size budget and deploys.
+   The base path (`/<repo>/`) is set automatically; a custom domain also works.
+
+The source stays private; the published site is public.
+
+## Phone notes
+
+- The **Start** tap unlocks sound (iOS requires a tap) and keeps the screen on with the Screen Wake
+  Lock API (iOS Safari 16.4+, home-screen apps from iOS 18.4).
+- Timers are wall-clock based, so a locked phone doesn't drift; on return, the player catches up.
+- A workout in progress is saved every few seconds; reopening offers **Resume workout**.
+- GIFs can't be paused or rewound, so the player inserts a fresh image for each exercise to
+  restart the loop. Confirm this on an iPhone once your first GIFs are in.
+- History lives on one phone. **History backup** (link on the home page) exports and imports a
+  JSON file.
+
+## Next (Phase 2)
+
+Program week grid is in place; next come the other 37 workouts of No Equipment Home Beginner,
+the web manifest and service worker (installable app, offline GIFs), and real device testing.

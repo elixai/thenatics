@@ -1,0 +1,171 @@
+---
+import Base from '../../../layouts/Base.astro';
+import TopBar from '../../../components/TopBar.astro';
+import Icon from '../../../components/Icon.astro';
+import { levelLabel, loadCatalog, programWorkoutCount } from '../../../lib/catalog';
+import { url, workoutPath } from '../../../lib/paths';
+
+export async function getStaticPaths() {
+  const { programs } = await loadCatalog();
+  return programs.map((p) => ({ params: { program: p.id }, props: { id: p.id } }));
+}
+
+const { id } = Astro.props;
+const { programs, workoutById } = await loadCatalog();
+const program = programs.find((p) => p.id === id)!;
+const total = programWorkoutCount(program);
+---
+
+<Base title={program.data.title}>
+  <TopBar title="Training" subtitle="Program" backHref={url('')} />
+  <main class="pg" data-program={program.id}>
+    <section class="pg-head">
+      <div class="pg-head__row">
+        <span class="chip">{levelLabel[program.data.level]}</span>
+        <span data-progress data-program={program.id} data-total={total}>0/{total} Workouts Done</span>
+      </div>
+      <h1>{program.data.title}</h1>
+      {program.data.summary && <p>{program.data.summary}</p>}
+    </section>
+
+    {
+      program.data.weeks.map((week, wi) => (
+        <section class="pg-week">
+          <h2>
+            {week.label}
+            <span>{week.days.filter((d) => d !== 'rest').length} workouts</span>
+          </h2>
+          <ol>
+            {week.days.map((day) => {
+              if (day === 'rest') {
+                return (
+                  <li class="pg-day pg-day--rest">
+                    <span class="pg-day__kind">rest</span>
+                    <span class="pg-day__title">Rest</span>
+                  </li>
+                );
+              }
+              const w = day.workout ? workoutById.get(day.workout) : undefined;
+              return w ? (
+                <li class="pg-day">
+                  <a href={workoutPath(program.id, w.data.week, w.data.slug)} data-workout={w.id}>
+                    <span class="pg-day__kind">workout</span>
+                    <span class="pg-day__title">{day.title}</span>
+                    <span class="pg-day__done" hidden>
+                      <Icon name="check" label="Done" />
+                    </span>
+                    <span class="pg-day__go">
+                      <Icon name="chevron" />
+                    </span>
+                  </a>
+                </li>
+              ) : (
+                <li class="pg-day pg-day--soon">
+                  <span class="pg-day__kind">workout · coming soon</span>
+                  <span class="pg-day__title">{day.title}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))
+    }
+  </main>
+
+  <script>
+    import { finishedWorkoutIds } from '../../../lib/progress-store';
+    const root = document.querySelector<HTMLElement>('[data-program]')!;
+    const progress = document.querySelector<HTMLElement>('[data-progress]');
+    finishedWorkoutIds(root.dataset.program!).then((ids) => {
+      if (progress) progress.textContent = `${ids.size}/${progress.dataset.total} Workouts Done`;
+      document.querySelectorAll<HTMLElement>('a[data-workout]').forEach((a) => {
+        const done = a.querySelector<HTMLElement>('.pg-day__done');
+        if (done) done.hidden = !ids.has(a.dataset.workout!);
+      });
+    });
+  </script>
+</Base>
+
+<style>
+  .pg {
+    padding-bottom: calc(40px + var(--safe-bottom));
+  }
+  .pg-head {
+    padding: 26px var(--pad) 18px;
+  }
+  .pg-head__row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 1.05rem;
+  }
+  .pg-head h1 {
+    margin-top: 14px;
+    font-size: 1.6rem;
+  }
+  .pg-head p {
+    margin-top: 6px;
+    color: var(--text-2);
+  }
+  .pg-week {
+    margin: 0 var(--pad) 16px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .pg-week h2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 16px 18px 10px;
+    font-size: 1.2rem;
+  }
+  .pg-week h2 span {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--text-2);
+  }
+  .pg-week ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pg-day {
+    border-top: 1px solid var(--line);
+  }
+  .pg-day > a,
+  .pg-day--rest,
+  .pg-day--soon {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: 'kind done go' 'title done go';
+    align-items: center;
+    column-gap: 10px;
+    padding: 10px 18px;
+  }
+  .pg-day__kind {
+    grid-area: kind;
+    font-size: 0.75rem;
+    color: var(--text-3);
+    text-transform: lowercase;
+  }
+  .pg-day__title {
+    grid-area: title;
+    font-weight: 600;
+  }
+  .pg-day--rest .pg-day__title,
+  .pg-day--soon .pg-day__title {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+  .pg-day__done {
+    grid-area: done;
+    width: 24px;
+    color: var(--accent);
+  }
+  .pg-day__go {
+    grid-area: go;
+    width: 20px;
+    color: var(--text-3);
+  }
+</style>

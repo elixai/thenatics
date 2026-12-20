@@ -1,0 +1,31 @@
+---
+interface Props {
+  name: 'back' | 'share' | 'close' | 'sound' | 'mute' | 'pause' | 'play' | 'arrow' | 'check' | 'chevron';
+  label?: string;
+}
+const { name, label } = Astro.props;
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
+---
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" {...a11y}>
+  {name === 'back' && <path d="M20 12H5M11 5l-7 7 7 7" />}
+  {name === 'arrow' && <path d="M4 12h15M13 5l7 7-7 7" />}
+  {name === 'chevron' && <path d="M9 5l7 7-7 7" />}
+  {name === 'share' && <path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z" fill="currentColor" stroke-width="1.6" />}
+  {name === 'close' && <path d="M5 5l14 14M19 5 5 19" />}
+  {name === 'check' && <path d="M5 12.5l4.5 4.5L19 7.5" />}
+  {name === 'pause' && <path d="M8 5v14M16 5v14" />}
+  {name === 'play' && <path d="M7 5l12 7-12 7z" fill="currentColor" />}
+  {name === 'sound' && (
+    <>
+      <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" />
+      <path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
+    </>
+  )}
+  {name === 'mute' && (
+    <>
+      <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" />
+      <path d="M16 9.5l5 5M21 9.5l-5 5" />
+    </>
+  )}
+</svg>

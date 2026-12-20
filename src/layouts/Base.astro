@@ -1,0 +1,33 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/paths';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Extra class on <body>, e.g. to lock scrolling on the player. */
+  bodyClass?: string;
+}
+
+const { title, description = 'Thenatics: calisthenics programs for your phone.', bodyClass } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f0f0f0" />
+    <meta name="description" content={description} />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <title>{title} · Thenatics</title>
+  </head>
+  <body class={bodyClass}>
+    <div class="app">
+      <slot />
+    </div>
+  </body>
+</html>

@@ -1,0 +1,553 @@
+---
+import Base from '../../../../../layouts/Base.astro';
+import Icon from '../../../../../components/Icon.astro';
+import { loadCatalog, workoutExercises } from '../../../../../lib/catalog';
+import { exerciseMedia } from '../../../../../lib/media';
+import { workoutPath } from '../../../../../lib/paths';
+
+export async function getStaticPaths() {
+  const { workouts } = await loadCatalog();
+  return workouts.map((w) => ({
+    params: { program: w.data.program, week: `week-${w.data.week}`, workout: w.data.slug },
+    props: { id: w.id },
+  }));
+}
+
+const { id } = Astro.props;
+const { workoutById, exerciseById } = await loadCatalog();
+const workout = workoutById.get(id)!;
+const { title, week, program, blocks, slug } = workout.data;
+const overviewUrl = workoutPath(program, week, slug);
+
+const data = {
+  workoutId: id,
+  programId: program,
+  title,
+  overviewUrl,
+  blocks,
+  exercises: Object.fromEntries(
+    workoutExercises(workout).map((s) => {
+      const ex = exerciseById.get(s)!;
+      return [s, { name: ex.data.name, sided: ex.data.sided, media: exerciseMedia(s) }];
+    }),
+  ),
+};
+// Safe to inline: "<" can't close the script tag once escaped.
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<Base title={`${title} · Workout`} bodyClass="player-body">
+  <workout-player>
+    <script is:inline type="application/json" set:html={json} />
+
+    <header class="p-head">
+      <button class="icon-btn" type="button" data-act="exit" aria-label="End workout">
+        <Icon name="close" />
+      </button>
+      <div class="p-head__title">
+        <h1>{title}</h1>
+        <span data-el="elapsed" aria-label="Elapsed time">00:00</span>
+      </div>
+      <div class="p-head__tools">
+        <button class="icon-btn" type="button" data-act="pause" data-el="pauseBtn" aria-label="Pause">
+          <span class="when-running"><Icon name="pause" /></span>
+          <span class="when-paused"><Icon name="play" /></span>
+        </button>
+        <button class="icon-btn" type="button" data-act="sound" data-el="soundBtn" aria-label="Sound" aria-pressed="true">
+          <span class="when-on"><Icon name="sound" /></span>
+          <span class="when-off"><Icon name="mute" /></span>
+        </button>
+      </div>
+    </header>
+    <div class="segbar" data-el="segbar" aria-hidden="true"></div>
+
+    <main class="p-main">
+      <section class="p-start" data-screen="start">
+        <h2>{title}</h2>
+        <p data-el="startInfo"></p>
+        <div class="p-start__new" data-el="startNew">
+          <button class="cta" type="button" data-act="start">Start</button>
+        </div>
+        <div class="p-start__resume" data-el="startResume" hidden>
+          <button class="cta" type="button" data-act="resume">Resume workout</button>
+          <button class="p-link" type="button" data-act="restart">Start over</button>
+        </div>
+        <p class="p-start__note">The screen stays on while the workout runs.</p>
+      </section>
+
+      <section class="p-work" data-screen="work" hidden>
+        <div class="p-counter pill">
+          <span class="p-counter__big" data-el="big"></span>
+          <span class="p-counter__unit" data-el="unit"></span>
+        </div>
+        <div class="p-bar" data-el="barWrap"><span data-el="bar"></span></div>
+        <div class="p-name">
+          <strong data-el="name"></strong>
+          <span data-el="sub"></span>
+        </div>
+        <div class="p-media" data-el="media"></div>
+      </section>
+
+      <section class="p-rest" data-screen="rest" hidden>
+        <div class="p-rest__fill" data-el="fill"></div>
+        <div class="p-rest__content">
+          <p class="p-rest__label" data-el="restLabel">Rest</p>
+          <p class="p-rest__num" data-el="restNum"></p>
+        </div>
+      </section>
+
+      <section class="p-done" data-screen="done" hidden>
+        <span class="p-done__check"><Icon name="check" /></span>
+        <h2 data-el="doneTitle">Workout complete</h2>
+        <p class="p-done__time" data-el="doneTime"></p>
+        <p data-el="doneSlots"></p>
+        <a class="cta" href={overviewUrl}>Done</a>
+      </section>
+
+      <p class="p-paused" aria-hidden="true">Paused</p>
+    </main>
+
+    <footer class="p-sheet" data-el="sheet" hidden>
+      <button class="p-sheet__handle" type="button" data-act="queue" aria-label="Show the remaining exercises"></button>
+      <div class="p-next">
+        <div class="p-next__thumb" data-el="nextThumb"></div>
+        <div class="p-next__text">
+          <span>Next Exercise</span>
+          <strong data-el="nextName"></strong>
+          <span data-el="nextMeta"></span>
+        </div>
+      </div>
+      <div class="p-actions" data-el="actionsWork">
+        <button class="cta" type="button" data-act="complete">Complete Exercise</button>
+      </div>
+      <div class="p-actions p-actions--rest" data-el="actionsRest" hidden>
+        <button class="p-round" type="button" data-act="minus" aria-label="10 seconds less">-10</button>
+        <button class="cta" type="button" data-act="skip" data-el="skipLabel">Skip Rest</button>
+        <button class="p-round" type="button" data-act="plus" aria-label="10 seconds more">+10</button>
+      </div>
+    </footer>
+
+    <dialog class="sheet-dialog p-queue" data-el="queue" aria-label="Remaining exercises">
+      <button class="sheet-dialog__handle" type="button" data-act="closeQueue" aria-label="Close"></button>
+      <h2>Up next</h2>
+      <p>Tap an exercise to jump to it. Exercises you jump over count as skipped.</p>
+      <ol data-el="queueList"></ol>
+    </dialog>
+
+    <dialog class="p-confirm" data-el="confirm" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">End this workout?</h2>
+      <p>Exercises you completed are saved to your history.</p>
+      <div class="p-confirm__actions">
+        <button class="cta" type="button" data-act="end">End and save</button>
+        <button class="p-link" type="button" data-act="discard">Discard workout</button>
+        <button class="p-link" type="button" data-act="keep">Keep going</button>
+      </div>
+    </dialog>
+
+    <div class="visually-hidden" aria-live="polite" data-el="live"></div>
+  </workout-player>
+
+  <script>
+    import '../../../../../scripts/player/workout-player';
+  </script>
+</Base>
+
+<style is:global>
+  .player-body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .player-body .app {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  workout-player {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    height: 100dvh;
+    background: var(--bg);
+  }
+
+  .p-head {
+    display: grid;
+    grid-template-columns: 96px 1fr 96px;
+    align-items: center;
+    padding: calc(8px + var(--safe-top)) 8px 6px;
+    background: var(--surface);
+  }
+  .p-head__title {
+    text-align: center;
+  }
+  .p-head__title h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .p-head__title span {
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .p-head__tools {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .when-paused,
+  .when-off {
+    display: none;
+  }
+  workout-player.is-paused .when-paused,
+  workout-player.is-muted .when-off {
+    display: contents;
+  }
+  workout-player.is-paused .when-running,
+  workout-player.is-muted .when-on {
+    display: none;
+  }
+
+  .segbar {
+    display: flex;
+    gap: 4px;
+    padding: 10px 16px 16px;
+    background: var(--surface);
+    border-bottom: 8px solid #cfcfcf;
+  }
+  .segbar span {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background: #fff;
+    transition: background 0.3s;
+  }
+  .segbar .done {
+    background: #1c1c1c;
+  }
+  .segbar .current {
+    background: #9a9a9a;
+  }
+
+  .p-main {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: calc(220px + var(--safe-bottom));
+  }
+
+  .p-start,
+  .p-done {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 14px;
+    height: 100%;
+    padding: 24px var(--pad) calc(24px + var(--safe-bottom));
+    text-align: center;
+  }
+  .p-start h2,
+  .p-done h2 {
+    font-size: 1.8rem;
+  }
+  .p-start > p,
+  .p-done > p {
+    color: var(--text-2);
+  }
+  .p-start .cta,
+  .p-done .cta {
+    width: min(320px, 100%);
+  }
+  .p-start__new,
+  .p-start__resume {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 10px;
+  }
+  .p-start__note {
+    font-size: 0.9rem;
+  }
+  .p-link {
+    padding: 10px;
+    color: var(--text-2);
+    text-decoration: underline;
+  }
+
+  .p-work {
+    padding: 28px 0 0;
+  }
+  .p-counter {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 var(--pad);
+    padding: 10px 28px 10px 30px;
+    background: var(--surface);
+  }
+  .p-counter__big {
+    font-size: 3.2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .p-counter__unit {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .p-bar {
+    height: 5px;
+    margin: 22px var(--pad) 0;
+    border-radius: 3px;
+    background: #f2f2f2;
+    overflow: hidden;
+  }
+  .p-bar span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .p-bar.is-off {
+    visibility: hidden;
+  }
+  .p-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin: 30px var(--pad) 26px;
+  }
+  .p-name strong {
+    font-size: 1.3rem;
+    font-weight: 500;
+  }
+  .p-name span {
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+  .p-media {
+    aspect-ratio: 16 / 10;
+    background: #d6d6d6;
+    overflow: hidden;
+    view-transition-name: workout-media;
+  }
+  .p-media picture,
+  .p-media .media-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .p-rest {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+  }
+  .p-rest__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--rest-fill);
+    transform-origin: top;
+    transform: scaleY(0);
+    will-change: transform;
+  }
+  .p-rest__content {
+    position: relative;
+    display: grid;
+    place-content: center;
+    height: calc(100% - 220px - var(--safe-bottom));
+    text-align: center;
+  }
+  .p-rest__label {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .p-rest__num {
+    font-size: 6.5rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .p-paused {
+    display: none;
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    translate: -50% 0;
+    padding: 6px 16px;
+    border-radius: var(--pill);
+    background: #1c1c1c;
+    color: #fff;
+    font-weight: 600;
+  }
+  workout-player.is-paused .p-paused {
+    display: block;
+  }
+
+  .p-done__check {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+  }
+  .p-done__check svg {
+    width: 44px;
+    height: 44px;
+  }
+  .p-done__time {
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--text) !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .p-sheet {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
+    width: min(100%, 480px);
+    padding: 0 var(--pad) calc(18px + var(--safe-bottom));
+    border-radius: 28px 28px 0 0;
+    background: var(--surface);
+    box-shadow: 0 -2px 12px rgb(0 0 0 / 0.06);
+    z-index: 10;
+  }
+  .p-sheet[hidden] {
+    display: none;
+  }
+  .p-sheet__handle {
+    display: block;
+    width: 100%;
+    padding: 14px 0 12px;
+  }
+  .p-sheet__handle::before {
+    content: '';
+    display: block;
+    width: 72px;
+    height: 5px;
+    margin: 0 auto;
+    border-radius: 3px;
+    background: #d9d9d9;
+  }
+  .p-next {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .p-next__thumb {
+    width: 96px;
+    height: 96px;
+    flex: none;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #d6d6d6;
+  }
+  .p-next__thumb .ph {
+    font-size: 1.3rem;
+  }
+  .p-next__text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .p-next__text span:first-child {
+    font-size: 1.1rem;
+  }
+  .p-next__text strong {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .p-next__text span:last-child {
+    color: var(--text-2);
+  }
+  .p-actions {
+    display: flex;
+    gap: 12px;
+  }
+  .p-actions[hidden] {
+    display: none;
+  }
+  .p-actions .cta {
+    flex: 1;
+    padding: 18px;
+  }
+  .p-round {
+    width: 62px;
+    height: 62px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--card);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .p-actions--rest {
+    align-items: center;
+  }
+
+  .p-queue h2 {
+    padding: 0 var(--pad);
+    font-size: 1.3rem;
+  }
+  .p-queue p {
+    padding: 4px var(--pad) 8px;
+    color: var(--text-2);
+    font-size: 0.9rem;
+  }
+  .p-queue ol {
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--pad);
+    max-height: 60dvh;
+    overflow-y: auto;
+  }
+  .p-queue li + li {
+    border-top: 1px solid var(--line);
+  }
+  .p-queue li button {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 4px;
+    text-align: left;
+  }
+  .p-queue li button span:last-child {
+    color: var(--text-2);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .p-confirm {
+    width: min(90vw, 380px);
+    padding: 26px 22px 16px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: center;
+  }
+  .p-confirm::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+  .p-confirm h2 {
+    font-size: 1.3rem;
+  }
+  .p-confirm p {
+    margin-top: 8px;
+    color: var(--text-2);
+  }
+  .p-confirm__actions {
+    display: grid;
+    gap: 4px;
+    margin-top: 20px;
+  }
+</style>

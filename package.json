@@ -1,0 +1,29 @@
+{
+  "name": "thenatics",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/build-media.mjs && astro dev",
+    "media": "node scripts/build-media.mjs",
+    "build": "node scripts/build-media.mjs && astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check:size": "node scripts/check-size.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.2",
+    "idb-keyval": "^6.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

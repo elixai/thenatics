@@ -1,0 +1,273 @@
+/* Design tokens. Light only for now; the look follows the reference screens. */
+:root {
+  --bg: #e2e2e2;
+  --surface: #f0f0f0;
+  --card: #ffffff;
+  --line: #cfcfcf;
+  --text: #1c1c1c;
+  --text-2: #5a5a5a;
+  --text-3: #8a8a8a;
+  --accent: #12c92f;
+  --accent-soft: #c9f7cf;
+  --rest-fill: #e2e2e2;
+  --muscle: #c9c9c9;
+  --muscle-line: #a8a8a8;
+  --body: #dcdcdc;
+  --body-line: #b9b9b9;
+  --heat-1: #f9d3cf;
+  --heat-2: #f3a6a0;
+  --heat-3: #e8746c;
+  --heat-4: #d6453b;
+  --radius: 22px;
+  --pill: 999px;
+  --pad: 20px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  color-scheme: light;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.35 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Mobile-first: on wide screens, show the app as a phone-width column. */
+.app {
+  max-width: 480px;
+  margin-inline: auto;
+  min-height: 100dvh;
+  background: var(--bg);
+  position: relative;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid #2b6cff;
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* `hidden` must win over component display rules (grid, flex). */
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- Shared pieces ---- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  padding: calc(10px + var(--safe-top)) 8px 10px;
+  background: var(--surface);
+  border-bottom: 8px solid #cfcfcf;
+}
+
+.topbar__title {
+  text-align: center;
+  line-height: 1.15;
+}
+
+.topbar__title strong {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.topbar__title span {
+  color: var(--text-2);
+  font-size: 1.05rem;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.icon-btn svg {
+  width: 26px;
+  height: 26px;
+}
+
+.pill {
+  background: var(--card);
+  border-radius: var(--pill);
+}
+
+.chip {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: var(--card);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.cta {
+  display: block;
+  width: 100%;
+  padding: 20px;
+  border-radius: var(--pill);
+  background: var(--card);
+  text-align: center;
+  font-weight: 600;
+  font-size: 1.15rem;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.08);
+}
+
+.cta:active {
+  transform: scale(0.99);
+}
+
+/* Placeholder shown until an exercise has its GIF. */
+.ph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(135deg, #d9d9d9 0 14px, #d2d2d2 14px 28px);
+  color: var(--text-2);
+  font-weight: 600;
+  text-align: center;
+  padding: 12px;
+}
+
+.media-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(110px + var(--safe-bottom));
+  translate: -50% 0;
+  padding: 10px 18px;
+  border-radius: var(--pill);
+  background: #1c1c1c;
+  color: #fff;
+  font-size: 0.95rem;
+  z-index: 100;
+  transition: opacity 0.3s;
+}
+
+@starting-style {
+  .toast {
+    opacity: 0;
+  }
+}
+
+/* Bottom-sheet dialogs */
+dialog.sheet-dialog {
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  padding: 0 0 calc(20px + var(--safe-bottom));
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+  color: var(--text);
+  max-height: 88dvh;
+  transition: translate 0.28s ease, overlay 0.28s allow-discrete, display 0.28s allow-discrete;
+  translate: 0 100%;
+}
+
+dialog.sheet-dialog[open] {
+  translate: 0 0;
+}
+
+@starting-style {
+  dialog.sheet-dialog[open] {
+    translate: 0 100%;
+  }
+}
+
+dialog.sheet-dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.sheet-dialog__handle {
+  display: block;
+  width: 100%;
+  padding: 12px 0 8px;
+}
+
+.sheet-dialog__handle::before {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 3px;
+  background: #cdcdcd;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

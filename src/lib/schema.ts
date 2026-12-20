@@ -1,0 +1,89 @@
+import { z } from 'astro/zod';
+
+const common = {
+  perSide: z.boolean().optional(),
+  /** Free-text load note, e.g. "weighted vest". */
+  load: z.string().optional(),
+};
+
+export const workSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('time'), seconds: z.number().int().positive(), ...common }),
+  z.object({ type: z.literal('reps'), reps: z.number().int().positive(), ...common }),
+  z.object({ type: z.literal('maxReps'), ...common }),
+  z.object({ type: z.literal('maxHold'), ...common }),
+]);
+
+export const blockSchema = z.object({
+  kind: z.enum(['warmup', 'round']),
+  title: z.string(),
+  sets: z.number().int().positive(),
+  restAfterBlock: z.number().int().nonnegative().optional(),
+  items: z
+    .array(
+      z.object({
+        exercise: z.string(),
+        work: workSchema,
+        rest: z.number().int().nonnegative(),
+      }),
+    )
+    .min(1),
+});
+
+export const workoutSchema = z.object({
+  title: z.string(),
+  /** URL segment, e.g. "upper-body". */
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  program: z.string(),
+  week: z.number().int().positive(),
+  day: z.number().int().min(1).max(7),
+  blocks: z.array(blockSchema).min(1),
+});
+
+export const levelSchema = z.enum(['beginner', 'intermediate', 'advanced']);
+
+export const programSchema = z.object({
+  title: z.string(),
+  level: levelSchema,
+  category: z.string(),
+  order: z.number().int(),
+  summary: z.string().optional(),
+  weeks: z.array(
+    z.object({
+      label: z.string(),
+      days: z
+        .array(
+          z.union([
+            z.literal('rest'),
+            z.object({
+              title: z.string(),
+              /** Workout entry id, e.g. "neh-beginner/w1-upper-body". Missing = not built yet. */
+              workout: z.string().optional(),
+            }),
+          ]),
+        )
+        .length(7),
+    }),
+  ),
+});
+
+export const exerciseSchema = z.object({
+  name: z.string(),
+  muscles: z.array(z.string()).min(1),
+  equipment: z.array(z.string()).default([]),
+  /** True when the exercise is done on each side; the player can mirror its GIF. */
+  sided: z.boolean().default(false),
+});
+
+export const muscleSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  region: z.string(),
+  group: z.string(),
+  view: z.enum(['front', 'back', 'both']),
+});
+
+export const equipmentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  icon: z.string(),
+});

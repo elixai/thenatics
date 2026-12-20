@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import TopBar from '../components/TopBar.astro';
+import { url } from '../lib/paths';
+---
+
+<Base title="History backup">
+  <TopBar title="Backup" subtitle="History" backHref={url('')} />
+  <main class="st">
+    <p>Your workout history is stored only on this phone. Export it to keep a copy or to move it to another phone.</p>
+    <p class="st-count" data-count>Loading…</p>
+    <button class="cta" type="button" data-export>Export history</button>
+    <label class="cta st-import">
+      Import a backup
+      <input type="file" accept="application/json,.json" data-import class="visually-hidden" />
+    </label>
+  </main>
+  <script>
+    import { exportJSON, importJSON, listCompletions } from '../lib/progress-store';
+    import { toast } from '../scripts/toast';
+
+    const count = document.querySelector('[data-count]')!;
+    const refresh = async () => {
+      const n = (await listCompletions()).length;
+      count.textContent = `${n} workout record${n === 1 ? '' : 's'} on this phone.`;
+    };
+    refresh();
+
+    document.querySelector('[data-export]')!.addEventListener('click', async () => {
+      const blob = new Blob([await exportJSON()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `thenatics-history-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    document.querySelector<HTMLInputElement>('[data-import]')!.addEventListener('change', async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      try {
+        const added = await importJSON(await file.text());
+        toast(`Imported ${added} record${added === 1 ? '' : 's'}`);
+        refresh();
+      } catch (err) {
+        toast(err instanceof Error ? err.message : 'That file could not be read.');
+      }
+    });
+  </script>
+</Base>
+
+<style>
+  .st {
+    display: grid;
+    gap: 14px;
+    padding: 24px var(--pad) calc(40px + var(--safe-bottom));
+  }
+  .st p {
+    color: var(--text-2);
+  }
+  .st-count {
+    font-weight: 600;
+    color: var(--text) !important;
+  }
+  .st-import {
+    cursor: pointer;
+  }
+</style>

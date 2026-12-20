@@ -1,0 +1,17 @@
+# Muscles used for tags and the body heatmap. `view` says which body map shows the region.
+- { id: chest, name: Chest, region: Upper body, group: Chest, view: front }
+- { id: shoulders, name: Front delts, region: Upper body, group: Shoulders, view: front }
+- { id: medial-deltoid, name: Side delts, region: Upper body, group: Shoulders, view: both }
+- { id: rear-deltoid, name: Rear delts, region: Upper body, group: Shoulders, view: back }
+- { id: biceps, name: Biceps, region: Upper body, group: Arms, view: front }
+- { id: triceps, name: Triceps, region: Upper body, group: Arms, view: back }
+- { id: forearms, name: Forearms, region: Upper body, group: Arms, view: both }
+- { id: traps, name: Traps, region: Upper body, group: Back, view: back }
+- { id: back, name: Upper back and lats, region: Upper body, group: Back, view: back }
+- { id: lower-back, name: Lower back, region: Core, group: Back, view: back }
+- { id: abs, name: Abs, region: Core, group: Core, view: front }
+- { id: obliques, name: Obliques, region: Core, group: Core, view: front }
+- { id: glutes, name: Glutes, region: Lower body, group: Hips, view: back }
+- { id: quads, name: Quads, region: Lower body, group: Legs, view: front }
+- { id: hamstrings, name: Hamstrings, region: Lower body, group: Legs, view: back }
+- { id: calves, name: Calves, region: Lower body, group: Legs, view: back }
