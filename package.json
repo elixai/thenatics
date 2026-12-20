@@ -12,7 +12,7 @@
     "build": "node scripts/build-media.mjs && astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "astro sync && tsc --noEmit",
     "check:size": "node scripts/check-size.mjs"
   },
   "dependencies": {
