@@ -1,0 +1,26 @@
+# No Equipment Home Beginner · Week 1 · Day 6 (Thenx workout 6105)
+title: HIIT
+slug: hiit
+program: no-equipment-home-beginner
+week: 1
+day: 6
+muscles: [abs, obliques, calves, quads, glutes, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: burpees, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: side-hops, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: mountain-climbers, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 12, perSide: true }, rest: 45 }

@@ -1,9 +1,10 @@
-# No Equipment Home Beginner · Week 1 · Day 1
+# No Equipment Home Beginner · Week 1 · Day 1 (Thenx workout 6104)
 title: Upper Body
 slug: upper-body
 program: no-equipment-home-beginner
 week: 1
 day: 1
+muscles: [back, lower-back, chest, triceps, shoulders, abs, medial-deltoid]
 blocks:
   - kind: warmup
     title: Warm-up

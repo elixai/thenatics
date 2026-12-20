@@ -1,0 +1,26 @@
+# No Equipment Home Beginner · Week 2 · Day 4 (Thenx workout 6108)
+title: HIIT
+slug: hiit
+program: no-equipment-home-beginner
+week: 2
+day: 4
+muscles: [quads, glutes, hamstrings, calves, abs, obliques, lower-back]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: high-plank-jacks, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: pretend-jump-rope, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: half-burpees, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: broad-jumps, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 45 }

@@ -3,13 +3,13 @@
 Mobile-first calisthenics programs: a static Astro + Markdown site with a workout overview and a
 full-screen workout player. Progress is stored only on the phone (IndexedDB).
 
-**Status:** Phase 0 (foundations) and Phase 1 (one workout end to end) are done:
-No Equipment Home Beginner → Week 1 → Upper Body has a working overview page and player.
+**Status:** Phases 0–2 are done. All 38 workouts of No Equipment Home Beginner (8 weeks) have an
+overview page and player. The site installs to a phone's home screen and works offline.
+Live: https://elixai.github.io/thenatics/
 
 ## Requirements
 
 - Node 22 or newer
-- A GitHub Pro or Team account (needed to publish GitHub Pages from a private repository)
 
 ## Commands
 
@@ -20,13 +20,14 @@ No Equipment Home Beginner → Week 1 → Upper Body has a working overview page
 | `npm test` | Run the timeline and player tests (Vitest) |
 | `npm run typecheck` | TypeScript check |
 | `npm run media` | Turn GIFs in `media/gifs/` into posters and WebP copies |
-| `npm run build` | `media` + production build into `dist/` |
+| `npm run build` | `media` + production build into `dist/` + service worker (`dist/sw.js`) |
+| `npm run icons` | Redraw the home-screen icons in `public/icons/` |
 | `npm run check:size` | Fail if `dist/` is over 900 MB (GitHub Pages allows 1 GB) |
 
 To try it on your phone during development, run `npm run dev -- --host` and open the
 Network URL it prints on a phone on the same Wi-Fi. Over plain `http://` the phone treats the
 page as insecure, so the screen-on lock and the share sheet are off; everything else works.
-Test those two on the HTTPS deployment.
+Offline saving also needs HTTPS. Test those three on the live site.
 
 ## Project layout
 
@@ -46,7 +47,8 @@ src/
   scripts/player/            <workout-player> element, sound, screen wake lock
   pages/                     home, program, overview, player, heatmap, backup
 media/gifs/                  your GIF masters, named <exercise-slug>.gif
-scripts/                     GIF pipeline and size check
+scripts/                     GIF pipeline, service worker builder, icons, size check
+public/manifest.webmanifest  home-screen app details
 .github/workflows/deploy.yml test → build → size check → deploy to Pages
 ```
 
@@ -100,12 +102,11 @@ so only the masters in `media/gifs/` are committed.
 
 ## Deploying to GitHub Pages
 
-1. Create a **private** repository (GitHub Pro/Team) and push this project to `main`.
+1. The repository is public (GitHub Pages on the Free plan needs a public repository; a private
+   one needs GitHub Pro or Team).
 2. In the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. Every push to `main` runs tests, builds, checks the size budget and deploys.
    The base path (`/<repo>/`) is set automatically; a custom domain also works.
-
-The source stays private; the published site is public.
 
 ## Phone notes
 
@@ -115,10 +116,29 @@ The source stays private; the published site is public.
 - A workout in progress is saved every few seconds; reopening offers **Resume workout**.
 - GIFs can't be paused or rewound, so the player inserts a fresh image for each exercise to
   restart the loop. Confirm this on an iPhone once your first GIFs are in.
-- History lives on one phone. **History backup** (link on the home page) exports and imports a
-  JSON file.
+- History lives on one phone. **Settings** (link on the home page) exports and imports a JSON file.
 
-## Next (Phase 2)
+## Offline and home screen
 
-Program week grid is in place; next come the other 37 workouts of No Equipment Home Beginner,
-the web manifest and service worker (installable app, offline GIFs), and real device testing.
+- `public/manifest.webmanifest` and `public/icons/` make the site installable (Safari: Share → Add
+  to Home Screen; Chrome: Install app).
+- `scripts/build-sw.mjs` runs after `astro build` and writes `dist/sw.js` with every page, script
+  and style. The first visit saves them all (about 1.5 MB before compression), so every workout
+  opens with no signal. A new deploy replaces the saved copy on the next visit.
+- Clips are saved separately: opening a workout saves its clips, and **Settings → Save all clips**
+  saves every one. Pages load network first; clips and scripts load from the saved copy first.
+
+## Content source and assumptions
+
+The 38 workouts mirror the No Equipment Home Beginner program on app.thenx.com (read on
+20 Dec 2026): exercises, sets and prescriptions as listed there, and each workout's muscle tags
+(`muscles:` in the YAML). The web pages don't show rest times, so every workout uses the Week 1
+pattern: 30 s between warm-up exercises, 2 min after the warm-up, 45 s between round exercises.
+Two prescriptions look like typos on Thenx and were kept as written: Plate Squats 40 reps (week 7
+HIIT) and Broad Jumps 40 reps (week 8 HIIT). Exercise muscle lists and equipment are my best
+reading of each exercise name; adjust them in `src/content/exercises/` once your GIFs show the
+movement.
+
+## Next (Phase 3)
+
+Real device testing with your first GIFs, then the Intermediate and Advanced programs.

@@ -1,0 +1,25 @@
+# No Equipment Home Beginner · Week 8 · Day 5 (Thenx workout 6165)
+title: Challenge
+slug: challenge
+program: no-equipment-home-beginner
+week: 8
+day: 5
+muscles: [back, lower-back, shoulders, traps, abs, triceps, chest]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: low-plank-to-high-plank, work: { type: maxReps }, rest: 45 }
+      - { exercise: l-sit-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: laying-band-rows, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: handstand-hold-against-the-wall, work: { type: maxHold }, rest: 45 }
+      - { exercise: slow-push-ups, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: back-lifts, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: burpees, work: { type: maxReps }, rest: 45 }

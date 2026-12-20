@@ -1,0 +1,19 @@
+# No Equipment Home Beginner · Week 5 · Day 7 (Thenx workout 6145)
+title: HIIT
+slug: hiit
+program: no-equipment-home-beginner
+week: 5
+day: 7
+muscles: [quads, glutes, calves, hamstrings, abs, obliques]
+blocks:
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: plate-squats, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: high-knees-and-pause, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: broad-jumps, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: half-burpees, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: box-jumps, work: { type: reps, reps: 10 }, rest: 45 }

@@ -1,0 +1,26 @@
+# No Equipment Home Beginner · Week 5 · Day 3 (Thenx workout 6151)
+title: Abs
+slug: abs
+program: no-equipment-home-beginner
+week: 5
+day: 3
+muscles: [abs, obliques, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: high-knee-taps, work: { type: time, seconds: 20 }, rest: 30 }
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: tuck-l-sit-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: russian-twist, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: plank-side-to-side, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: bicycles, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: boat-hold-leg-flutters, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: seated-in-and-outs, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: legs-down-hold, work: { type: maxHold }, rest: 45 }

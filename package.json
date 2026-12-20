@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "node scripts/build-media.mjs && astro dev",
     "media": "node scripts/build-media.mjs",
-    "build": "node scripts/build-media.mjs && astro build",
+    "build": "node scripts/build-media.mjs && astro build && node scripts/build-sw.mjs",
+    "icons": "node scripts/make-icons.mjs",
     "preview": "astro preview",
     "test": "vitest run",
     "typecheck": "astro sync && tsc --noEmit",

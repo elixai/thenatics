@@ -1,0 +1,26 @@
+# No Equipment Home Beginner · Week 7 · Day 3 (Thenx workout 6168)
+title: Abs
+slug: abs
+program: no-equipment-home-beginner
+week: 7
+day: 3
+muscles: [abs, obliques]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 40 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: russian-twist, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: star-crunches, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: seated-in-and-outs, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: boat-hold-leg-flutters, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: bicycles, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: toe-touches, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: crucifix, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: legs-down-hold, work: { type: maxHold }, rest: 45 }

@@ -1,0 +1,26 @@
+# No Equipment Home Beginner · Week 7 · Day 7 (Thenx workout 6161)
+title: Challenge
+slug: challenge
+program: no-equipment-home-beginner
+week: 7
+day: 7
+muscles: [back, lower-back, shoulders, abs, obliques, chest, triceps, quads, glutes, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 12, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: jump-squats, work: { type: maxReps }, rest: 45 }
+      - { exercise: elevated-bench-dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: half-burpees, work: { type: maxReps }, rest: 45 }
+      - { exercise: back-squeeze, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: diamond-push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: crab-toe-touches, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: handstand-hold-against-the-wall, work: { type: maxHold }, rest: 45 }

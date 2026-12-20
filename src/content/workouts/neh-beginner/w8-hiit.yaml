@@ -1,0 +1,20 @@
+# No Equipment Home Beginner · Week 8 · Day 7 (Thenx workout 6166)
+title: HIIT
+slug: hiit
+program: no-equipment-home-beginner
+week: 8
+day: 7
+muscles: [abs, obliques, quads, glutes, hamstrings, calves, chest, triceps, shoulders, lower-back]
+blocks:
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: explosive-push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: half-burpees, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: handstand-kick-ups, work: { type: reps, reps: 8 }, rest: 45 }
+      - { exercise: high-plank-jacks, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: toe-taps, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: broad-jumps, work: { type: reps, reps: 40 }, rest: 45 }
+      - { exercise: bicycles, work: { type: time, seconds: 40 }, rest: 45 }

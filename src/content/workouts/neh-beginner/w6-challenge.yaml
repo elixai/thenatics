@@ -1,0 +1,25 @@
+# No Equipment Home Beginner · Week 6 · Day 7 (Thenx workout 6156)
+title: Challenge
+slug: challenge
+program: no-equipment-home-beginner
+week: 6
+day: 7
+muscles: [chest, triceps, back, lower-back, abs, shoulders, quads, glutes, hamstrings]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: butterflies, work: { type: maxReps }, rest: 45 }
+      - { exercise: bench-dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: squats, work: { type: maxReps }, rest: 45 }
+      - { exercise: burpees, work: { type: maxReps }, rest: 45 }
+      - { exercise: plank-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: maxReps }, rest: 45 }

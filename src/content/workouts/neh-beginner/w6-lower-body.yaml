@@ -1,0 +1,25 @@
+# No Equipment Home Beginner · Week 6 · Day 2 (Thenx workout 6153)
+title: Lower Body
+slug: lower-body
+program: no-equipment-home-beginner
+week: 6
+day: 2
+muscles: [quads, glutes, hamstrings, calves, abs]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: plate-squats, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: assisted-pistol-squat, work: { type: reps, reps: 6, perSide: true }, rest: 45 }
+      - { exercise: reverse-lunge-knee-raise, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: single-leg-calf-raises, work: { type: reps, reps: 20, perSide: true }, rest: 45 }
+      - { exercise: alternating-side-lunges, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 25 }, rest: 45 }
+      - { exercise: wall-sit, work: { type: time, seconds: 40 }, rest: 45 }

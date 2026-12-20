@@ -34,17 +34,26 @@ const total = programWorkoutCount(program);
 const muscles = workoutMuscles(workout, exerciseById);
 const equipment = workoutEquipment(workout, exerciseById);
 const slugs = workoutExercises(workout);
+const hasWarmup = blocks.some((b) => b.kind === 'warmup');
 
 // Hero: the first exercise of the first main round (falls back to the first exercise).
 const heroSlug = blocks.find((b) => b.kind === 'round')?.items[0]?.exercise ?? slugs[0];
 const hero = exerciseById.get(heroSlug)!;
 const mediaFor = (slug: string) => exerciseMedia(slug);
+// What the player needs offline: its page and the clips it shows (WebP when there is one, plus stills).
+const offlineUrls = [
+  playPath(program.id, week, workout.data.slug),
+  ...slugs.flatMap((s) => {
+    const m = exerciseMedia(s);
+    return m ? [m.webp ?? m.gif, ...(m.poster ? [m.poster] : [])] : [];
+  }),
+];
 ---
 
 <Base title={`${title} · Week ${week}`} description={`${program.data.title}, week ${week}: ${title}.`}>
   <TopBar title="Training" subtitle="Program" backHref={programPath(program.id)} share />
 
-  <main class="ov" data-workout={id}>
+  <main class="ov" data-workout={id} data-offline={JSON.stringify(offlineUrls)}>
     <section class="ov-summary">
       <div class="ov-summary__row">
         <span class="chip">{levelLabel[program.data.level]}</span>
@@ -54,12 +63,16 @@ const mediaFor = (slug: string) => exerciseMedia(slug);
       <h1 class="ov-title">{title}</h1>
     </section>
 
-    <section class="ov-setting">
-      <label>
-        <span>Warm-up</span>
-        <input type="checkbox" role="switch" data-setting="warmup" checked />
-      </label>
-    </section>
+    {
+      hasWarmup && (
+        <section class="ov-setting">
+          <label>
+            <span>Warm-up</span>
+            <input type="checkbox" role="switch" data-setting="warmup" checked />
+          </label>
+        </section>
+      )
+    }
     <section class="ov-setting">
       <label>
         <span>Auto-Toggle Exercise</span>

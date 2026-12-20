@@ -20,6 +20,7 @@ export async function loadCatalog() {
 
   // Fail the build early on a typo in an exercise slug, muscle or equipment id.
   for (const w of workouts) {
+    for (const m of w.data.muscles ?? []) if (!muscleById.has(m)) throw new Error(`Workout ${w.id}: unknown muscle "${m}"`);
     for (const b of w.data.blocks) for (const i of b.items) {
       if (!exerciseById.has(i.exercise)) throw new Error(`Workout ${w.id}: unknown exercise "${i.exercise}"`);
     }
@@ -46,8 +47,9 @@ export function workoutExercises(workout: Workout): string[] {
   return [...seen];
 }
 
-/** Muscles a workout trains, most-used first (derived from its exercises). */
+/** Muscles a workout trains: its own list if it has one, else derived from its exercises, most-used first. */
 export function workoutMuscles(workout: Workout, exerciseById: Map<string, Exercise>): string[] {
+  if (workout.data.muscles) return [...new Set(workout.data.muscles)];
   const count = new Map<string, number>();
   for (const slug of workoutExercises(workout)) {
     for (const m of exerciseById.get(slug)?.data.muscles ?? []) count.set(m, (count.get(m) ?? 0) + 1);

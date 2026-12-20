@@ -36,6 +36,8 @@ export const workoutSchema = z.object({
   program: z.string(),
   week: z.number().int().positive(),
   day: z.number().int().min(1).max(7),
+  /** Muscles shown on the overview and counted in the heatmap. Missing = derived from the exercises. */
+  muscles: z.array(z.string()).min(1).optional(),
   blocks: z.array(blockSchema).min(1),
 });
 

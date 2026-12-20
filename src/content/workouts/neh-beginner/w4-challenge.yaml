@@ -1,0 +1,25 @@
+# No Equipment Home Beginner · Week 4 · Day 7 (Thenx workout 6174)
+title: Challenge
+slug: challenge
+program: no-equipment-home-beginner
+week: 4
+day: 7
+muscles: [back, lower-back, shoulders, abs, chest, triceps, quads, glutes, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: burpees, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: tuck-l-sit-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: squats, work: { type: maxReps }, rest: 45 }
+      - { exercise: plank-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: butterflies, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: tip-toe-wall-sit, work: { type: maxHold }, rest: 45 }

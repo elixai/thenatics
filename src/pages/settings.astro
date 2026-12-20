@@ -1,12 +1,49 @@
 ---
+import { statSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import TopBar from '../components/TopBar.astro';
 import { url } from '../lib/paths';
+import { loadCatalog } from '../lib/catalog';
+import { exerciseMedia } from '../lib/media';
+
+// Every clip the site has, as the player loads it (WebP when there is one, plus stills).
+const { exercises } = await loadCatalog();
+const clips = exercises.flatMap((e) => {
+  const m = exerciseMedia(e.id);
+  return m ? [m.webp ?? m.gif, ...(m.poster ? [m.poster] : [])] : [];
+});
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const bytes = clips.reduce((n, u) => n + statSync(`public${u.slice(base.length)}`).size, 0);
+const size = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`;
 ---
 
-<Base title="History backup">
-  <TopBar title="Backup" subtitle="History" backHref={url('')} />
+<Base title="Settings">
+  <TopBar title="Settings" subtitle="Thenatics" backHref={url('')} />
   <main class="st">
+    <h2 class="st-h">Use it like an app</h2>
+    <p>
+      On iPhone, open this site in Safari, tap Share, then Add to Home Screen. On Android, open the Chrome menu and
+      tap Install app or Add to Home screen. It then opens full screen, and the screen stays on during workouts.
+    </p>
+
+    <h2 class="st-h">Offline</h2>
+    <p>Every page is saved on this phone after your first visit. Opening a workout also saves its exercise clips.</p>
+    {
+      clips.length > 0 ? (
+        <>
+          <p class="st-count" data-clips-count data-clips={JSON.stringify(clips)}>
+            Checking saved clips…
+          </p>
+          <button class="cta" type="button" data-save-clips>
+            Save all clips ({size})
+          </button>
+        </>
+      ) : (
+        <p class="st-count">No exercise clips have been added yet.</p>
+      )
+    }
+
+    <h2 class="st-h">History</h2>
     <p>Your workout history is stored only on this phone. Export it to keep a copy or to move it to another phone.</p>
     <p class="st-count" data-count>Loading…</p>
     <button class="cta" type="button" data-export>Export history</button>
@@ -18,6 +55,30 @@ import { url } from '../lib/paths';
   <script>
     import { exportJSON, importJSON, listCompletions } from '../lib/progress-store';
     import { toast } from '../scripts/toast';
+    import { countSaved, saveForOffline } from '../scripts/offline';
+
+    const clipsEl = document.querySelector<HTMLElement>('[data-clips-count]');
+    const saveBtn = document.querySelector<HTMLButtonElement>('[data-save-clips]');
+    if (clipsEl && saveBtn) {
+      const clips = JSON.parse(clipsEl.dataset.clips!) as string[];
+      const showSaved = async () => {
+        const n = await countSaved(clips);
+        clipsEl.textContent = `${n} of ${clips.length} clip files saved on this phone.`;
+        saveBtn.hidden = n === clips.length;
+      };
+      showSaved();
+      saveBtn.addEventListener('click', async () => {
+        saveBtn.disabled = true;
+        const result = await saveForOffline(clips, (p) => {
+          clipsEl.textContent = `Saving ${p.done} of ${p.total}…`;
+        });
+        saveBtn.disabled = false;
+        if (!result) toast('Offline saving needs the https site (not a LAN address).');
+        else if (result.failed) toast(`${result.failed} file${result.failed === 1 ? '' : 's'} could not be saved. Try again with a signal.`);
+        else toast('All clips saved');
+        showSaved();
+      });
+    }
 
     const count = document.querySelector('[data-count]')!;
     const refresh = async () => {
@@ -57,6 +118,14 @@ import { url } from '../lib/paths';
   }
   .st p {
     color: var(--text-2);
+  }
+  .st-h {
+    margin-top: 10px;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .st-h:first-child {
+    margin-top: 0;
   }
   .st-count {
     font-weight: 600;

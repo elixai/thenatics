@@ -1,3 +1,5 @@
 # Equipment beyond bodyweight. `icon` names an SVG in src/components/EquipmentIcon.astro.
 - { id: bench, name: Bench or sturdy chair, icon: bench }
 - { id: box, name: Box or step, icon: box }
+- { id: band, name: Resistance band, icon: band }
+- { id: plate, name: Weight plate or heavy household item, icon: plate }

@@ -1,0 +1,26 @@
+# No Equipment Home Beginner · Week 5 · Day 2 (Thenx workout 6150)
+title: Full Body
+slug: full-body
+program: no-equipment-home-beginner
+week: 5
+day: 2
+muscles: [chest, triceps, shoulders, back, traps, abs, quads, glutes, hamstrings]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: plank-in-and-out-open-and-closed, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: handstand-hold-against-the-wall, work: { type: maxHold }, rest: 45 }
+      - { exercise: diamond-push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: narrow-squats, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: laying-band-rows, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: burpees, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 45 }

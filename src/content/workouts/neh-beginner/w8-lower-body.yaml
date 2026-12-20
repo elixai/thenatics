@@ -1,0 +1,25 @@
+# No Equipment Home Beginner · Week 8 · Day 6 (Thenx workout 6172)
+title: Lower Body
+slug: lower-body
+program: no-equipment-home-beginner
+week: 8
+day: 6
+muscles: [quads, glutes, calves, abs, hamstrings]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: reverse-lunge-knee-raise, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: tip-toe-wall-sit, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: plate-squats, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: jump-squats-advanced, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: crab-walks, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: narrow-squats, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: time, seconds: 45 }, rest: 45 }

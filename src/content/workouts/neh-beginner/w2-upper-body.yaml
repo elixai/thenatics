@@ -1,0 +1,26 @@
+# No Equipment Home Beginner · Week 2 · Day 2 (Thenx workout 6111)
+title: Upper Body
+slug: upper-body
+program: no-equipment-home-beginner
+week: 2
+day: 2
+muscles: [back, glutes, hamstrings, lower-back, chest, triceps, shoulders, abs]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: burpees, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: side-to-side-push-ups, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: tricep-extension, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: wall-walks, work: { type: reps, reps: 3 }, rest: 45 }
+      - { exercise: incline-diamond-push-ups, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: arm-and-leg-raise, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: back-lifts, work: { type: reps, reps: 15 }, rest: 45 }

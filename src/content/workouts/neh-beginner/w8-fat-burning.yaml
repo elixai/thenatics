@@ -1,0 +1,20 @@
+# No Equipment Home Beginner · Week 8 · Day 3 (Thenx workout 6169)
+title: Fat Burning
+slug: fat-burning
+program: no-equipment-home-beginner
+week: 8
+day: 3
+muscles: [hamstrings, calves, abs, obliques, shoulders, lower-back]
+blocks:
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: high-knee-taps, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: jumping-jacks, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: mountain-climbers, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: plank-up-and-down, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: seated-in-and-outs, work: { type: time, seconds: 45 }, rest: 45 }
+      - { exercise: jack-knife, work: { type: reps, reps: 15 }, rest: 45 }

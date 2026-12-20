@@ -1,0 +1,25 @@
+# No Equipment Home Beginner · Week 6 · Day 3 (Thenx workout 6152)
+title: Upper Body
+slug: upper-body
+program: no-equipment-home-beginner
+week: 6
+day: 3
+muscles: [back, lower-back, chest, triceps, shoulders, abs]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: explosive-knee-push-ups, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: back-lifts, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: elevated-wide-pike-push-up, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: shoulder-taps, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: diamond-push-ups, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: back-squeeze, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: slow-push-ups, work: { type: time, seconds: 30 }, rest: 45 }

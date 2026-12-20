@@ -223,6 +223,8 @@ class WorkoutPlayer extends HTMLElement {
               ? `Rest. Next, ${nextName}.`
               : 'Rest.';
       if (step.kind !== 'ready') this.sound.beep('rest');
+      // Preview the first exercise while getting ready.
+      if (step.kind === 'ready' && next) this.showMedia(this.el.media, next.exercise, this.mirrorFor(next), 'full');
       this.sound.say(cue);
       this.announce(cue);
       this.preloadNext();
@@ -329,7 +331,8 @@ class WorkoutPlayer extends HTMLElement {
 
   private showStart(restored: boolean) {
     this.screen('start');
-    const parts = [`${this.timeline.segments} exercises`, this.settings.warmup ? 'warm-up on' : 'warm-up off'];
+    const parts = [`${this.timeline.segments} exercises`];
+    if (this.data.blocks.some((b) => b.kind === 'warmup')) parts.push(this.settings.warmup ? 'warm-up on' : 'warm-up off');
     this.el.startInfo.textContent = parts.join(' · ');
     this.el.startNew.hidden = restored;
     this.el.startResume.hidden = !restored;

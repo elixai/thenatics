@@ -1,0 +1,26 @@
+# No Equipment Home Beginner · Week 8 · Day 2 (Thenx workout 6173)
+title: Upper Body
+slug: upper-body
+program: no-equipment-home-beginner
+week: 8
+day: 2
+muscles: [back, lower-back, chest, triceps, shoulders, medial-deltoid, abs, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 12, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: superman-pumps, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: back-squeeze, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: elevated-bench-dips, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: decline-push-up, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: elevated-pike-push-up, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: l-sit-walks, work: { type: reps, reps: 10 }, rest: 45 }

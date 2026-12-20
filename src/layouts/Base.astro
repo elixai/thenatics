@@ -22,12 +22,19 @@ const { title, description = 'Thenatics: calisthenics programs for your phone.',
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Thenatics" />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="apple-touch-icon" href={url('icons/apple-touch-icon.png')} />
+    <link rel="manifest" href={url('manifest.webmanifest')} />
     <title>{title} · Thenatics</title>
   </head>
   <body class={bodyClass}>
     <div class="app">
       <slot />
     </div>
+    <script>
+      import { registerServiceWorker } from '../scripts/offline';
+      registerServiceWorker();
+    </script>
   </body>
 </html>

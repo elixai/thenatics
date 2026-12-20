@@ -1,0 +1,27 @@
+# No Equipment Home Beginner · Week 3 · Day 2 (Thenx workout 6128)
+title: Abs
+slug: abs
+program: no-equipment-home-beginner
+week: 3
+day: 2
+muscles: [abs, obliques, lower-back, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: seated-in-and-outs, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: star-crunches, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: leg-flutters, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: russian-twist, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: side-plank-reach-through, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: plank-knees-to-elbow, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: plank-up-and-down, work: { type: time, seconds: 35 }, rest: 45 }

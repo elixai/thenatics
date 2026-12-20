@@ -1,0 +1,25 @@
+# No Equipment Home Beginner · Week 4 · Day 5 (Thenx workout 6135)
+title: Abs
+slug: abs
+program: no-equipment-home-beginner
+week: 4
+day: 5
+muscles: [abs, obliques, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: crucifix, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: bicycles, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: v-ups, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: russian-twist, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: plank-knees-to-elbow, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: side-plank-hip-raises, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: mountain-climbers, work: { type: time, seconds: 40 }, rest: 45 }

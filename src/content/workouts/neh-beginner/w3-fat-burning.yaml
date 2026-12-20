@@ -1,0 +1,19 @@
+# No Equipment Home Beginner · Week 3 · Day 1 (Thenx workout 6124)
+title: Fat Burning
+slug: fat-burning
+program: no-equipment-home-beginner
+week: 3
+day: 1
+muscles: [abs, obliques, calves, lower-back, shoulders]
+blocks:
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: high-knee-taps, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: side-hops, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: burpees, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: mountain-climbers, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: high-plank-jacks, work: { type: time, seconds: 35 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: time, seconds: 20, perSide: true }, rest: 45 }

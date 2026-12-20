@@ -3,6 +3,7 @@ import { finishedWorkoutIds } from '../lib/progress-store';
 import { toast } from './toast';
 import { onSwipe } from './swipe';
 import { openDialog } from './dialog';
+import { saveForOffline } from './offline';
 
 // Toggles: Warm-up and Auto-Toggle Exercise, saved on the phone.
 const settings = loadSettings();
@@ -49,3 +50,11 @@ document.querySelectorAll<HTMLDialogElement>('dialog.sheet-dialog').forEach((dia
   });
   onSwipe(dialog, { direction: 'down', follow: dialog, maxFollow: 200, onSwipe: () => dialog.close() });
 });
+
+// Save the player and this workout's clips so it still runs with no signal.
+const offline = document.querySelector<HTMLElement>('[data-offline]')?.dataset.offline;
+if (offline) {
+  const start = () => saveForOffline(JSON.parse(offline) as string[]);
+  if ('requestIdleCallback' in window) requestIdleCallback(() => void start(), { timeout: 3000 });
+  else setTimeout(() => void start(), 1500);
+}
