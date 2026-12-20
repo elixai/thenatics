@@ -1,6 +1,7 @@
 import { loadSettings, saveSettings, type Settings } from '../lib/settings';
 import { finishedWorkoutIds } from '../lib/progress-store';
 import { toast } from './toast';
+import { onSwipe } from './swipe';
 
 // Toggles: Warm-up and Auto-Toggle Exercise, saved on the phone.
 const settings = loadSettings();
@@ -44,4 +45,5 @@ document.querySelectorAll<HTMLDialogElement>('dialog.sheet-dialog').forEach((dia
     const target = e.target as HTMLElement;
     if (target === dialog || target.closest('[data-close]')) dialog.close();
   });
+  onSwipe(dialog, { direction: 'down', follow: dialog, maxFollow: 200, onSwipe: () => dialog.close() });
 });

@@ -15,6 +15,7 @@ import { addCompletion } from '../../lib/progress-store';
 import type { Block, ExerciseInfo, Step, Timeline } from '../../lib/types';
 import { Sound } from './sound';
 import { ScreenWake } from './screen-wake';
+import { onSwipe } from '../swipe';
 
 interface PlayerData {
   workoutId: string;
@@ -66,6 +67,21 @@ class WorkoutPlayer extends HTMLElement {
     this.el.queue.addEventListener('click', (e) => {
       if (e.target === this.el.queue) (this.el.queue as HTMLDialogElement).close();
     });
+
+    // Swipe up on the Next Exercise sheet for the full list; swipe down on the list to close it.
+    onSwipe(this.el.sheet, { direction: 'up', follow: this.el.sheet, onSwipe: () => this.openQueue() });
+    onSwipe(this.el.queueTop, {
+      direction: 'down',
+      follow: this.el.queue,
+      maxFollow: 160,
+      onSwipe: () => (this.el.queue as HTMLDialogElement).close(),
+    });
+
+    // Keep the main area clear of the sheet, whatever its height.
+    new ResizeObserver(([entry]) => {
+      const h = entry.borderBoxSize?.[0]?.blockSize ?? this.el.sheet.offsetHeight;
+      if (h > 0) this.style.setProperty('--sheet-h', `${Math.round(h)}px`);
+    }).observe(this.el.sheet);
     document.addEventListener('visibilitychange', this.onVisibility);
     window.addEventListener('pagehide', () => this.persist());
     this.showStart(this.restore());
@@ -455,30 +471,50 @@ class WorkoutPlayer extends HTMLElement {
     });
   }
 
+  /** Every exercise not yet done: the current one first, then the rest in order. */
   private openQueue() {
+    if (this.state.status !== 'running' && this.state.status !== 'paused') return;
+    const dialog = this.el.queue as HTMLDialogElement;
+    if (dialog.open) return;
     const list = this.el.queueList;
     list.replaceChildren();
+    const current = this.steps[this.state.index];
+    let remaining = 0;
+
     this.steps.forEach((step, i) => {
-      if (i <= this.state.index || step.kind !== 'work' || step.side === 'right') return;
+      if (step.kind !== 'work' || step.side === 'right') return;
+      const isCurrent = current?.kind === 'work' ? step.segment === current.segment : false;
+      if (i < this.state.index && !isCurrent) return;
+      if (this.state.segments[step.segment] === 'done') return;
+      remaining++;
+
       const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.dataset.act = 'jump';
-      btn.dataset.index = String(i);
-      const name = document.createElement('span');
+      const row = document.createElement(isCurrent ? 'div' : 'button');
+      row.className = 'p-queue__row' + (isCurrent ? ' is-current' : '');
+      if (!isCurrent) {
+        (row as HTMLButtonElement).type = 'button';
+        row.dataset.act = 'jump';
+        row.dataset.index = String(i);
+      }
+      const text = document.createElement('span');
+      const name = document.createElement('strong');
       name.textContent = this.data.exercises[step.exercise].name;
-      const where = document.createElement('span');
-      where.textContent = `${step.blockTitle} · Set ${step.set}`;
-      btn.append(name, where);
-      li.append(btn);
+      const meta = document.createElement('span');
+      meta.textContent = `${formatWork(step.work, false)} · ${step.blockTitle}, set ${step.set} of ${step.sets}`;
+      text.append(name, meta);
+      row.append(text);
+      if (isCurrent) {
+        const badge = document.createElement('span');
+        badge.className = 'p-queue__now';
+        badge.textContent = 'Now';
+        row.append(badge);
+      }
+      li.append(row);
       list.append(li);
     });
-    if (!list.children.length) {
-      const li = document.createElement('li');
-      li.textContent = 'This is the last exercise.';
-      list.append(li);
-    }
-    (this.el.queue as HTMLDialogElement).showModal();
+
+    this.el.queueTitle.textContent = `Remaining exercises (${remaining})`;
+    dialog.showModal();
   }
 
   // ---------- input ----------

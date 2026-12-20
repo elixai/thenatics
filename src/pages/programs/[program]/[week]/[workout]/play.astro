@@ -127,10 +127,12 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       </div>
     </footer>
 
-    <dialog class="sheet-dialog p-queue" data-el="queue" aria-label="Remaining exercises">
-      <button class="sheet-dialog__handle" type="button" data-act="closeQueue" aria-label="Close"></button>
-      <h2>Up next</h2>
-      <p>Tap an exercise to jump to it. Exercises you jump over count as skipped.</p>
+    <dialog class="sheet-dialog p-queue" data-el="queue" aria-labelledby="queue-title">
+      <div class="p-queue__top" data-el="queueTop">
+        <button class="sheet-dialog__handle" type="button" data-act="closeQueue" aria-label="Close"></button>
+        <h2 id="queue-title" data-el="queueTitle">Remaining exercises</h2>
+        <p>Tap one to jump to it; anything in between counts as skipped. Swipe down to close.</p>
+      </div>
       <ol data-el="queueList"></ol>
     </dialog>
 
@@ -171,16 +173,16 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
   .p-head {
     display: grid;
-    grid-template-columns: 96px 1fr 96px;
+    grid-template-columns: 88px 1fr 88px;
     align-items: center;
-    padding: calc(8px + var(--safe-top)) 8px 6px;
+    padding: calc(6px + var(--safe-top)) 8px 4px;
     background: var(--surface);
   }
   .p-head__title {
     text-align: center;
   }
   .p-head__title h1 {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     font-weight: 700;
   }
   .p-head__title span {
@@ -207,7 +209,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   .segbar {
     display: flex;
     gap: 4px;
-    padding: 10px 16px 16px;
+    padding: 8px 16px 12px;
     background: var(--surface);
     border-bottom: 8px solid #cfcfcf;
   }
@@ -228,7 +230,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   .p-main {
     position: relative;
     overflow: hidden;
-    padding-bottom: calc(220px + var(--safe-bottom));
+    /* --sheet-h is measured by the player so content never hides under the sheet. */
+    padding-bottom: var(--sheet-h, 190px);
   }
 
   .p-start,
@@ -271,30 +274,30 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   }
 
   .p-work {
-    padding: 28px 0 0;
+    padding: 20px 0 0;
   }
   .p-counter {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     margin: 0 var(--pad);
-    padding: 10px 28px 10px 30px;
+    padding: 6px 22px 6px 24px;
     background: var(--surface);
   }
   .p-counter__big {
-    font-size: 3.2rem;
+    font-size: 2.9rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1.1;
   }
   .p-counter__unit {
-    font-size: 1.2rem;
+    font-size: 1.05rem;
     font-weight: 500;
     color: var(--text-2);
   }
   .p-bar {
-    height: 5px;
-    margin: 22px var(--pad) 0;
+    height: 4px;
+    margin: 16px var(--pad) 0;
     border-radius: 3px;
     background: #f2f2f2;
     overflow: hidden;
@@ -316,15 +319,15 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     align-items: baseline;
     justify-content: space-between;
     gap: 4px 12px;
-    margin: 30px var(--pad) 26px;
+    margin: 22px var(--pad) 18px;
   }
   .p-name strong {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     font-weight: 500;
   }
   .p-name span {
     color: var(--text-2);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
   }
   .p-media {
     aspect-ratio: 16 / 10;
@@ -357,7 +360,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     position: relative;
     display: grid;
     place-content: center;
-    height: calc(100% - 220px - var(--safe-bottom));
+    height: calc(100% - var(--sheet-h, 190px));
     text-align: center;
   }
   .p-rest__label {
@@ -366,7 +369,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     color: var(--text-2);
   }
   .p-rest__num {
-    font-size: 6.5rem;
+    font-size: 6rem;
     font-weight: 700;
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -415,10 +418,14 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     translate: -50% 0;
     width: min(100%, 480px);
     padding: 0 var(--pad) calc(18px + var(--safe-bottom));
-    border-radius: 28px 28px 0 0;
+    border-radius: 24px 24px 0 0;
     background: var(--surface);
     box-shadow: 0 -2px 12px rgb(0 0 0 / 0.06);
     z-index: 10;
+    /* The whole sheet is a swipe-up area. */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
   .p-sheet[hidden] {
     display: none;
@@ -426,28 +433,29 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   .p-sheet__handle {
     display: block;
     width: 100%;
-    padding: 14px 0 12px;
+    padding: 10px 0 10px;
+    cursor: grab;
   }
   .p-sheet__handle::before {
     content: '';
     display: block;
-    width: 72px;
+    width: 60px;
     height: 5px;
     margin: 0 auto;
     border-radius: 3px;
-    background: #d9d9d9;
+    background: #cfcfcf;
   }
   .p-next {
     display: flex;
     align-items: center;
-    gap: 18px;
-    margin-bottom: 18px;
+    gap: 14px;
+    margin-bottom: 14px;
   }
   .p-next__thumb {
-    width: 96px;
-    height: 96px;
+    width: 76px;
+    height: 76px;
     flex: none;
-    border-radius: 14px;
+    border-radius: 12px;
     overflow: hidden;
     background: #d6d6d6;
   }
@@ -460,70 +468,109 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     min-width: 0;
   }
   .p-next__text span:first-child {
-    font-size: 1.1rem;
+    font-size: 1rem;
   }
   .p-next__text strong {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 600;
   }
   .p-next__text span:last-child {
     color: var(--text-2);
+    font-size: 0.9rem;
   }
   .p-actions {
     display: flex;
-    gap: 12px;
+    gap: 10px;
   }
   .p-actions[hidden] {
     display: none;
   }
   .p-actions .cta {
     flex: 1;
-    padding: 18px;
+    padding: 14px;
+    font-size: 1.05rem;
   }
   .p-round {
-    width: 62px;
-    height: 62px;
+    width: 52px;
+    height: 52px;
     flex: none;
     border-radius: 50%;
     background: var(--card);
     font-weight: 700;
-    font-size: 1.05rem;
+    font-size: 0.95rem;
   }
   .p-actions--rest {
     align-items: center;
   }
 
+  .p-queue {
+    display: flex;
+    flex-direction: column;
+  }
+  .p-queue:not([open]) {
+    display: none;
+  }
+  .p-queue__top {
+    flex: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
   .p-queue h2 {
     padding: 0 var(--pad);
-    font-size: 1.3rem;
+    font-size: 1.15rem;
   }
-  .p-queue p {
+  .p-queue__top p {
     padding: 4px var(--pad) 8px;
     color: var(--text-2);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
   }
   .p-queue ol {
+    flex: 1 1 auto;
+    min-height: 0;
     list-style: none;
     margin: 0;
     padding: 0 var(--pad);
-    max-height: 60dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .p-queue li + li {
     border-top: 1px solid var(--line);
   }
-  .p-queue li button {
+  .p-queue__row {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
     width: 100%;
-    padding: 14px 4px;
+    padding: 11px 4px;
     text-align: left;
   }
-  .p-queue li button span:last-child {
+  .p-queue__row > span:first-child {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+  .p-queue__row strong {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .p-queue__row > span:first-child span {
     color: var(--text-2);
-    font-size: 0.9rem;
-    white-space: nowrap;
+    font-size: 0.82rem;
+  }
+  .p-queue__row.is-current strong {
+    color: var(--text);
+  }
+  .p-queue__now {
+    flex: none;
+    padding: 3px 10px;
+    border-radius: var(--pill);
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
   }
 
   .p-confirm {
