@@ -23,8 +23,10 @@ No Equipment Home Beginner → Week 1 → Upper Body has a working overview page
 | `npm run build` | `media` + production build into `dist/` |
 | `npm run check:size` | Fail if `dist/` is over 900 MB (GitHub Pages allows 1 GB) |
 
-To try it on your phone during development, run `npx astro dev --host` and open the
-network URL it prints on a phone on the same Wi-Fi.
+To try it on your phone during development, run `npm run dev -- --host` and open the
+Network URL it prints on a phone on the same Wi-Fi. Over plain `http://` the phone treats the
+page as insecure, so the screen-on lock and the share sheet are off; everything else works.
+Test those two on the HTTPS deployment.
 
 ## Project layout
 
