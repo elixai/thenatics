@@ -2,7 +2,8 @@
  * Pages: network first (always checked with the server), falling back to the saved copy when
  *   offline (or after 3.5 s).
  * Scripts, styles and icons: saved copy first (their names change when they change).
- * Exercise clips: saved copy first, refreshed in the background.
+ * Exercise clips: saved copy first. Their addresses carry a fingerprint (?v=), so a replaced clip
+ *   has a new address; saving it removes the old copy.
  * The main pages, scripts and styles are saved on install. Opening a program saves all its
  * workouts; opening a workout saves its clips (or all at once from Settings). */
 const VERSION = '__VERSION__';
@@ -114,16 +115,18 @@ async function asset(req) {
 
 async function clip(req, event) {
   const cache = await caches.open(MEDIA);
-  const saved = await cache.match(req, { ignoreSearch: true, ignoreVary: true });
-  const network = fetch(req).then((res) => {
-    if (res.ok && res.status === 200) cache.put(req.url.split('?')[0], res.clone());
-    return res;
-  });
-  if (saved) {
-    event.waitUntil(network.catch(() => {}));
-    return saved;
-  }
-  return network;
+  const saved = await cache.match(req, { ignoreVary: true });
+  if (saved) return saved;
+  const res = await fetch(req);
+  if (res.ok && res.status === 200) event.waitUntil(storeClip(cache, req.url, res.clone()));
+  return res;
+}
+
+/** Save a clip under its full address and drop other versions of the same file. */
+async function storeClip(cache, url, res) {
+  const file = url.split('?')[0];
+  for (const old of await cache.keys()) if (old.url.split('?')[0] === file && old.url !== url) await cache.delete(old);
+  await cache.put(url, res);
 }
 
 // Pages ask for files to be saved: { type: 'save', urls: [...] }. Replies on the message port
@@ -142,8 +145,9 @@ self.addEventListener('message', (event) => {
         if (!(await cache.match(url, { ignoreVary: true }))) {
           try {
             const res = await fetch(url);
-            if (res.ok) await cache.put(url, res);
-            else failed++;
+            if (!res.ok) failed++;
+            else if (isMedia(url)) await storeClip(cache, url, res);
+            else await cache.put(url, res);
           } catch {
             failed++;
           }

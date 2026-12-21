@@ -13,7 +13,7 @@ const clips = exercises.flatMap((e) => {
   return m ? [m.webp, ...(m.poster ? [m.poster] : [])] : [];
 });
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const bytes = clips.reduce((n, u) => n + statSync(`public${u.slice(base.length)}`).size, 0);
+const bytes = clips.reduce((n, u) => n + statSync(`public${u.slice(base.length).split('?')[0]}`).size, 0);
 const size = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`;
 ---
 
