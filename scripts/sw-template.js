@@ -54,6 +54,9 @@ self.addEventListener('activate', (event) => {
       for (const key of await caches.keys()) {
         if (key.startsWith('thenatics-shell-') && key !== SHELL) await caches.delete(key);
       }
+      // Clips saved before their addresses carried a fingerprint (?v=) would never be used again.
+      const media = await caches.open(MEDIA);
+      for (const r of await media.keys()) if (!new URL(r.url).search) await media.delete(r);
       await self.clients.claim();
     })(),
   );
