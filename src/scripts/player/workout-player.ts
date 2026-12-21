@@ -288,23 +288,17 @@ class WorkoutPlayer extends HTMLElement {
     } else if (variant === 'thumb' || reducedMotion()) {
       const img = document.createElement('img');
       img.className = 'media-img';
-      img.src = ex.media.poster ?? ex.media.gif;
+      img.src = ex.media.poster ?? ex.media.webp;
       img.alt = variant === 'thumb' ? '' : `${ex.name} demonstration`;
       node = img;
     } else {
-      node = document.createElement('picture');
-      if (ex.media.webp) {
-        const source = document.createElement('source');
-        source.type = 'image/webp';
-        source.srcset = ex.media.webp;
-        node.append(source);
-      }
+      // A fresh <img> each step, so the clip starts from its first frame.
       const img = document.createElement('img');
       img.className = 'media-img';
-      img.src = ex.media.gif;
+      img.src = ex.media.webp;
       img.alt = `${ex.name} demonstration`;
       img.decoding = 'async';
-      node.append(img);
+      node = img;
     }
     if (mirror) node.style.transform = 'scaleX(-1)';
     container.replaceChildren(node);
@@ -315,7 +309,7 @@ class WorkoutPlayer extends HTMLElement {
     const media = next && this.data.exercises[next.exercise].media;
     if (!media) return;
     const img = new Image();
-    img.src = media.webp ?? media.gif;
+    img.src = media.webp;
     img.decode?.().catch(() => {});
   }
 

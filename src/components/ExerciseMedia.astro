@@ -4,7 +4,7 @@ import type { MediaInfo } from '../lib/types';
 interface Props {
   media: MediaInfo | null;
   name: string;
-  /** "thumb" shows the still poster; "full" shows the looping GIF. */
+  /** "thumb" shows the still poster; "full" shows the looping clip. */
   variant?: 'thumb' | 'full';
   class?: string;
   /** Load at once (hero) instead of lazily. */
@@ -22,12 +22,17 @@ const initials = name
 {
   media ? (
     variant === 'thumb' ? (
-      <img class:list={['media-img', className]} src={media.poster ?? media.gif} alt="" loading="lazy" decoding="async" width="240" height="240" />
+      <img class:list={['media-img', className]} src={media.poster ?? media.webp} alt="" loading="lazy" decoding="async" width="240" height="240" />
     ) : (
-      <picture class={className}>
-        {media.webp && <source type="image/webp" srcset={media.webp} />}
-        <img class="media-img" src={media.gif} alt={`${name} demonstration`} loading={eager ? 'eager' : 'lazy'} decoding="async" width="480" height="480" />
-      </picture>
+      <img
+        class:list={['media-img', className]}
+        src={media.webp}
+        alt={`${name} demonstration`}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        width="480"
+        height="270"
+      />
     )
   ) : (
     <div class:list={['ph', className]} role="img" aria-label={`${name}: GIF coming soon`}>

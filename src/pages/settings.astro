@@ -10,7 +10,7 @@ import { exerciseMedia } from '../lib/media';
 const { exercises } = await loadCatalog();
 const clips = exercises.flatMap((e) => {
   const m = exerciseMedia(e.id);
-  return m ? [m.webp ?? m.gif, ...(m.poster ? [m.poster] : [])] : [];
+  return m ? [m.webp, ...(m.poster ? [m.poster] : [])] : [];
 });
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const bytes = clips.reduce((n, u) => n + statSync(`public${u.slice(base.length)}`).size, 0);

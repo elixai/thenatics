@@ -47,7 +47,7 @@ const offlineUrls = [
   playPath(program.id, week, workout.data.slug),
   ...slugs.flatMap((s) => {
     const m = exerciseMedia(s);
-    return m ? [m.webp ?? m.gif, ...(m.poster ? [m.poster] : [])] : [];
+    return m ? [m.webp, ...(m.poster ? [m.poster] : [])] : [];
   }),
 ];
 ---

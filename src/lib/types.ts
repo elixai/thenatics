@@ -27,9 +27,9 @@ export interface WorkoutDef {
   blocks: Block[];
 }
 
+/** An exercise's clip as the site serves it: an animated WebP made from your GIF, and its first frame. */
 export interface MediaInfo {
-  gif: string;
-  webp?: string;
+  webp: string;
   poster?: string;
 }
 

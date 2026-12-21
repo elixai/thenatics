@@ -93,8 +93,9 @@ any exercise, muscle, equipment or workout id.
    ```
 
 3. Save it as `media/gifs/<exercise-slug>.gif` and run `npm run media` (or just `npm run dev`).
-   The script writes `public/media/exercises/<slug>.gif`, an animated `.webp` copy and a
-   `-poster.webp` still. Pages serve the WebP first and fall back to the GIF. Exercises without a
+   The script writes an animated `public/media/exercises/<slug>.webp` (about a third of the GIF's
+   size) and a `-poster.webp` still. Only those are published: the GIF stays in the repo as the
+   master, which keeps the site well under GitHub Pages' 1 GB limit. Exercises without a
    GIF show a striped placeholder with their name.
 
 Generated files in `public/media/exercises/` are git-ignored and rebuilt by the deploy workflow,

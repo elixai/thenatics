@@ -5,16 +5,15 @@ import type { MediaInfo } from './types';
 
 /**
  * Build-time lookup of an exercise's media in public/media/exercises/.
- * scripts/build-media.mjs puts <slug>.gif, <slug>.webp and <slug>-poster.webp there
- * from your GIF masters in media/gifs/. No GIF yet → null, and pages show a placeholder.
+ * scripts/build-media.mjs puts <slug>.webp and <slug>-poster.webp there from your GIF masters
+ * in media/gifs/ (the GIFs themselves aren't published). No GIF yet → null, and pages show a placeholder.
  */
 export function exerciseMedia(slug: string): MediaInfo | null {
   const dir = join(process.cwd(), 'public/media/exercises');
   const has = (file: string) => existsSync(join(dir, file));
-  if (!has(`${slug}.gif`)) return null;
+  if (!has(`${slug}.webp`)) return null;
   return {
-    gif: url(`media/exercises/${slug}.gif`),
-    webp: has(`${slug}.webp`) ? url(`media/exercises/${slug}.webp`) : undefined,
+    webp: url(`media/exercises/${slug}.webp`),
     poster: has(`${slug}-poster.webp`) ? url(`media/exercises/${slug}-poster.webp`) : undefined,
   };
 }
