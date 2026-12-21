@@ -1,28 +1,18 @@
-import { createStore, entries, set, setMany } from 'idb-keyval';
+import { clear, createStore, entries, get, set, setMany } from 'idb-keyval';
+import { isLive, makeBackup, mergeBackup, parseBackup, type Completion, type Stored } from './backup';
+
+export type { Completion } from './backup';
 
 /**
  * All workout history lives here, on the phone, in IndexedDB.
- * Records are append-only and keyed by UUID so they can be merged with a sync
- * backend later without conflicts. Swap this module's internals to add sync.
+ * Records are keyed by UUID so they can be merged with a sync backend later without conflicts.
+ * Deleting marks a record (deletedAt) rather than erasing it, so Undo works and a deletion
+ * travels with backups. Swap this module's internals to add sync.
  */
-export interface Completion {
-  id: string;
-  programId: string;
-  workoutId: string;
-  timelineVersion: string;
-  warmup: boolean;
-  startedAt: number;
-  completedAt: number;
-  elapsedMs: number;
-  segmentsDone: number;
-  segmentsSkipped: number;
-  segmentsTotal: number;
-  /** Ended with the X button before the last exercise. Not counted as a finished workout. */
-  endedEarly: boolean;
-}
 
 const store = () => createStore('thenatics', 'progress');
 const PREFIX = 'completion:';
+const SESSION_PREFIX = 'thenatics:session:';
 
 /** crypto.randomUUID() only exists on HTTPS and localhost; phones testing over LAN http need a fallback. */
 function uuid(): string {
@@ -40,16 +30,19 @@ export async function addCompletion(record: Omit<Completion, 'id'>): Promise<Com
   return full;
 }
 
-export async function listCompletions(): Promise<Completion[]> {
+/** Every record, deleted ones included. */
+async function allRecords(): Promise<Stored[]> {
   try {
-    const all = await entries<string, Completion>(store());
-    return all
-      .filter(([key]) => String(key).startsWith(PREFIX))
-      .map(([, value]) => value)
-      .sort((a, b) => a.completedAt - b.completedAt);
+    const all = await entries<string, Stored>(store());
+    return all.filter(([key]) => String(key).startsWith(PREFIX)).map(([, value]) => value);
   } catch {
     return []; // IndexedDB unavailable (some private modes)
   }
+}
+
+/** Workouts in history (not deleted), oldest first. */
+export async function listCompletions(): Promise<Completion[]> {
+  return (await allRecords()).filter(isLive).sort((a, b) => a.completedAt - b.completedAt);
 }
 
 /** Distinct workouts of a program finished at least once. */
@@ -58,18 +51,41 @@ export async function finishedWorkoutIds(programId: string): Promise<Set<string>
   return new Set(list.filter((c) => c.programId === programId && !c.endedEarly).map((c) => c.workoutId));
 }
 
-export async function exportJSON(): Promise<string> {
-  return JSON.stringify({ app: 'thenatics', format: 1, exportedAt: new Date().toISOString(), completions: await listCompletions() }, null, 2);
+export async function deleteCompletion(id: string): Promise<void> {
+  const r = await get<Stored>(PREFIX + id, store());
+  if (r && isLive(r)) await set(PREFIX + id, { ...r, deletedAt: Date.now() }, store());
 }
 
-/** Adds records from a backup; existing records with the same id are left as they are. */
-export async function importJSON(text: string): Promise<number> {
-  const data = JSON.parse(text);
-  if (data?.app !== 'thenatics' || !Array.isArray(data.completions)) throw new Error('Not a Thenatics backup file.');
-  const existing = new Set((await listCompletions()).map((c) => c.id));
-  const fresh = (data.completions as Completion[]).filter(
-    (c) => typeof c?.id === 'string' && typeof c.workoutId === 'string' && typeof c.completedAt === 'number' && !existing.has(c.id),
-  );
-  await setMany(fresh.map((c) => [PREFIX + c.id, c]), store());
-  return fresh.length;
+/** Undo a delete. */
+export async function restoreCompletion(id: string): Promise<void> {
+  const r = await get<Stored>(PREFIX + id, store());
+  if (r && 'workoutId' in r) {
+    const { deletedAt: _, ...rest } = r;
+    await set(PREFIX + id, rest, store());
+  }
+}
+
+/**
+ * Deletes every workout, keeping only each record's id and deletion time, and any paused
+ * workouts waiting to be resumed. Returns how many workouts were deleted.
+ */
+export async function deleteAllHistory(): Promise<number> {
+  const all = await allRecords();
+  const now = Date.now();
+  const live = all.filter(isLive).length;
+  await clear(store());
+  await setMany(all.map((r) => [PREFIX + r.id, { id: r.id, deletedAt: r.deletedAt ?? now }]), store());
+  for (const key of Object.keys(localStorage)) if (key.startsWith(SESSION_PREFIX)) localStorage.removeItem(key);
+  return live;
+}
+
+export async function exportJSON(): Promise<string> {
+  return makeBackup(await allRecords());
+}
+
+/** Adds the workouts in a backup and applies its deletions. Throws if the file isn't a backup. */
+export async function importJSON(text: string): Promise<{ added: number; removed: number }> {
+  const { put, added, removed } = mergeBackup(await allRecords(), parseBackup(text));
+  await setMany(put.map((r) => [PREFIX + r.id, r]), store());
+  return { added, removed };
 }

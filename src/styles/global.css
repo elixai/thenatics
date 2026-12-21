@@ -13,10 +13,18 @@
   --muscle-line: #a8a8a8;
   --body: #dcdcdc;
   --body-line: #b9b9b9;
-  --heat-1: #f9d3cf;
   --heat-2: #f3a6a0;
-  --heat-3: #e8746c;
-  --heat-4: #d6453b;
+  /* Personal Heatmap: trained in the last day / 2–3 days ago / 4+ days ago */
+  --recent-1: #fbb8ae;
+  --recent-1-line: #b3261e;
+  --recent-1-dot: #b3261e;
+  --recent-2: #fcd9a6;
+  --recent-2-line: #d98a10;
+  --recent-2-dot: #f29b18;
+  --recent-3: #a9a9a9;
+  --recent-3-line: #7c7c7c;
+  --recent-3-dot: #9a9a9a;
+  --danger: #c62828;
   --radius: 20px;
   --pill: 999px;
   --pad: 18px;
@@ -227,6 +235,20 @@ p {
   font-size: 0.95rem;
   z-index: 100;
   transition: opacity 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.toast__action {
+  margin: -10px -12px -10px 0;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: var(--accent-soft);
+  font: inherit;
+  font-weight: 700;
 }
 
 @starting-style {

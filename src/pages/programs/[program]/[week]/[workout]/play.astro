@@ -3,7 +3,7 @@ import Base from '../../../../../layouts/Base.astro';
 import Icon from '../../../../../components/Icon.astro';
 import { loadCatalog, workoutExercises } from '../../../../../lib/catalog';
 import { exerciseMedia } from '../../../../../lib/media';
-import { workoutPath } from '../../../../../lib/paths';
+import { url, workoutPath } from '../../../../../lib/paths';
 
 export async function getStaticPaths() {
   const { workouts } = await loadCatalog();
@@ -24,6 +24,7 @@ const data = {
   programId: program,
   title,
   overviewUrl,
+  progressUrl: url('progress/'),
   blocks,
   exercises: Object.fromEntries(
     workoutExercises(workout).map((s) => {
@@ -101,7 +102,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         <h2 data-el="doneTitle">Workout complete</h2>
         <p class="p-done__time" data-el="doneTime"></p>
         <p data-el="doneSlots"></p>
-        <a class="cta" href={overviewUrl}>Done</a>
+        <a class="cta" href={overviewUrl} data-el="doneLink">Done</a>
       </section>
 
       <p class="p-paused" aria-hidden="true">Paused</p>

@@ -1,110 +1,20 @@
 ---
-import Base from '../layouts/Base.astro';
-import TopBar from '../components/TopBar.astro';
-import BodyMap from '../components/BodyMap.astro';
-import { loadCatalog, workoutMuscles } from '../lib/catalog';
+// The Personal Heatmap moved into My Progress; old links and home-screen bookmarks land there.
 import { url } from '../lib/paths';
-
-const { workouts, exerciseById, muscleById } = await loadCatalog();
-// Which muscles each workout trains, so the browser can total them from local history.
-const map = Object.fromEntries(workouts.map((w) => [w.id, workoutMuscles(w, exerciseById)]));
-const names = Object.fromEntries([...muscleById].map(([id, m]) => [id, m.name]));
-const json = JSON.stringify({ map, names }).replace(/</g, '\\u003c');
+const to = url('progress/#heatmap');
 ---
 
-<Base title="Personal Heatmap">
-  <TopBar title="Heatmap" subtitle="Personal" backHref={url('')} />
-  <main class="hm">
-    <p class="hm-lead" data-lead>Finish a workout to see which muscles you have trained most.</p>
-    <div class="hm-map">
-      <BodyMap label="Training heatmap" />
-    </div>
-    <div class="hm-key" aria-hidden="true">
-      <span>Less</span>
-      <i style="background: var(--muscle)"></i>
-      <i style="background: var(--heat-1)"></i>
-      <i style="background: var(--heat-2)"></i>
-      <i style="background: var(--heat-3)"></i>
-      <i style="background: var(--heat-4)"></i>
-      <span>More</span>
-    </div>
-    <ol class="hm-list" data-list></ol>
-  </main>
-  <script is:inline type="application/json" id="heat-data" set:html={json} />
-  <script>
-    import { listCompletions } from '../lib/progress-store';
-
-    const { map, names } = JSON.parse(document.getElementById('heat-data')!.textContent!) as {
-      map: Record<string, string[]>;
-      names: Record<string, string>;
-    };
-
-    listCompletions().then((list) => {
-      const done = list.filter((c) => !c.endedEarly);
-      const counts = new Map<string, number>();
-      for (const c of done) for (const m of map[c.workoutId] ?? []) counts.set(m, (counts.get(m) ?? 0) + 1);
-      if (!done.length) return;
-
-      const max = Math.max(...counts.values());
-      document.querySelectorAll<SVGElement>('.hm-map [data-m]').forEach((shape) => {
-        const n = counts.get(shape.dataset.m!) ?? 0;
-        if (n) shape.dataset.level = String(Math.min(4, Math.ceil((n / max) * 4)));
-      });
-
-      document.querySelector('[data-lead]')!.textContent =
-        `${done.length} workout${done.length === 1 ? '' : 's'} finished on this phone.`;
-      const listEl = document.querySelector('[data-list]')!;
-      [...counts.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .forEach(([m, n]) => {
-          const li = document.createElement('li');
-          li.innerHTML = '<span></span><span></span>';
-          li.children[0].textContent = names[m] ?? m;
-          li.children[1].textContent = `${n} workout${n === 1 ? '' : 's'}`;
-          listEl.append(li);
-        });
-    });
-  </script>
-</Base>
-
-<style>
-  .hm {
-    padding: 20px var(--pad) calc(40px + var(--safe-bottom));
-  }
-  .hm-lead {
-    color: var(--text-2);
-  }
-  .hm-map {
-    margin: 20px 0 10px;
-    padding: 18px;
-    border-radius: var(--radius);
-    background: var(--surface);
-  }
-  .hm-key {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-size: 0.85rem;
-    color: var(--text-2);
-  }
-  .hm-key i {
-    width: 22px;
-    height: 12px;
-    border-radius: 3px;
-  }
-  .hm-list {
-    list-style: none;
-    margin: 20px 0 0;
-    padding: 0;
-  }
-  .hm-list :global(li) {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 4px;
-    border-top: 1px solid var(--line);
-  }
-  .hm-list :global(li span:last-child) {
-    color: var(--text-2);
-  }
-</style>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <link rel="canonical" href={to} />
+    <title>My Progress · Thenatics</title>
+  </head>
+  <body>
+    <p><a href={to}>The Personal Heatmap is now part of My Progress.</a></p>
+    <script is:inline define:vars={{ to }}>location.replace(to);</script>
+  </body>
+</html>

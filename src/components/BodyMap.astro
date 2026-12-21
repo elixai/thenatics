@@ -1,7 +1,8 @@
 ---
 /**
  * Front and back body map. Muscle shapes carry data-m="<muscle id>" so pages can
- * highlight them at build time (`highlight`) or in the browser (data-level 1–4).
+ * highlight them at build time (`highlight`, or the `on` class in the browser) or shade them by
+ * how recently they were trained (data-recent 1–3, the Personal Heatmap).
  * A simple placeholder drawing: swap the shapes for a detailed map later.
  */
 interface Props {
@@ -106,21 +107,20 @@ const views = [
     stroke-width: 0.5;
     transition: fill 0.3s;
   }
-  .m.on,
-  .m[data-level='2'] {
+  .m.on {
     fill: var(--heat-2);
     stroke: #d9534f;
   }
-  .m[data-level='1'] {
-    fill: var(--heat-1);
-    stroke: #e8a19b;
+  .m[data-recent='1'] {
+    fill: var(--recent-1);
+    stroke: var(--recent-1-line);
   }
-  .m[data-level='3'] {
-    fill: var(--heat-3);
-    stroke: #c9443b;
+  .m[data-recent='2'] {
+    fill: var(--recent-2);
+    stroke: var(--recent-2-line);
   }
-  .m[data-level='4'] {
-    fill: var(--heat-4);
-    stroke: #a8322a;
+  .m[data-recent='3'] {
+    fill: var(--recent-3);
+    stroke: var(--recent-3-line);
   }
 </style>

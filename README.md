@@ -116,7 +116,13 @@ so only the masters in `media/gifs/` are committed.
 - A workout in progress is saved every few seconds; reopening offers **Resume workout**.
 - GIFs can't be paused or rewound, so the player inserts a fresh image for each exercise to
   restart the loop. Confirm this on an iPhone once your first GIFs are in.
-- History lives on one phone. **Settings** (link on the home page) exports and imports a JSON file.
+- History lives on one phone. **My Progress** (`/progress/`) shows it: totals, the Personal Heatmap
+  (shaded by how recently each muscle was trained), a calendar with streaks, past workouts with a ⋯
+  menu to delete one (with Undo), and Next Up. Finishing a workout forwards there.
+- Streaks count calendar days; a program's scheduled rest days keep a streak going and count towards
+  it. The logic is in `src/lib/history.ts` (tested).
+- Deleting marks a record rather than erasing it, so Undo works and a deletion travels with backups.
+  **Settings** exports and imports a JSON file and has **Delete all history**.
 
 ## Offline and home screen
 

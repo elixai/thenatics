@@ -51,10 +51,22 @@ const size = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB`
       Import a backup
       <input type="file" accept="application/json,.json" data-import class="visually-hidden" />
     </label>
+    <button class="cta st-danger" type="button" data-delete-all>Delete all history</button>
   </main>
+
+  <dialog class="sheet-dialog st-confirm" tabindex="-1" aria-labelledby="delete-all-title">
+    <button class="sheet-dialog__handle" type="button" data-close aria-label="Close"></button>
+    <div class="st-confirm__body">
+      <h2 id="delete-all-title">Delete all history?</h2>
+      <p data-delete-all-text></p>
+      <button class="cta st-danger is-solid" type="button" data-delete-all-confirm>Delete all history</button>
+      <button class="cta" type="button" data-close>Keep</button>
+    </div>
+  </dialog>
   <script>
-    import { exportJSON, importJSON, listCompletions } from '../lib/progress-store';
+    import { deleteAllHistory, exportJSON, importJSON, listCompletions } from '../lib/progress-store';
     import { toast } from '../scripts/toast';
+    import { openDialog } from '../scripts/dialog';
     import { countSaved, saveForOffline } from '../scripts/offline';
 
     const clipsEl = document.querySelector<HTMLElement>('[data-clips-count]');
@@ -100,12 +112,39 @@ const size = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB`
       const file = (e.target as HTMLInputElement).files?.[0];
       if (!file) return;
       try {
-        const added = await importJSON(await file.text());
-        toast(`Imported ${added} record${added === 1 ? '' : 's'}`);
+        const { added, removed } = await importJSON(await file.text());
+        const plural = (n: number) => `${n} workout${n === 1 ? '' : 's'}`;
+        const parts = [added && `added ${plural(added)}`, removed && `removed ${plural(removed)} deleted in the backup`].filter(Boolean);
+        const msg = parts.join(', ');
+        toast(msg ? msg[0].toUpperCase() + msg.slice(1) : 'Nothing new in that backup', 3500);
         refresh();
       } catch (err) {
         toast(err instanceof Error ? err.message : 'That file could not be read.');
       }
+    });
+
+    // Delete all history: a second step in a sheet, then everything goes.
+    const sheet = document.querySelector<HTMLDialogElement>('.st-confirm')!;
+    document.querySelector('[data-delete-all]')!.addEventListener('click', async () => {
+      const n = (await listCompletions()).length;
+      if (!n) {
+        toast('There is no history to delete.');
+        return;
+      }
+      document.querySelector('[data-delete-all-text]')!.textContent =
+        `This removes all ${n} workout${n === 1 ? '' : 's'} from this phone, and with them your calendar, streaks, ` +
+        `heatmap and program progress. Paused workouts are cleared too. Export a backup first if you might want them back.`;
+      openDialog(sheet);
+    });
+    sheet.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t === sheet || t.closest('[data-close]')) sheet.close();
+    });
+    document.querySelector('[data-delete-all-confirm]')!.addEventListener('click', async () => {
+      sheet.close();
+      const n = await deleteAllHistory();
+      toast(`Deleted ${n} workout${n === 1 ? '' : 's'}`);
+      refresh();
     });
   </script>
 </Base>
@@ -133,5 +172,20 @@ const size = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB`
   }
   .st-import {
     cursor: pointer;
+  }
+  .st-danger {
+    color: var(--danger);
+  }
+  .st-danger.is-solid {
+    background: var(--danger);
+    color: #fff;
+  }
+  .st-confirm__body {
+    display: grid;
+    gap: 12px;
+    padding: 4px var(--pad) 0;
+  }
+  .st-confirm__body h2 {
+    font-size: 1.3rem;
   }
 </style>

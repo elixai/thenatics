@@ -23,6 +23,7 @@ interface PlayerData {
   programId: string;
   title: string;
   overviewUrl: string;
+  progressUrl: string;
   blocks: Block[];
   exercises: Record<string, ExerciseInfo & { sided: boolean }>;
 }
@@ -241,7 +242,7 @@ class WorkoutPlayer extends HTMLElement {
     this.written = true;
     const { done, skipped } = countMarks(this.state);
     if (done === 0) return; // nothing worth recording
-    void addCompletion({
+    addCompletion({
       programId: this.data.programId,
       workoutId: this.data.workoutId,
       timelineVersion: this.timeline.version,
@@ -253,7 +254,14 @@ class WorkoutPlayer extends HTMLElement {
       segmentsSkipped: skipped,
       segmentsTotal: this.timeline.segments,
       endedEarly: this.endedEarly,
-    });
+    })
+      .then((record) => {
+        // Show "Workout complete" for a moment, then My Progress with this workout on it.
+        const next = `${this.data.progressUrl}?new=${encodeURIComponent(record.id)}`;
+        (this.el.doneLink as HTMLAnchorElement).href = next;
+        setTimeout(() => location.replace(next), 1600);
+      })
+      .catch(() => {}); // history unavailable (some private modes): stay on the done screen
   }
 
   private nextWork(): WorkStep | null {

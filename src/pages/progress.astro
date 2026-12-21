@@ -1,0 +1,576 @@
+---
+import Base from '../layouts/Base.astro';
+import TopBar from '../components/TopBar.astro';
+import BodyMap from '../components/BodyMap.astro';
+import Icon from '../components/Icon.astro';
+import { levelLabel, loadCatalog, workoutExercises, workoutMuscles } from '../lib/catalog';
+import { programPath, url, workoutPath } from '../lib/paths';
+import { restAfterEach } from '../lib/history';
+
+// Everything the page needs to know about workouts, so it can be filled in from the phone's history.
+const { programs, workouts, exerciseById } = await loadCatalog();
+const ordered = [...programs].sort((a, b) => a.data.order - b.data.order);
+
+const rest = new Map<string, number>();
+const progs = ordered.map((p) => {
+  const schedule = p.data.weeks.flatMap((w) => w.days.map((d) => (d !== 'rest' && d.workout ? d.workout : null)));
+  for (const [id, n] of restAfterEach(schedule)) rest.set(id, n);
+  const ids = schedule.filter((id): id is string => id !== null);
+  return { id: p.id, t: p.data.title, l: levelLabel[p.data.level], u: programPath(p.id), ids };
+});
+
+const info = Object.fromEntries(
+  workouts.map((w) => [
+    w.id,
+    {
+      t: w.data.title,
+      p: w.data.program,
+      w: w.data.week,
+      d: w.data.day,
+      l: levelLabel[ordered.find((p) => p.id === w.data.program)?.data.level ?? 'beginner'],
+      u: workoutPath(w.data.program, w.data.week, w.data.slug),
+      m: workoutMuscles(w, exerciseById),
+      n: workoutExercises(w).length,
+      r: rest.get(w.id) ?? 0,
+    },
+  ]),
+);
+const json = JSON.stringify({ info, progs }).replace(/</g, '\\u003c');
+const weekdays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+---
+
+<Base title="My Progress">
+  <TopBar title="My Progress" backHref={url('')} />
+  <main class="mp">
+    <section class="mp-stats" aria-label="Totals">
+      <span class="mp-pill"><i><Icon name="flex" /></i><span data-stat="workouts">0 Workouts</span></span>
+      <span class="mp-pill"><i><Icon name="clock" /></i><span data-stat="time">0 min</span></span>
+      <span class="mp-pill" data-stat-program hidden><i><Icon name="flag" /></i><span data-stat="program"></span></span>
+    </section>
+
+    <section class="mp-heat" id="heatmap" aria-labelledby="heat-title">
+      <h2 class="mp-tag" id="heat-title">Personal Heatmap</h2>
+      <div class="mp-heat__map"><BodyMap label="Muscles trained recently" /></div>
+      <ul class="mp-legend">
+        <li><i style="background: var(--recent-1-dot)"></i>1 Day Ago</li>
+        <li><i style="background: var(--recent-2-dot)"></i>2–3 Days Ago</li>
+        <li><i style="background: var(--recent-3-dot)"></i>4+ Days Ago</li>
+      </ul>
+    </section>
+
+    <section class="mp-history">
+      <div class="mp-seg" role="tablist" aria-label="Workouts">
+        <button type="button" role="tab" id="tab-prev" aria-controls="panel-prev" aria-selected="true">Previous Workouts</button>
+        <button type="button" role="tab" id="tab-next" aria-controls="panel-next" aria-selected="false" tabindex="-1">Next Up</button>
+      </div>
+
+      <div id="panel-prev" role="tabpanel" aria-labelledby="tab-prev">
+        <div class="mp-cal__head">
+          <h2>Calendar</h2>
+          <button type="button" class="mp-link" data-today>Today</button>
+        </div>
+        <div class="mp-cal__month">
+          <button type="button" class="icon-btn mp-prev" data-month="-1" aria-label="Previous month"><Icon name="chevron" /></button>
+          <strong data-month-label aria-live="polite"></strong>
+          <button type="button" class="icon-btn" data-month="1" aria-label="Next month"><Icon name="chevron" /></button>
+        </div>
+        <div class="mp-cal__dow" aria-hidden="true">{weekdays.map((d) => <span>{d}</span>)}</div>
+        <div class="mp-cal__grid" data-grid></div>
+        <div class="mp-streak">
+          <div><strong data-streak="current">0 Days</strong><span>Current Streak</span></div>
+          <div><strong data-streak="longest">0 Days</strong><span>Longest Streak</span></div>
+        </div>
+        <div class="mp-feed" data-feed></div>
+      </div>
+
+      <div id="panel-next" role="tabpanel" aria-labelledby="tab-next" hidden>
+        <div class="mp-next" data-next></div>
+      </div>
+    </section>
+  </main>
+
+  <template id="mini-map"><BodyMap class="mini" label="Muscles worked" /></template>
+  <template id="icon-more"><Icon name="more" /></template>
+  <template id="icon-arrow"><Icon name="arrow" /></template>
+
+  <dialog class="sheet-dialog mp-menu" tabindex="-1" aria-labelledby="menu-title">
+    <button class="sheet-dialog__handle" type="button" data-close aria-label="Close"></button>
+    <div class="mp-menu__body" data-view="menu">
+      <h2 id="menu-title" data-menu-title></h2>
+      <p data-menu-meta></p>
+      <a class="mp-menu__btn" data-menu-open href={url('')}>Open workout</a>
+      <button type="button" class="mp-menu__btn is-danger" data-menu-delete>Delete workout</button>
+      <button type="button" class="mp-menu__btn" data-close>Cancel</button>
+    </div>
+    <div class="mp-menu__body" data-view="confirm" hidden>
+      <h2 data-confirm-title></h2>
+      <p>It comes off your calendar, streaks and heatmap.</p>
+      <button type="button" class="mp-menu__btn is-danger is-solid" data-confirm-delete>Delete</button>
+      <button type="button" class="mp-menu__btn" data-close>Keep</button>
+    </div>
+  </dialog>
+
+  <script is:inline type="application/json" id="mp-data" set:html={json} />
+  <script>
+    import '../scripts/progress';
+  </script>
+</Base>
+
+<style>
+  .mp {
+    padding-bottom: calc(40px + var(--safe-bottom));
+  }
+  .mp > section {
+    border-bottom: 8px solid var(--line);
+  }
+  .mp > section:last-child {
+    border-bottom: 0;
+  }
+
+  /* Totals */
+  .mp-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px var(--pad);
+  }
+  .mp-pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px 0 0;
+    border-radius: var(--pill);
+    background: var(--surface);
+    font-size: 1.05rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .mp-pill[hidden] {
+    display: none;
+  }
+  .mp-pill i {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--card);
+  }
+  .mp-pill :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Heatmap */
+  .mp-heat {
+    padding: 26px var(--pad) 26px;
+  }
+  .mp-tag {
+    display: inline-block;
+    padding: 9px 26px;
+    border-radius: var(--pill);
+    background: var(--card);
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+  .mp-heat__map {
+    max-width: 360px;
+    margin: 18px auto 6px;
+  }
+  /* Untrained muscles stay light, so "4+ days ago" grey stands out. */
+  .mp-heat__map :global(.m:not([data-recent])) {
+    fill: #e9e9e9;
+    stroke: #bdbdbd;
+  }
+  .mp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mp-legend li {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px 0 0;
+    border-radius: var(--pill);
+    background: var(--surface);
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  .mp-legend i {
+    width: 10px;
+    height: 10px;
+    margin: 15px 0 15px 15px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 9px var(--card);
+  }
+
+  /* Tabs */
+  .mp-history {
+    padding-top: 24px;
+  }
+  .mp-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0 var(--pad);
+    padding: 0;
+    border-radius: var(--pill);
+    background: var(--surface);
+  }
+  .mp-seg button {
+    padding: 11px 8px;
+    border: 0;
+    border-radius: var(--pill);
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+  .mp-seg button[aria-selected='true'] {
+    background: var(--card);
+    color: var(--text);
+  }
+
+  /* Calendar */
+  .mp-cal__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 28px var(--pad) 8px;
+  }
+  .mp-cal__head h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .mp-link {
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    padding: 6px 0;
+  }
+  .mp-cal__month {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px calc(var(--pad) - 6px);
+    font-size: 1.1rem;
+  }
+  .mp-prev :global(svg) {
+    rotate: 180deg;
+  }
+  .mp-cal__dow,
+  .mp-cal__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+  }
+  .mp-cal__dow span {
+    padding: 10px 0;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+  .mp-cal__grid {
+    row-gap: 8px;
+  }
+  .mp-cal__grid :global(.mp-day) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    isolation: isolate;
+  }
+  /* Circle behind the number; a band joins back-to-back workout days. */
+  .mp-cal__grid :global(.mp-day::before) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    z-index: -1;
+  }
+  .mp-cal__grid :global(.mp-day.has::before) {
+    background: var(--surface);
+  }
+  .mp-cal__grid :global(.mp-day.has::after) {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: -2;
+    background: var(--surface);
+  }
+  .mp-cal__grid :global(.mp-day.has.join-l::after) {
+    left: 0;
+    right: 50%;
+  }
+  .mp-cal__grid :global(.mp-day.has.join-r::after) {
+    left: 50%;
+    right: 0;
+  }
+  .mp-cal__grid :global(.mp-day.has.join-l.join-r::after) {
+    left: 0;
+    right: 0;
+  }
+  .mp-cal__grid :global(.mp-day.has:not(.join-l):not(.join-r)::after) {
+    display: none;
+  }
+  .mp-cal__grid :global(.mp-day.is-today) {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .mp-cal__grid :global(.mp-day[aria-pressed='true']) {
+    color: var(--text);
+  }
+  .mp-cal__grid :global(.mp-day[aria-pressed='true']::before) {
+    background: var(--card);
+  }
+
+  .mp-streak {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 26px var(--pad) 28px;
+    padding: 18px 0;
+    border-radius: 18px;
+    background: var(--surface);
+    text-align: center;
+  }
+  .mp-streak > div + div {
+    border-left: 1px solid var(--line);
+  }
+  .mp-streak strong {
+    display: block;
+    font-size: 1.1rem;
+  }
+  .mp-streak span {
+    font-size: 1.05rem;
+    color: var(--text-2);
+  }
+
+  /* Feed */
+  .mp-feed {
+    border-top: 8px solid var(--line);
+  }
+  .mp-feed :global(h3) {
+    padding: 26px var(--pad) 6px;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .mp-feed :global(.mp-empty),
+  .mp-next :global(.mp-empty) {
+    padding: 26px var(--pad);
+    color: var(--text-2);
+  }
+  .mp-feed :global(.mp-card) {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.3s ease, opacity 0.3s ease;
+  }
+  .mp-feed :global(.mp-card.is-going) {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  .mp-feed :global(.mp-card__inner) {
+    overflow: hidden;
+    padding-bottom: 22px;
+  }
+  .mp-feed :global(.mp-card__head) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px var(--pad) 14px;
+  }
+  .mp-feed :global(.mp-card__who) {
+    flex: 1;
+    min-width: 0;
+  }
+  .mp-feed :global(.mp-card__who strong) {
+    display: block;
+    font-size: 1.15rem;
+  }
+  .mp-feed :global(.mp-card__who span),
+  .mp-feed :global(.mp-card__head time) {
+    color: var(--text-2);
+    font-size: 0.98rem;
+  }
+  .mp-feed :global(.mp-card__more) {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-right: -8px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text);
+  }
+  .mp-feed :global(.mp-card__more svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .mp-feed :global(.mp-card__panel) {
+    position: relative;
+    display: block;
+    height: 300px;
+    color: #fff;
+    text-decoration: none;
+    background: linear-gradient(to bottom, #f8f8f8 0 42%, #a3a3a3 68%, #3b3b3b 100%);
+  }
+  .mp-feed :global(.mp-card.is-new .mp-card__panel) {
+    box-shadow: inset 0 0 0 3px var(--accent);
+  }
+  .mp-feed :global(.mp-ring) {
+    position: absolute;
+    top: 18px;
+    right: var(--pad);
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    color: var(--text);
+  }
+  .mp-feed :global(.mp-ring svg) {
+    position: absolute;
+    inset: 0;
+    rotate: -90deg;
+  }
+  .mp-feed :global(.mp-ring b) {
+    position: relative;
+    font-size: 1.7rem;
+    font-weight: 600;
+  }
+  .mp-feed :global(.mp-card__map) {
+    position: absolute;
+    left: var(--pad);
+    bottom: 108px;
+    width: 112px;
+  }
+  .mp-feed :global(.mp-card__title) {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .mp-feed :global(.mp-card__title strong) {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  :global(.mp-go) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--text);
+  }
+  :global(.mp-go svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .mp-feed :global(.mp-card__stats) {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+
+  /* Next Up */
+  .mp-next {
+    display: grid;
+    gap: 22px;
+    padding: 26px var(--pad);
+  }
+  .mp-next :global(.mp-next__prog) {
+    margin-bottom: 10px;
+    color: var(--text-2);
+  }
+  .mp-next :global(.mp-next__card) {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .mp-next :global(.mp-next__map) {
+    flex: none;
+    width: 92px;
+  }
+  .mp-next :global(.mp-next__text) {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+    color: var(--text-2);
+  }
+  .mp-next :global(.mp-next__text strong) {
+    font-size: 1.3rem;
+    color: var(--text);
+  }
+
+  /* ⋯ menu */
+  .mp-menu__body {
+    display: grid;
+    gap: 10px;
+    padding: 4px var(--pad) 0;
+  }
+  .mp-menu__body[hidden] {
+    display: none;
+  }
+  .mp-menu h2 {
+    font-size: 1.3rem;
+  }
+  .mp-menu p {
+    margin-bottom: 8px;
+    color: var(--text-2);
+  }
+  .mp-menu__btn {
+    display: block;
+    padding: 14px;
+    border: 0;
+    border-radius: var(--pill);
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+  }
+  .mp-menu__btn.is-danger {
+    color: var(--danger);
+  }
+  .mp-menu__btn.is-danger.is-solid {
+    background: var(--danger);
+    color: #fff;
+  }
+</style>
