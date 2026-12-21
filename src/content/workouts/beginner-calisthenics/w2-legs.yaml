@@ -1,0 +1,32 @@
+# Beginner Calisthenics Program · Part Two · Day 4 (Thenx workout 47)
+title: Legs
+slug: legs
+program: beginner-calisthenics
+week: 2
+day: 4
+muscles: [quads, glutes, hamstrings, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: bicycles, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: half-burpees, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: bulgarian-split-squat, work: { type: reps, reps: 7, perSide: true }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: narrow-squats, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: box-step-up, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: alternating-side-lunges, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: calf-raises, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: wall-sit, work: { type: time, seconds: 45 }, rest: 45 }

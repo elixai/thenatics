@@ -1,0 +1,30 @@
+# Calisthenics & Weights · Part Three · Day 7 (Thenx workout 6353)
+title: Shoulders
+slug: shoulders
+program: calisthenics-and-weights-beginner
+week: 3
+day: 7
+muscles: [shoulders, medial-deltoid, triceps, abs, obliques, rear-deltoid, traps, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: pike-push-up, work: { type: reps, reps: 8 }, rest: 30 }
+      - { exercise: shoulder-taps, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: db-lateral-raises, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: military-press-sitting-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: plate-raises, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: elevated-pike-push-up, work: { type: maxReps }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: rear-delt-fly-inclined-bench, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: upright-rows-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: high-side-plank-raises, work: { type: reps, reps: 12, perSide: true }, rest: 45 }

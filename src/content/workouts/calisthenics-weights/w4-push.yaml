@@ -1,0 +1,26 @@
+# Calisthenics & Weights · Part Four · Day 3 (Thenx workout 6356)
+title: Push
+slug: push
+program: calisthenics-and-weights-beginner
+week: 4
+day: 3
+muscles: [shoulders, medial-deltoid, chest, triceps, traps]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: hand-walks, work: { type: reps, reps: 5 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 12, perSide: true }, rest: 30 }
+      - { exercise: tricep-extension, work: { type: reps, reps: 10 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: military-press-sitting-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: lateral-raises-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: incline-bench-press-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: anterior-raises-inclined-bench-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: dumbbell-flys, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: diamond-push-ups, work: { type: reps, reps: 10 }, rest: 45 }

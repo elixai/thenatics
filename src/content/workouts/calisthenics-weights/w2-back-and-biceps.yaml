@@ -1,0 +1,26 @@
+# Calisthenics & Weights · Part Two · Day 4 (Thenx workout 6345)
+title: "Back & Biceps"
+slug: back-and-biceps
+program: calisthenics-and-weights-beginner
+week: 2
+day: 4
+muscles: [back, biceps, rear-deltoid, lower-back, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: half-burpees, work: { type: reps, reps: 10 }, rest: 30 }
+      - { exercise: hanging-on-the-bar, work: { type: time, seconds: 20 }, rest: 30 }
+      - { exercise: back-squeeze, work: { type: reps, reps: 15 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: bent-over-rows-supinated-grip-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: isometric-bicep-curls-dumbbell, work: { type: reps, reps: 6, perSide: true }, rest: 45 }
+      - { exercise: chin-up-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: pronated-curls, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: australian-chin-up-wide-grip, work: { type: maxReps }, rest: 45 }

@@ -3,8 +3,8 @@
 Mobile-first calisthenics programs: a static Astro + Markdown site with a workout overview and a
 full-screen workout player. Progress is stored only on the phone (IndexedDB).
 
-**Status:** Phases 0–2 are done. All 38 workouts of No Equipment Home Beginner (8 weeks) have an
-overview page and player. The site installs to a phone's home screen and works offline.
+**Status:** all 8 Beginner programs are built: 241 workouts with an overview page and player, and
+320 exercises. The site installs to a phone's home screen and works offline. Exercise GIFs are next.
 Live: https://elixai.github.io/thenatics/
 
 ## Requirements
@@ -128,23 +128,25 @@ so only the masters in `media/gifs/` are committed.
 
 - `public/manifest.webmanifest` and `public/icons/` make the site installable (Safari: Share → Add
   to Home Screen; Chrome: Install app).
-- `scripts/build-sw.mjs` runs after `astro build` and writes `dist/sw.js` with every page, script
-  and style. The first visit saves them all (about 1.5 MB before compression), so every workout
-  opens with no signal. A new deploy replaces the saved copy on the next visit.
+- `scripts/build-sw.mjs` runs after `astro build` and writes `dist/sw.js` listing the main pages,
+  scripts and styles, which the first visit saves. Opening a program saves all its workout pages,
+  so a program you follow works with no signal. A new deploy replaces saved copies on the next visit.
 - Clips are saved separately: opening a workout saves its clips, and **Settings → Save all clips**
   saves every one. Pages load network first; clips and scripts load from the saved copy first.
 
 ## Content source and assumptions
 
-The 38 workouts mirror the No Equipment Home Beginner program on app.thenx.com (read on
-20 Dec 2026): exercises, sets and prescriptions as listed there, and each workout's muscle tags
-(`muscles:` in the YAML). The web pages don't show rest times, so every workout uses the Week 1
-pattern: 30 s between warm-up exercises, 2 min after the warm-up, 45 s between round exercises.
+The workouts mirror the 8 Beginner programs on app.thenx.com (read on 20 Dec 2026): weeks or
+parts, rest days, lessons and challenges, exercises, sets and prescriptions as listed there, and
+each workout's muscle tags (`muscles:` in the YAML). The web pages don't show rest times, so every
+workout uses the same pattern: 30 s between warm-up exercises, 2 min after the warm-up, 45 s
+between round exercises and sets. Program summaries are written for this site.
 Two prescriptions look like typos on Thenx and were kept as written: Plate Squats 40 reps (week 7
 HIIT) and Broad Jumps 40 reps (week 8 HIIT). Exercise muscle lists and equipment are my best
 reading of each exercise name; adjust them in `src/content/exercises/` once your GIFs show the
 movement.
 
-## Next (Phase 3)
+## Next
 
-Real device testing with your first GIFs, then the Intermediate and Advanced programs.
+Your GIFs for the Beginner exercises (the gate before Intermediate), real-device testing, then
+the Intermediate and Advanced programs.

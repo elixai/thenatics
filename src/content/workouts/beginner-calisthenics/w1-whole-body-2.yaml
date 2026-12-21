@@ -1,0 +1,26 @@
+# Beginner Calisthenics Program · Part One · Day 5 (Thenx workout 41)
+title: Whole Body
+slug: whole-body-2
+program: beginner-calisthenics
+week: 1
+day: 5
+muscles: [back, biceps, abs, obliques, chest, triceps, shoulders, rear-deltoid, quads, glutes, hamstrings, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: incline-push-ups, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: australian-pull-ups, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: jump-chin-ups, work: { type: reps, reps: 8 }, rest: 45 }
+      - { exercise: pike-push-up-and-hold, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: squat-lunge, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: burpees, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: chair-sit-ups, work: { type: reps, reps: 10, perSide: true }, rest: 45 }

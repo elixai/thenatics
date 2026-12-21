@@ -1,0 +1,26 @@
+# Calisthenics & Weights · Part Four · Day 4 (Thenx workout 6357)
+title: Pull
+slug: pull
+program: calisthenics-and-weights-beginner
+week: 4
+day: 4
+muscles: [back, biceps, lower-back, hamstrings, glutes, forearms, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: hanging-on-the-bar, work: { type: time, seconds: 20 }, rest: 30 }
+      - { exercise: hanging-scapula-retractions, work: { type: reps, reps: 8 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: rows-single-arm-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: pull-ups-wide-grip, work: { type: reps, reps: 8 }, rest: 45 }
+      - { exercise: isometric-bicep-curls-dumbbell, work: { type: reps, reps: 8, perSide: true }, rest: 45 }
+      - { exercise: elevated-australian-chin-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: deadlift-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: bent-over-rows-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: hammer-curls-dumbbell, work: { type: reps, reps: 12 }, rest: 45 }

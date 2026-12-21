@@ -1,0 +1,35 @@
+# Resistance Band Beginner Program · Week 4 · Day 1 (Thenx workout 6968)
+title: "Chest & Triceps"
+slug: chest-and-triceps
+program: resistance-band-beginner
+week: 4
+day: 1
+muscles: [chest, triceps, shoulders, rear-deltoid, back, obliques]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: assisted-dips-resistance-band, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: push-ups-resistance-band, work: { type: reps, reps: 5 }, rest: 45 }
+      - { exercise: incline-diamond-push-up-resistance-band, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: assisted-straight-bar-dips-resistance-band, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: resistance-band-flys, work: { type: reps, reps: 15 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: incline-tricep-extensions-resistance-band, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: tricep-extension, work: { type: maxReps }, rest: 45 }
+      - { exercise: overhead-tricep-extension-resistance-band, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: tricep-kick-backs-single-arm-resistance-band, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: standing-supinated-tricep-extension-resistance-band, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: tricep-extension-single-arm-resistance-band, work: { type: reps, reps: 12, perSide: true }, rest: 45 }

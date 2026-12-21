@@ -1,0 +1,27 @@
+# Stay Strong Through Every Shift · Complete 7 Day Program · Day 6 (Thenx workout 7914)
+title: HIIT Fat Burning
+slug: hiit-fat-burning
+program: stay-strong
+week: 1
+day: 6
+muscles: [hamstrings, calves, abs, obliques, quads, glutes, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: plank-in-and-out-and-open-and-closed, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 2
+    items:
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: burpees, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: squat-taps, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: side-to-side-jump-squats, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 45 }

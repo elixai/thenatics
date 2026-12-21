@@ -2,8 +2,8 @@
  * Pages: network first, falling back to the saved copy when offline (or after 3.5 s).
  * Scripts, styles and icons: saved copy first (their names change when they change).
  * Exercise clips: saved copy first, refreshed in the background.
- * Every page, script and style is saved on install, so the whole site opens offline.
- * Clips are saved when you open a workout, or all at once from Settings. */
+ * The main pages, scripts and styles are saved on install. Opening a program saves all its
+ * workouts; opening a workout saves its clips (or all at once from Settings). */
 const VERSION = '__VERSION__';
 const PRECACHE = __PRECACHE__;
 const SHELL = `thenatics-shell-${VERSION}`;
@@ -86,15 +86,18 @@ async function page(req) {
     try {
       return await network;
     } catch {
-      return (
-        (await cache.match(abs(''), { ignoreVary: true })) ??
-        new Response('You are offline and this page has not been saved yet.', {
-          status: 503,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        })
-      );
+      return offlinePage();
     }
   }
+}
+
+/** Shown for a page that isn't saved yet, such as a workout whose program hasn't been opened online. */
+function offlinePage() {
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Offline · Thenatics</title>
+<style>body{margin:0;min-height:100dvh;display:grid;place-content:center;gap:14px;padding:24px;background:#e2e2e2;color:#1c1c1c;font:16px/1.45 system-ui,-apple-system,sans-serif;text-align:center}
+h1{margin:0;font-size:1.4rem}p{margin:0;color:#5a5a5a;max-width:30ch}a{display:block;margin-top:8px;padding:14px;border-radius:999px;background:#fff;color:inherit;font-weight:600;text-decoration:none}</style></head>
+<body><h1>You're offline</h1><p>This page isn't saved on this phone yet. Open its program once while you have a signal and all its workouts are saved.</p><a href="${abs('')}">Go to programs</a></body></html>`;
+  return new Response(html, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
 async function asset(req) {

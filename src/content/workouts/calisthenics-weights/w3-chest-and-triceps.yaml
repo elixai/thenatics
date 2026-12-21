@@ -1,0 +1,27 @@
+# Calisthenics & Weights · Part Three · Day 6 (Thenx workout 6350)
+title: "Chest & Triceps"
+slug: chest-and-triceps
+program: calisthenics-and-weights-beginner
+week: 3
+day: 6
+muscles: [chest, triceps, shoulders, abs, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+      - { exercise: plank-knees-to-elbow, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: bench-press-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: tricep-extension, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: tricep-kick-backs-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: dumbbell-flys, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: incline-bench-press-close-grip-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: skull-crusher-neutral-grip-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }

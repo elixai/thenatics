@@ -1,0 +1,32 @@
+# Beginner Calisthenics Program · Part Six · Day 6 (Thenx workout 359)
+title: Challenge
+slug: challenge
+program: beginner-calisthenics
+week: 6
+day: 6
+muscles: [chest, triceps, shoulders, quads, glutes, calves, abs, lower-back, back, biceps, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: burpees, work: { type: reps, reps: 10 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-squats, work: { type: maxReps }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: l-sit-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: pike-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: plank-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: wall-sit, work: { type: maxHold }, rest: 45 }

@@ -1,0 +1,6 @@
+---
+name: "Jump Negative Pull Ups (Wide, Shoulder, Close)"
+muscles: [back, biceps, rear-deltoid]
+equipment: [pull-up-bar]
+sided: true
+---

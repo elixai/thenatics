@@ -1,0 +1,29 @@
+# Introduction To Calisthenics Program · Week 6 (Challenge) · Day 1 (Thenx workout 6764)
+title: "Pull Up & Chin Up"
+slug: pull-up-and-chin-up
+program: introduction-to-calisthenics
+week: 7
+day: 1
+muscles: [back, biceps, rear-deltoid, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: hanging-on-the-bar, work: { type: time, seconds: 20 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: pull-ups-close-grip, work: { type: maxReps }, rest: 45 }
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: pull-ups-wide-grip, work: { type: maxReps }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: chin-ups-close-grip, work: { type: maxReps }, rest: 45 }
+      - { exercise: chin-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: chin-ups-wide-grip, work: { type: maxReps }, rest: 45 }

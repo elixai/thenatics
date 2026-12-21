@@ -1,0 +1,28 @@
+# Rep Builder Program For Beginners · Week 1 · Day 6 (Thenx workout 6975)
+title: Full Body
+slug: full-body
+program: rep-builder
+week: 1
+day: 6
+muscles: [back, biceps, rear-deltoid, quads, hamstrings, calves, abs, forearms, chest, triceps, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: burpee-no-push-up, work: { type: reps, reps: 10 }, rest: 30 }
+      - { exercise: hanging-scapula-retractions, work: { type: reps, reps: 7 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: australian-pull-up-wide-and-shoulder-and-close-grip, work: { type: reps, reps: 5, perSide: true }, rest: 45 }
+      - { exercise: bar-curls-beginner, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: incline-push-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: incline-tricep-extension, work: { type: reps, reps: 7 }, rest: 45 }
+      - { exercise: wall-walks, work: { type: reps, reps: 3 }, rest: 45 }
+      - { exercise: hanging-knee-raises, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: bulgarian-split-squat, work: { type: reps, reps: 5, perSide: true }, rest: 45 }
+      - { exercise: tip-toe-wall-sit, work: { type: time, seconds: 30 }, rest: 45 }

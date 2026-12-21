@@ -1,0 +1,29 @@
+# Introduction To Calisthenics Program · Week 2 · Day 1 (Thenx workout 6731)
+title: "Pull Up & Chin Up"
+slug: pull-up-and-chin-up
+program: introduction-to-calisthenics
+week: 3
+day: 1
+muscles: [back, biceps, rear-deltoid, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: hanging-on-the-bar, work: { type: time, seconds: 15 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: jump-pull-ups, work: { type: reps, reps: 7 }, rest: 45 }
+      - { exercise: australian-pull-up-wide-and-shoulder-and-close-grip, work: { type: reps, reps: 7, perSide: true }, rest: 45 }
+      - { exercise: australian-pull-ups, work: { type: reps, reps: 12 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: jump-chin-ups, work: { type: reps, reps: 7 }, rest: 45 }
+      - { exercise: australian-chin-up-wide-and-shoulder-and-close-grip, work: { type: reps, reps: 7, perSide: true }, rest: 45 }
+      - { exercise: australian-chin-ups, work: { type: reps, reps: 12 }, rest: 45 }

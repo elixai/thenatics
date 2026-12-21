@@ -1,0 +1,13 @@
+# Introduction To Calisthenics Program · Introduction Lessons · Day 3 (Thenx workout 6740)
+title: Pistol Squat Intro
+slug: pistol-squat-intro
+program: introduction-to-calisthenics
+week: 1
+day: 3
+muscles: [quads, hamstrings, glutes]
+blocks:
+  - kind: round
+    title: Round 1
+    sets: 1
+    items:
+      - { exercise: pistol-squats, work: { type: maxReps }, rest: 45 }

@@ -1,0 +1,32 @@
+# Beginner Calisthenics Program · Part Eleven · Day 2 (Thenx workout 7133)
+title: "Legs & Abs"
+slug: legs-and-abs
+program: beginner-calisthenics
+week: 11
+day: 2
+muscles: [quads, glutes, hamstrings, calves, abs, obliques, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: plank-open-and-closed, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: bulgarian-split-squat, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: assisted-pistol-squat, work: { type: reps, reps: 6, perSide: true }, rest: 45 }
+      - { exercise: alternating-side-lunges, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: box-step-up, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: bent-over-calf-raises, work: { type: reps, reps: 20 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: hanging-leg-raises, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: hanging-corner-raises, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: hip-raises, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: boat-hold, work: { type: time, seconds: 40 }, rest: 45 }

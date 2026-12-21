@@ -1,0 +1,26 @@
+# Beginner Calisthenics Program · Part Four · Day 1 (Thenx workout 214)
+title: "Chest & Triceps"
+slug: chest-and-triceps
+program: beginner-calisthenics
+week: 4
+day: 1
+muscles: [chest, triceps, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: mountain-climbers, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: decline-push-up, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: bench-dips, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: diamond-push-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: straight-bar-dips, work: { type: reps, reps: 8 }, rest: 45 }
+      - { exercise: incline-push-ups, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: explosive-knee-push-ups, work: { type: maxReps }, rest: 45 }

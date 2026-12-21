@@ -1,0 +1,25 @@
+# Stay Strong Through Every Shift · Complete 7 Day Program · Day 5 (Thenx workout 7913)
+title: Shoulders
+slug: shoulders
+program: stay-strong
+week: 1
+day: 5
+muscles: [shoulders, rear-deltoid, traps, abs, obliques, triceps, medial-deltoid, back]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: burpee-no-push-up, work: { type: reps, reps: 5 }, rest: 30 }
+      - { exercise: burpee-no-jumping, work: { type: reps, reps: 5 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: pike-walk-outs, work: { type: reps, reps: 5 }, rest: 45 }
+      - { exercise: planche-leans, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: pike-push-up, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: high-side-plank-raises, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: plank-shrugs, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: bodyweight-rear-delt-fly, work: { type: reps, reps: 10 }, rest: 45 }

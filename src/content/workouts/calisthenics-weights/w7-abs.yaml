@@ -1,0 +1,26 @@
+# Calisthenics & Weights · Part Seven · Day 7 (Thenx workout 6409)
+title: Abs
+slug: abs
+program: calisthenics-and-weights-beginner
+week: 7
+day: 7
+muscles: [abs, obliques, shoulders, triceps, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 4
+    items:
+      - { exercise: russian-twist-dumbbell, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: boat-hold-dumbbell, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: bicycles, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: seated-in-and-outs, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: toe-touches, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: l-sit-walks, work: { type: reps, reps: 6 }, rest: 45 }
+      - { exercise: side-plank-hip-raises, work: { type: reps, reps: 20, perSide: true }, rest: 45 }

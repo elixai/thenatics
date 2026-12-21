@@ -1,0 +1,6 @@
+---
+name: Archer Australian Chin Ups
+muscles: [back, biceps]
+equipment: [low-bar]
+sided: true
+---

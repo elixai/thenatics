@@ -1,0 +1,27 @@
+# Calisthenics & Weights · Part Six · Day 2 (Thenx workout 6399)
+title: HIIT
+slug: hiit
+program: calisthenics-and-weights-beginner
+week: 6
+day: 2
+muscles: [hamstrings, calves, abs, obliques, lower-back, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: knee-hugs, work: { type: reps, reps: 5, perSide: true }, rest: 30 }
+      - { exercise: hand-walks, work: { type: reps, reps: 5 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 4
+    items:
+      - { exercise: burpees, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: side-hops, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: plank-in-and-outs, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: high-plank-jacks, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 40 }, rest: 45 }

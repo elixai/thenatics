@@ -1,0 +1,31 @@
+# Calisthenics & Weights · Part Six · Day 6 (Thenx workout 6396)
+title: Abs
+slug: abs
+program: calisthenics-and-weights-beginner
+week: 6
+day: 6
+muscles: [abs, obliques, shoulders, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: seated-in-and-outs, work: { type: reps, reps: 20 }, rest: 30 }
+      - { exercise: bicycles, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: leg-raises, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: side-plank-hip-raises, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: russian-twist-dumbbell, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: twisting-sit-up-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: boat-hold-dumbbell, work: { type: maxHold }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: hanging-corner-raises, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: hanging-knee-raises, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: hanging-l-sit-hold, work: { type: maxHold }, rest: 45 }

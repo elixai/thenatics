@@ -1,0 +1,27 @@
+# Beginner Calisthenics Program · Part One · Day 6 (Thenx workout 42)
+title: Increase Repetitions
+slug: increase-repetitions
+program: beginner-calisthenics
+week: 1
+day: 6
+muscles: [back, biceps, rear-deltoid, chest, triceps, shoulders, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: australian-pull-up-wide-and-shoulder-and-close-grip, work: { type: reps, reps: 5, perSide: true }, rest: 45 }
+      - { exercise: dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: push-up-pumps, work: { type: maxReps }, rest: 45 }

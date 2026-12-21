@@ -1,0 +1,32 @@
+# Beginner Calisthenics Program · Part Seven · Day 2 (Thenx workout 361)
+title: "Legs & Abs"
+slug: legs-and-abs
+program: beginner-calisthenics
+week: 7
+day: 2
+muscles: [quads, glutes, hamstrings, abs, obliques, calves, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: plank-open-and-closed, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: squat-lunge, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: broad-jumps, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: alternating-side-lunges, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: box-step-up, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: assisted-pistol-squat, work: { type: reps, reps: 6, perSide: true }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: bicycles, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: toe-touches, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: hip-raises, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 12, perSide: true }, rest: 45 }

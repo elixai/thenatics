@@ -1,0 +1,33 @@
+# Beginner Calisthenics Program · Part Two · Day 1 (Thenx workout 44)
+title: Fat Burning
+slug: fat-burning
+program: beginner-calisthenics
+week: 2
+day: 1
+muscles: [abs, obliques, shoulders, lower-back]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: low-plank-to-high-plank, work: { type: time, seconds: 15, perSide: true }, rest: 45 }
+      - { exercise: half-burpees, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: plank-open-and-closed, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: plank-side-to-side, work: { type: time, seconds: 30 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 2
+    items:
+      - { exercise: bicycles, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: hip-raises, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: leg-flutters, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: toe-touches, work: { type: reps, reps: 20 }, rest: 45 }

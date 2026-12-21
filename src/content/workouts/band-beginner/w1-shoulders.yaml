@@ -1,0 +1,27 @@
+# Resistance Band Beginner Program · Week 1 · Day 6 (Thenx workout 6919)
+title: Shoulders
+slug: shoulders
+program: resistance-band-beginner
+week: 1
+day: 6
+muscles: [shoulders, medial-deltoid, traps, rear-deltoid, back, abs]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+      - { exercise: shoulder-taps, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: wall-walks, work: { type: reps, reps: 3 }, rest: 45 }
+      - { exercise: anterior-raises-resistance-band, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: band-military-press, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: rear-delt-fly-single-arm-resistance-band, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: face-pulls-resistance-band, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: lateral-raise-resistance-band, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: low-pike-hold, work: { type: time, seconds: 20 }, rest: 45 }

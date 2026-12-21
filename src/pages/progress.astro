@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import TopBar from '../components/TopBar.astro';
 import BodyMap from '../components/BodyMap.astro';
 import Icon from '../components/Icon.astro';
-import { levelLabel, loadCatalog, workoutExercises, workoutMuscles } from '../lib/catalog';
+import { levelLabel, loadCatalog, weekLabel, workoutExercises, workoutMuscles } from '../lib/catalog';
 import { programPath, url, workoutPath } from '../lib/paths';
 import { restAfterEach } from '../lib/history';
 
@@ -26,6 +26,7 @@ const info = Object.fromEntries(
       t: w.data.title,
       p: w.data.program,
       w: w.data.week,
+      wl: weekLabel(ordered.find((p) => p.id === w.data.program), w.data.week),
       d: w.data.day,
       l: levelLabel[ordered.find((p) => p.id === w.data.program)?.data.level ?? 'beginner'],
       u: workoutPath(w.data.program, w.data.week, w.data.slug),

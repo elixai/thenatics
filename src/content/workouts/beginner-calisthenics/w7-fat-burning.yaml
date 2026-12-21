@@ -1,0 +1,33 @@
+# Beginner Calisthenics Program · Part Seven · Day 4 (Thenx workout 364)
+title: Fat Burning
+slug: fat-burning
+program: beginner-calisthenics
+week: 7
+day: 4
+muscles: [abs, obliques, quads, glutes, calves, shoulders, lower-back]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: plank-open-and-closed, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: explosive-knee-push-ups, work: { type: reps, reps: 15 }, rest: 30 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: burpees, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: mountain-climbers, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: time, seconds: 20, perSide: true }, rest: 45 }
+      - { exercise: box-jumps, work: { type: reps, reps: 10 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: plank-open-and-closed, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: bicycles, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: russian-twist, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: toe-touches, work: { type: reps, reps: 20 }, rest: 45 }

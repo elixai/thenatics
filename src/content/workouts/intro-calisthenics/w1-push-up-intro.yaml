@@ -1,0 +1,13 @@
+# Introduction To Calisthenics Program · Introduction Lessons · Day 2 (Thenx workout 6739)
+title: Push Up Intro
+slug: push-up-intro
+program: introduction-to-calisthenics
+week: 1
+day: 2
+muscles: [chest, triceps, shoulders]
+blocks:
+  - kind: round
+    title: Round 1
+    sets: 1
+    items:
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }

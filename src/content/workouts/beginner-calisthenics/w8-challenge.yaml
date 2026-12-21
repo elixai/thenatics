@@ -1,0 +1,28 @@
+# Beginner Calisthenics Program · Part Eight · Day 6 (Thenx workout 373)
+title: Challenge
+slug: challenge
+program: beginner-calisthenics
+week: 8
+day: 6
+muscles: [chest, triceps, shoulders, quads, glutes, calves, abs, lower-back, back, biceps, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: handstand-kick-ups, work: { type: reps, reps: 3 }, rest: 30 }
+      - { exercise: handstand-hold-against-the-wall, work: { type: maxHold }, rest: 30 }
+      - { exercise: wall-walks, work: { type: reps, reps: 3 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-squats, work: { type: maxReps }, rest: 45 }
+      - { exercise: dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: l-sit-parallettes, work: { type: maxHold }, rest: 45 }
+      - { exercise: pike-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: plank-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: wall-sit, work: { type: maxHold }, rest: 45 }

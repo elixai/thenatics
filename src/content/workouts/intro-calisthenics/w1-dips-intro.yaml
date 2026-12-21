@@ -1,0 +1,13 @@
+# Introduction To Calisthenics Program · Introduction Lessons · Day 4 (Thenx workout 6741)
+title: Dips Intro
+slug: dips-intro
+program: introduction-to-calisthenics
+week: 1
+day: 4
+muscles: [chest, triceps, shoulders]
+blocks:
+  - kind: round
+    title: Round 1
+    sets: 1
+    items:
+      - { exercise: dips, work: { type: maxHold }, rest: 45 }

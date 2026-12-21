@@ -1,0 +1,36 @@
+# Resistance Band Beginner Program · Week 4 · Day 3 (Thenx workout 6970)
+title: "Back & Biceps"
+slug: back-and-biceps
+program: resistance-band-beginner
+week: 4
+day: 3
+muscles: [back, biceps, rear-deltoid, forearms, lower-back, hamstrings]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: hanging-scapula-retractions, work: { type: reps, reps: 10 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: assisted-pull-ups-resistance-band, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: rows-with-resistance-bands, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: deadlift-and-row-resistance-band, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: single-arm-bent-over-rows-resistance-band, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: straight-arm-lat-pull-down, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: pull-up-hold, work: { type: maxHold }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: chin-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: assisted-chin-up-resistance-band, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: band-cross-hammer-curls, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: bicep-curls-resistance-band, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: lateral-bicep-curl-resistance-band, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: chin-up-hold, work: { type: maxHold }, rest: 45 }

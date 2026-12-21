@@ -1,0 +1,25 @@
+# Beginner Program To Burn Fat & Build Muscle · Week 1 · Day 3 (Thenx workout 7047)
+title: "Back & Biceps"
+slug: back-and-biceps
+program: burn-fat-build-muscle
+week: 1
+day: 3
+muscles: [back, biceps, rear-deltoid, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: hanging-scapula-retractions, work: { type: reps, reps: 5 }, rest: 30 }
+      - { exercise: superman-pumps, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 2
+    items:
+      - { exercise: jump-pull-ups, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: australian-pull-up-wide-and-shoulder-and-close-grip, work: { type: time, seconds: 10, perSide: true }, rest: 45 }
+      - { exercise: australian-chin-up-wide-and-shoulder-and-close-grip, work: { type: time, seconds: 10, perSide: true }, rest: 45 }
+      - { exercise: bar-curls, work: { type: time, seconds: 20 }, rest: 45 }
+      - { exercise: archer-australian-chin-ups, work: { type: time, seconds: 15, perSide: true }, rest: 45 }

@@ -1,0 +1,34 @@
+# Rep Builder Program For Beginners · Week 1 · Day 3 (Thenx workout 6976)
+title: "Legs & Abs"
+slug: legs-and-abs
+program: rep-builder
+week: 1
+day: 3
+muscles: [quads, glutes, calves, abs, forearms, hamstrings, obliques]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 2
+    items:
+      - { exercise: squats, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: box-step-up, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: lunges, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: calf-raises, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: wall-sit-calf-raises, work: { type: reps, reps: 15 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 2
+    items:
+      - { exercise: hanging-knee-raises, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: seated-in-and-outs, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: leg-raises, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: plank-knees-to-elbow, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: hanging-bar-crunches, work: { type: reps, reps: 15 }, rest: 45 }

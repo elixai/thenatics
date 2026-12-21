@@ -1,0 +1,25 @@
+# Resistance Band Beginner Program · Week 5 (Challenge) · Day 6 (Thenx workout 6951)
+title: Shoulders
+slug: shoulders
+program: resistance-band-beginner
+week: 5
+day: 6
+muscles: [shoulders, medial-deltoid, triceps, chest, abs]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 12, perSide: true }, rest: 30 }
+      - { exercise: shoulder-taps, work: { type: reps, reps: 15, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: handstand-hold-against-the-wall, work: { type: maxHold }, rest: 45 }
+      - { exercise: wall-walks, work: { type: maxReps }, rest: 45 }
+      - { exercise: elevated-pike-push-up, work: { type: maxReps }, rest: 45 }
+      - { exercise: pseudo-to-pike-press, work: { type: maxReps }, rest: 45 }
+      - { exercise: shoulder-press-resistance-band, work: { type: maxReps }, rest: 45 }

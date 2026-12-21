@@ -1,0 +1,25 @@
+# Introduction To Calisthenics Program · Week 2 · Day 5 (Thenx workout 6735)
+title: L Sit Hold
+slug: l-sit-hold
+program: introduction-to-calisthenics
+week: 3
+day: 5
+muscles: [abs, obliques, shoulders, back, triceps, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: seated-in-and-outs, work: { type: reps, reps: 15 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: tuck-l-sit-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: knee-raises-dip-bars, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: l-sit-walks, work: { type: reps, reps: 7 }, rest: 45 }
+      - { exercise: tucked-l-sit-walks, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: assisted-l-sit-hold-and-pumps, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: l-sit-single-leg-pumps-and-hold, work: { type: reps, reps: 10, perSide: true }, rest: 45 }

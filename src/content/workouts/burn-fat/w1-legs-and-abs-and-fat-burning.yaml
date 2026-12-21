@@ -1,0 +1,33 @@
+# Beginner Program To Burn Fat & Build Muscle · Week 1 · Day 2 (Thenx workout 7046)
+title: "Legs & Abs + Fat Burning"
+slug: legs-and-abs-and-fat-burning
+program: burn-fat-build-muscle
+week: 1
+day: 2
+muscles: [abs, forearms, shoulders, obliques, quads, glutes, hamstrings, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: burpees, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 2
+    items:
+      - { exercise: squats, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: wall-sit-calf-raises, work: { type: time, seconds: 30 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 2
+    items:
+      - { exercise: hanging-knee-raises, work: { type: time, seconds: 15 }, rest: 45 }
+      - { exercise: hanging-bar-crunches, work: { type: time, seconds: 20 }, rest: 45 }
+      - { exercise: plank-in-and-out-and-open-and-closed, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: plank-knees-to-elbow, work: { type: time, seconds: 15, perSide: true }, rest: 45 }

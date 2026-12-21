@@ -1,0 +1,22 @@
+# Introduction To Calisthenics Program · Week 1 · Day 4 (Thenx workout 6725)
+title: Dips
+slug: dips
+program: introduction-to-calisthenics
+week: 2
+day: 4
+muscles: [chest, triceps, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: reverse-plank-leans, work: { type: reps, reps: 7 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: elevated-bench-dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: bench-dips, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: push-up-pumps, work: { type: reps, reps: 15 }, rest: 45 }

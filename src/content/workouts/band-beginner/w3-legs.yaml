@@ -1,0 +1,27 @@
+# Resistance Band Beginner Program · Week 3 · Day 4 (Thenx workout 6964)
+title: Legs
+slug: legs
+program: resistance-band-beginner
+week: 3
+day: 4
+muscles: [quads, glutes, hamstrings, calves, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: squats, work: { type: reps, reps: 15 }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 40 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: assisted-pistol-squats-elevated, work: { type: reps, reps: 5, perSide: true }, rest: 45 }
+      - { exercise: squats-resistance-band, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: reverse-lunges-resistance-band, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: overhead-squat-resistance-band, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: calf-raises-resistance-band, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: seated-bent-leg-calf-raises-resistance-band, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: tip-toe-wall-sit, work: { type: time, seconds: 40 }, rest: 45 }

@@ -1,0 +1,27 @@
+# Calisthenics & Weights · Part Three · Day 1 (Thenx workout 6352)
+title: Legs
+slug: legs
+program: calisthenics-and-weights-beginner
+week: 3
+day: 1
+muscles: [quads, hamstrings, back, lower-back, glutes, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: side-hops, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: single-leg-glute-bridge, work: { type: reps, reps: 15, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: squats-barbell, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: deadlift-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: goblet-squat-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: lunges-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: side-to-side-jump-squats, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: bulgarian-goblet-split-squats-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }

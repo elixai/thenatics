@@ -1,0 +1,29 @@
+# Beginner Calisthenics Program · Part Ten · Day 6 (Thenx workout 7129)
+title: Challenge
+slug: challenge
+program: beginner-calisthenics
+week: 10
+day: 6
+muscles: [back, biceps, rear-deltoid, forearms, chest, triceps, shoulders, abs, quads, glutes, hamstrings, calves, lower-back]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: wall-walks, work: { type: reps, reps: 4 }, rest: 30 }
+      - { exercise: pike-hold, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 4
+    items:
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: chin-up-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: handstand-hold-against-the-wall, work: { type: maxHold }, rest: 45 }
+      - { exercise: squat-lunge, work: { type: maxReps }, rest: 45 }
+      - { exercise: wall-sit-calf-raises, work: { type: maxReps }, rest: 45 }
+      - { exercise: wall-plank, work: { type: maxHold }, rest: 45 }
+      - { exercise: l-sit-parallettes, work: { type: maxHold }, rest: 45 }

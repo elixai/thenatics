@@ -1,0 +1,27 @@
+# Calisthenics & Weights · Part Eight · Day 5 (Thenx workout 6405)
+title: Legs
+slug: legs
+program: calisthenics-and-weights-beginner
+week: 8
+day: 5
+muscles: [quads, hamstrings, calves, glutes, lower-back]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 4
+    items:
+      - { exercise: single-leg-romanian-deadlift-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: calf-raises-dumbbell, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: bulgarian-split-squats-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: goblet-squat-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: wall-sit, work: { type: time, seconds: 45 }, rest: 45 }

@@ -1,0 +1,26 @@
+# Calisthenics & Weights · Part One · Day 5 (Thenx workout 6338)
+title: "Back & Biceps"
+slug: back-and-biceps
+program: calisthenics-and-weights-beginner
+week: 1
+day: 5
+muscles: [back, biceps, rear-deltoid, forearms, shoulders, abs]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: hanging-scapula-retractions, work: { type: reps, reps: 8 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: chin-up-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: isometric-bicep-curls-dumbbell, work: { type: reps, reps: 8, perSide: true }, rest: 45 }
+      - { exercise: australian-pull-up-wide-and-shoulder-and-close-grip, work: { type: reps, reps: 5, perSide: true }, rest: 45 }
+      - { exercise: parallel-rows-dumbbell, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: jump-pull-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: hammer-curls-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: tuck-front-lever-hold, work: { type: maxHold }, rest: 45 }

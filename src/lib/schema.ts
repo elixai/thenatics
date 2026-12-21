@@ -49,6 +49,9 @@ export const programSchema = z.object({
   category: z.string(),
   order: z.number().int(),
   summary: z.string().optional(),
+  /** How long it runs, e.g. "12 parts" or "5 lessons + 6 weeks". Missing = the number of weeks. */
+  length: z.string().optional(),
+  /** Weeks, or the parts a program is split into ("Part One"); each holds up to 7 days. */
   weeks: z.array(
     z.object({
       label: z.string(),
@@ -60,10 +63,13 @@ export const programSchema = z.object({
               title: z.string(),
               /** Workout entry id, e.g. "neh-beginner/w1-upper-body". Missing = not built yet. */
               workout: z.string().optional(),
+              /** Shown in place of "workout" on the program page. */
+              kind: z.enum(['challenge', 'lesson']).optional(),
             }),
           ]),
         )
-        .length(7),
+        .min(1)
+        .max(7),
     }),
   ),
 });

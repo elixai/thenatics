@@ -8,6 +8,7 @@ import ExerciseMedia from '../../../../../components/ExerciseMedia.astro';
 import {
   levelLabel,
   loadCatalog,
+  weekLabel,
   programWorkoutCount,
   workoutEquipment,
   workoutExercises,
@@ -30,6 +31,7 @@ const { workoutById, exerciseById, programs, equipmentById, muscleById } = await
 const workout = workoutById.get(id)!;
 const program = programs.find((p) => p.id === workout.data.program)!;
 const { title, week, blocks } = workout.data;
+const part = weekLabel(program, week);
 const total = programWorkoutCount(program);
 const muscles = workoutMuscles(workout, exerciseById);
 const equipment = workoutEquipment(workout, exerciseById);
@@ -50,7 +52,7 @@ const offlineUrls = [
 ];
 ---
 
-<Base title={`${title} · Week ${week}`} description={`${program.data.title}, week ${week}: ${title}.`}>
+<Base title={`${title} · ${part}`} description={`${program.data.title}, ${part}: ${title}.`}>
   <TopBar title="Training" subtitle="Program" backHref={programPath(program.id)} share />
 
   <main class="ov" data-workout={id} data-offline={JSON.stringify(offlineUrls)}>
@@ -59,7 +61,7 @@ const offlineUrls = [
         <span class="chip">{levelLabel[program.data.level]}</span>
         <span data-progress data-program={program.id} data-total={total}>0/{total} Workouts Done</span>
       </div>
-      <p class="ov-week">Week {week}</p>
+      <p class="ov-week">{part}</p>
       <h1 class="ov-title">{title}</h1>
     </section>
 

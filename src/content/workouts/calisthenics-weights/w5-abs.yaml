@@ -1,0 +1,26 @@
+# Calisthenics & Weights · Part Five · Day 6 (Thenx workout 6719)
+title: Abs
+slug: abs
+program: calisthenics-and-weights-beginner
+week: 5
+day: 6
+muscles: [abs, obliques, shoulders, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: hanging-tuck-l-sit-hold, work: { type: time, seconds: 20 }, rest: 45 }
+      - { exercise: hanging-leg-raises, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: russian-twist-dumbbell, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: jack-knife-dumbbell, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: chair-sit-ups-dumbbell, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: high-side-plank-raises, work: { type: time, seconds: 20, perSide: true }, rest: 45 }
+      - { exercise: boat-hold-dumbbell, work: { type: time, seconds: 30 }, rest: 45 }

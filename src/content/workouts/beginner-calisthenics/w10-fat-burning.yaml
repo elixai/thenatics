@@ -1,0 +1,33 @@
+# Beginner Calisthenics Program · Part Ten · Day 5 (Thenx workout 7128)
+title: Fat Burning
+slug: fat-burning
+program: beginner-calisthenics
+week: 10
+day: 5
+muscles: [abs, obliques, hamstrings, calves, shoulders, quads, glutes]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: plank-open-and-closed, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: push-ups, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: russian-twist, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: bicycles, work: { type: time, seconds: 40 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: burpees, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: time, seconds: 15, perSide: true }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: plank-knees-to-elbow, work: { type: time, seconds: 20, perSide: true }, rest: 45 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 40 }, rest: 45 }

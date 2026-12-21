@@ -1,0 +1,5 @@
+---
+name: Incline Diamond Push Up Resistance Band
+muscles: [chest, triceps, shoulders]
+equipment: [band, box]
+---

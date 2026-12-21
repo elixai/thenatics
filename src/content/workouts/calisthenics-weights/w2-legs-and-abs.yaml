@@ -1,0 +1,33 @@
+# Calisthenics & Weights · Part Two · Day 5 (Thenx workout 6346)
+title: "Legs & Abs"
+slug: legs-and-abs
+program: calisthenics-and-weights-beginner
+week: 2
+day: 5
+muscles: [calves, quads, glutes, abs, obliques, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 2
+    items:
+      - { exercise: side-to-side-jump-squats, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: step-ups-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: goblet-squat-dumbbell, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: calf-raises-dumbbell, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: tip-toe-wall-sit, work: { type: time, seconds: 40 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 2
+    items:
+      - { exercise: seated-in-and-outs, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: toe-touches, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: russian-twist-dumbbell, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: sit-ups-dumbbell, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: side-plank-hip-raises, work: { type: reps, reps: 12, perSide: true }, rest: 45 }

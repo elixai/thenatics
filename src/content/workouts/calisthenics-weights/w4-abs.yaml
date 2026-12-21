@@ -1,0 +1,19 @@
+# Calisthenics & Weights · Part Four · Day 1 (Thenx workout 6358)
+title: Abs
+slug: abs
+program: calisthenics-and-weights-beginner
+week: 4
+day: 1
+muscles: [abs, obliques, lower-back]
+blocks:
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: russian-twist-dumbbell, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: jack-knife-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: plank-alternating-toe-taps, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: plank-side-hold, work: { type: time, seconds: 30, perSide: true }, rest: 45 }
+      - { exercise: bicycles, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: toe-touches, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: seated-in-and-outs, work: { type: reps, reps: 20 }, rest: 45 }

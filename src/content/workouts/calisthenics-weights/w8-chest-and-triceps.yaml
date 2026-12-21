@@ -1,0 +1,28 @@
+# Calisthenics & Weights · Part Eight · Day 1 (Thenx workout 6408)
+title: "Chest & Triceps"
+slug: chest-and-triceps
+program: calisthenics-and-weights-beginner
+week: 8
+day: 1
+muscles: [chest, triceps, shoulders, rear-deltoid, back]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: hand-walks, work: { type: reps, reps: 5 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 12, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: skull-crusher-neutral-grip-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: skull-crushers, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: elevated-diamond-pike-push-up, work: { type: reps, reps: 8 }, rest: 45 }
+      - { exercise: bench-press-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: elevated-bench-dips, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: incline-dumbbell-flys, work: { type: reps, reps: 10 }, rest: 45 }

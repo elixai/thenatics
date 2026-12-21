@@ -1,0 +1,25 @@
+# Stay Strong Through Every Shift · Complete 7 Day Program · Day 4 (Thenx workout 7874)
+title: Legs
+slug: legs
+program: stay-strong
+week: 1
+day: 4
+muscles: [calves, hamstrings, quads, glutes]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: high-knee-runs, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: squats, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: curtsy-lunges, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: side-lunges, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: squat-taps, work: { type: reps, reps: 14 }, rest: 45 }
+      - { exercise: calf-raises, work: { type: reps, reps: 30 }, rest: 45 }
+      - { exercise: wall-sit, work: { type: time, seconds: 30 }, rest: 45 }

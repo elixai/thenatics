@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// After `astro build`: writes dist/sw.js with the list of files to save for offline use.
-// Everything except exercise clips is listed; clips are saved per workout or from Settings.
+// After `astro build`: writes dist/sw.js with the list of files to save for offline use on the first visit:
+// the main pages, scripts, styles and icons. Workout pages are saved when their program is opened,
+// and clips when their workout is opened (or all at once from Settings).
 import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
@@ -20,6 +21,8 @@ async function walk(dir) {
 const files = (await walk(DIST))
   .map((p) => relative(DIST, p).split(sep).join('/'))
   .filter((p) => !p.startsWith('media/') && p !== 'sw.js' && !p.endsWith('.map') && !p.startsWith('.'))
+  // programs/<program>/<week>/<workout>/… are saved per program, not up front
+  .filter((p) => !/^programs\/[^/]+\/[^/]+\/[^/]+\//.test(p))
   .sort();
 
 // Pages are requested as directories ("programs/x/"), so list them that way.

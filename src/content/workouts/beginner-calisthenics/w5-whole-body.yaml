@@ -1,0 +1,27 @@
+# Beginner Calisthenics Program · Part Five · Day 7 (Thenx workout 352)
+title: Whole Body
+slug: whole-body
+program: beginner-calisthenics
+week: 5
+day: 7
+muscles: [quads, hamstrings, calves, back, biceps, rear-deltoid, forearms, chest, triceps, shoulders, glutes, abs, obliques]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: handstand-hold-against-the-wall, work: { type: time, seconds: 15 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 4
+    items:
+      - { exercise: chin-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: wall-walks, work: { type: reps, reps: 3 }, rest: 45 }
+      - { exercise: burpees, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: plank-side-hold, work: { type: time, seconds: 20, perSide: true }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: diamond-push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-negative-pull-ups, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: bulgarian-split-squat, work: { type: reps, reps: 10, perSide: true }, rest: 45 }

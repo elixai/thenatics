@@ -1,0 +1,30 @@
+# Beginner Calisthenics Program · Part Two · Day 3 (Thenx workout 46)
+title: "Chest & Triceps"
+slug: chest-and-triceps
+program: beginner-calisthenics
+week: 2
+day: 3
+muscles: [chest, triceps, shoulders, abs]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 2
+    items:
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: incline-push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: explosive-knee-push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 2
+    items:
+      - { exercise: circle-push-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: bench-dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: knee-tricep-extensions, work: { type: reps, reps: 10 }, rest: 45 }

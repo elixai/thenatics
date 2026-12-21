@@ -1,0 +1,27 @@
+# Beginner Calisthenics Program · Part Eight · Day 1 (Thenx workout 368)
+title: Legs
+slug: legs
+program: beginner-calisthenics
+week: 8
+day: 1
+muscles: [quads, glutes, hamstrings, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: tip-toe-wall-sit, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 4
+    items:
+      - { exercise: assisted-pistol-squat, work: { type: reps, reps: 7, perSide: true }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: box-step-up, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: bulgarian-split-squat, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: alternating-side-lunges, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: single-leg-calf-raises, work: { type: reps, reps: 20, perSide: true }, rest: 45 }

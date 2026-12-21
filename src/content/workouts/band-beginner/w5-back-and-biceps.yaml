@@ -1,0 +1,32 @@
+# Resistance Band Beginner Program · Week 5 (Challenge) · Day 3 (Thenx workout 6948)
+title: "Back & Biceps"
+slug: back-and-biceps
+program: resistance-band-beginner
+week: 5
+day: 3
+muscles: [back, biceps, rear-deltoid, abs, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: hanging-scapula-retractions, work: { type: reps, reps: 12 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: pull-ups-wide-and-shoulder-and-close-grip, work: { type: reps, reps: 5, perSide: true }, rest: 45 }
+      - { exercise: assisted-high-pull-ups-resistance-band, work: { type: maxReps }, rest: 45 }
+      - { exercise: assisted-l-sit-pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: tuck-front-lever-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: pull-up-hold, work: { type: maxHold }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: chin-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: assisted-negative-hefesto-resistance-band, work: { type: reps, reps: 5 }, rest: 45 }
+      - { exercise: bar-curls-close-grip, work: { type: maxReps }, rest: 45 }
+      - { exercise: chin-up-hold, work: { type: maxHold }, rest: 45 }

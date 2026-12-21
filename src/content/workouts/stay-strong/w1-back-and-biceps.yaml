@@ -1,0 +1,24 @@
+# Stay Strong Through Every Shift · Complete 7 Day Program · Day 3 (Thenx workout 7873)
+title: "Back & Biceps"
+slug: back-and-biceps
+program: stay-strong
+week: 1
+day: 3
+muscles: [back, rear-deltoid, traps, biceps, abs, shoulders, lower-back]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: switching-lunges, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: body-rows-chairs, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: tuck-dragon-press-raises, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: body-rear-delts-flys-floor, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: superman-pumps, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: plank-shrugs, work: { type: reps, reps: 20 }, rest: 45 }

@@ -1,0 +1,26 @@
+# Resistance Band Beginner Program · Week 5 (Challenge) · Day 4 (Thenx workout 6949)
+title: Legs
+slug: legs
+program: resistance-band-beginner
+week: 5
+day: 4
+muscles: [quads, glutes, hamstrings, calves, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: squats, work: { type: reps, reps: 15 }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 40 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: assisted-pistol-squats-elevated, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: overhead-squat-resistance-band, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-squats, work: { type: maxReps }, rest: 45 }
+      - { exercise: squats-resistance-band, work: { type: maxReps }, rest: 45 }
+      - { exercise: wall-sit-calf-raises, work: { type: maxReps }, rest: 45 }
+      - { exercise: tip-toe-wall-sit, work: { type: maxHold }, rest: 45 }

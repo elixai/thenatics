@@ -1,0 +1,32 @@
+# Calisthenics & Weights · Part Seven · Day 3 (Thenx workout 6403)
+title: Legs
+slug: legs
+program: calisthenics-and-weights-beginner
+week: 7
+day: 3
+muscles: [quads, glutes, calves, hamstrings]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: knee-hugs, work: { type: reps, reps: 6, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: squats-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: bulgarian-goblet-split-squats-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: goblet-squat-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: calf-raises-dumbbell, work: { type: reps, reps: 15 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 2
+    items:
+      - { exercise: lateral-lunge-and-curtsy-lunge, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: box-jumps, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: wall-sit, work: { type: time, seconds: 40 }, rest: 45 }

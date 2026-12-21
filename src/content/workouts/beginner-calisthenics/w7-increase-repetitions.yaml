@@ -1,0 +1,35 @@
+# Beginner Calisthenics Program · Part Seven · Day 3 (Thenx workout 363)
+title: Increase Repetitions
+slug: increase-repetitions
+program: beginner-calisthenics
+week: 7
+day: 3
+muscles: [back, biceps, rear-deltoid, chest, triceps, shoulders, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: hanging-scapula-retractions, work: { type: reps, reps: 10 }, rest: 30 }
+      - { exercise: plank-side-hold, work: { type: time, seconds: 20, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-negative-pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-pull-ups, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: australian-pull-up-wide-and-shoulder-and-close-grip, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: bar-curls-beginner, work: { type: reps, reps: 12 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-dips, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: explosive-knee-push-ups, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: tricep-extension, work: { type: maxReps }, rest: 45 }
+      - { exercise: skull-crushers, work: { type: reps, reps: 12 }, rest: 45 }

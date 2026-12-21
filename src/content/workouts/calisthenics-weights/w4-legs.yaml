@@ -1,0 +1,27 @@
+# Calisthenics & Weights · Part Four · Day 2 (Thenx workout 6355)
+title: Legs
+slug: legs
+program: calisthenics-and-weights-beginner
+week: 4
+day: 2
+muscles: [quads, glutes, hamstrings, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: knee-hugs, work: { type: reps, reps: 5, perSide: true }, rest: 30 }
+      - { exercise: squats, work: { type: reps, reps: 15 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: goblet-squat-dumbbell, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: bulgarian-goblet-split-squats-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: alternating-side-lunges, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: squats-barbell, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: sumo-dead-lift-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: tip-toe-wall-sit, work: { type: time, seconds: 45 }, rest: 45 }

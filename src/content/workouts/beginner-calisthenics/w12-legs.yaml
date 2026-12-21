@@ -1,0 +1,32 @@
+# Beginner Calisthenics Program · Part Twelve · Day 2 (Thenx workout 7140)
+title: Legs
+slug: legs
+program: beginner-calisthenics
+week: 12
+day: 2
+muscles: [quads, glutes, hamstrings, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: half-burpees, work: { type: reps, reps: 12 }, rest: 30 }
+      - { exercise: wall-sit, work: { type: time, seconds: 40 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: assisted-pistol-squat, work: { type: reps, reps: 5, perSide: true }, rest: 45 }
+      - { exercise: bulgarian-split-squat, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: alternating-side-lunges, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: hamstring-bridge, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: crab-walks, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: stationary-lunges, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: single-leg-calf-raises, work: { type: reps, reps: 15, perSide: true }, rest: 45 }
+      - { exercise: wall-sit-calf-raises, work: { type: time, seconds: 40 }, rest: 45 }

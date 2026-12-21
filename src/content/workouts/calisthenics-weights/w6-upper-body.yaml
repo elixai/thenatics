@@ -1,0 +1,26 @@
+# Calisthenics & Weights · Part Six · Day 7 (Thenx workout 6397)
+title: Upper Body
+slug: upper-body
+program: calisthenics-and-weights-beginner
+week: 6
+day: 7
+muscles: [chest, triceps, shoulders, back, biceps, forearms, traps, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: hand-walks, work: { type: reps, reps: 5 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: bench-press-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: decline-push-up, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: pull-ups-wide-grip, work: { type: maxReps }, rest: 45 }
+      - { exercise: rows-single-arm-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: elevated-australian-chin-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: hammer-curls-to-military-press-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: farmer-walks-dumbbell, work: { type: time, seconds: 40 }, rest: 45 }

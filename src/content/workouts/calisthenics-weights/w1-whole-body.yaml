@@ -1,0 +1,27 @@
+# Calisthenics & Weights · Part One · Day 1 (Thenx workout 6341)
+title: Whole Body
+slug: whole-body
+program: calisthenics-and-weights-beginner
+week: 1
+day: 1
+muscles: [chest, triceps, shoulders, back, biceps, rear-deltoid, forearms, medial-deltoid, quads, glutes, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: hand-walks, work: { type: reps, reps: 5 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: chin-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: bench-press-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: step-ups-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: military-press-sitting-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: side-to-side-jump-squats, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: incline-db-rows, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: burpees, work: { type: reps, reps: 10 }, rest: 45 }

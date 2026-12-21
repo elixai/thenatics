@@ -3,3 +3,10 @@
 - { id: box, name: Box or step, icon: box }
 - { id: band, name: Resistance band, icon: band }
 - { id: plate, name: Weight plate or heavy household item, icon: plate }
+- { id: pull-up-bar, name: Pull-up bar, icon: pull-up-bar }
+- { id: low-bar, name: Low bar (waist height) or sturdy table, icon: low-bar }
+- { id: dip-bars, name: Dip bars or two sturdy chairs, icon: dip-bars }
+- { id: parallettes, name: Parallettes, icon: parallettes }
+- { id: dumbbells, name: Dumbbells, icon: dumbbells }
+- { id: barbell, name: Barbell, icon: barbell }
+- { id: chair, name: Chair, icon: chair }

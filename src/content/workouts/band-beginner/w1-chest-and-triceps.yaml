@@ -1,0 +1,31 @@
+# Resistance Band Beginner Program · Week 1 · Day 1 (Thenx workout 6915)
+title: "Chest & Triceps"
+slug: chest-and-triceps
+program: resistance-band-beginner
+week: 1
+day: 1
+muscles: [chest, triceps, shoulders, back, obliques, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 7, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: assisted-dips-resistance-band, work: { type: reps, reps: 7 }, rest: 45 }
+      - { exercise: assisted-straight-bar-dips-resistance-band, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: incline-push-ups-resistance-band, work: { type: reps, reps: 7 }, rest: 45 }
+      - { exercise: resistance-band-flys, work: { type: reps, reps: 12 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: knee-tricep-extensions-resistance-band, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: overhead-tricep-extension-resistance-band, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: tricep-kick-backs-single-arm-resistance-band, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: tricep-extension-single-arm-resistance-band, work: { type: reps, reps: 10, perSide: true }, rest: 45 }

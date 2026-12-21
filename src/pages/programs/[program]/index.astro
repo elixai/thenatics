@@ -33,7 +33,10 @@ const total = programWorkoutCount(program);
         <section class="pg-week">
           <h2>
             {week.label}
-            <span>{week.days.filter((d) => d !== 'rest').length} workouts</span>
+            <span>
+              {week.days.filter((d) => d !== 'rest').length}{' '}
+              {week.days.every((d) => d === 'rest' || d.kind === 'lesson') ? 'lessons' : 'workouts'}
+            </span>
           </h2>
           <ol>
             {week.days.map((day) => {
@@ -49,7 +52,7 @@ const total = programWorkoutCount(program);
               return w ? (
                 <li class="pg-day">
                   <a href={workoutPath(program.id, w.data.week, w.data.slug)} data-workout={w.id}>
-                    <span class="pg-day__kind">workout</span>
+                    <span class="pg-day__kind">{day.kind ?? 'workout'}</span>
                     <span class="pg-day__title">{day.title}</span>
                     <span class="pg-day__done" hidden>
                       <Icon name="check" label="Done" />
@@ -74,6 +77,7 @@ const total = programWorkoutCount(program);
 
   <script>
     import { finishedWorkoutIds } from '../../../lib/progress-store';
+    import { saveForOffline } from '../../../scripts/offline';
     const root = document.querySelector<HTMLElement>('[data-program]')!;
     const progress = document.querySelector<HTMLElement>('[data-progress]');
     finishedWorkoutIds(root.dataset.program!).then((ids) => {
@@ -83,6 +87,12 @@ const total = programWorkoutCount(program);
         if (done) done.hidden = !ids.has(a.dataset.workout!);
       });
     });
+
+    // Save every workout of this program (overview and player) so it all works with no signal.
+    const pages = [...document.querySelectorAll<HTMLAnchorElement>('a[data-workout]')].flatMap((a) => [a.href, `${a.href}play/`]);
+    const save = () => void saveForOffline(pages);
+    if ('requestIdleCallback' in window) requestIdleCallback(save, { timeout: 4000 });
+    else setTimeout(save, 2000);
   </script>
 </Base>
 

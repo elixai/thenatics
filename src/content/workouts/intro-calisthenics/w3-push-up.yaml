@@ -1,0 +1,25 @@
+# Introduction To Calisthenics Program · Week 2 · Day 2 (Thenx workout 6732)
+title: Push Up
+slug: push-up
+program: introduction-to-calisthenics
+week: 3
+day: 2
+muscles: [chest, triceps, shoulders, abs, lower-back, obliques]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: shoulder-taps, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: explosive-knee-push-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 7, perSide: true }, rest: 45 }
+      - { exercise: incline-push-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: push-up-pumps, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: high-plank-hold, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: plank-side-hold, work: { type: time, seconds: 20, perSide: true }, rest: 45 }

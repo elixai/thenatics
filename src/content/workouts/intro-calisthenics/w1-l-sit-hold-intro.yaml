@@ -1,0 +1,13 @@
+# Introduction To Calisthenics Program · Introduction Lessons · Day 5 (Thenx workout 6742)
+title: L Sit Hold Intro
+slug: l-sit-hold-intro
+program: introduction-to-calisthenics
+week: 1
+day: 5
+muscles: [abs, shoulders, triceps]
+blocks:
+  - kind: round
+    title: Round 1
+    sets: 1
+    items:
+      - { exercise: l-sit-hold, work: { type: maxHold }, rest: 45 }

@@ -1,0 +1,31 @@
+# Calisthenics & Weights · Part Eight · Day 3 (Thenx workout 6414)
+title: "Back & Biceps"
+slug: back-and-biceps
+program: calisthenics-and-weights-beginner
+week: 8
+day: 3
+muscles: [back, biceps, rear-deltoid, forearms, lower-back]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: hanging-on-the-bar, work: { type: time, seconds: 20 }, rest: 30 }
+      - { exercise: back-squeeze, work: { type: reps, reps: 15 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: commando-pull-up, work: { type: reps, reps: 5, perSide: true }, rest: 45 }
+      - { exercise: elevated-australian-pull-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: dumbbell-bent-over-rows, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: pull-up-hold, work: { type: maxHold }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: chin-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: isometric-bicep-curls-dumbbell, work: { type: reps, reps: 7, perSide: true }, rest: 45 }
+      - { exercise: pronated-curls, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: dumbbell-curls-seated-alternating, work: { type: reps, reps: 10, perSide: true }, rest: 45 }

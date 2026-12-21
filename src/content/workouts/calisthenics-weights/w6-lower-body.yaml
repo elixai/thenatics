@@ -1,0 +1,30 @@
+# Calisthenics & Weights · Part Six · Day 1 (Thenx workout 6398)
+title: Lower Body
+slug: lower-body
+program: calisthenics-and-weights-beginner
+week: 6
+day: 1
+muscles: [quads, glutes, hamstrings, calves, back, lower-back, abs]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 40 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: bulgarian-split-squats-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: squats-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: deadlift-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 2
+    items:
+      - { exercise: broad-jumps, work: { type: reps, reps: 6 }, rest: 45 }
+      - { exercise: alternating-side-lunges, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: reverse-lunge-knee-raise, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: tip-toe-wall-sit, work: { type: time, seconds: 40 }, rest: 45 }

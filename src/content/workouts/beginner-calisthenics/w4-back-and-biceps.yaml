@@ -1,0 +1,26 @@
+# Beginner Calisthenics Program · Part Four · Day 2 (Thenx workout 260)
+title: "Back & Biceps"
+slug: back-and-biceps
+program: beginner-calisthenics
+week: 4
+day: 2
+muscles: [back, biceps, forearms, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: hanging-scapula-retractions, work: { type: reps, reps: 10 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: pull-ups-wide-and-shoulder-and-close-grip, work: { type: reps, reps: 3, perSide: true }, rest: 45 }
+      - { exercise: jump-pull-ups, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: chin-ups-wide-and-shoulder-and-close-grip-and-hold, work: { type: reps, reps: 3, perSide: true }, rest: 45 }
+      - { exercise: jump-negative-chin-ups, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: australian-pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: bar-curls, work: { type: reps, reps: 10 }, rest: 45 }

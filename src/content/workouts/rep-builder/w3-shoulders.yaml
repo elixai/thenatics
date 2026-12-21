@@ -1,0 +1,28 @@
+# Rep Builder Program For Beginners · Week 3 · Day 4 (Thenx workout 6993)
+title: Shoulders
+slug: shoulders
+program: rep-builder
+week: 3
+day: 4
+muscles: [shoulders, medial-deltoid, triceps, chest, rear-deltoid, lower-back, abs]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+      - { exercise: shoulder-taps, work: { type: reps, reps: 12, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: elevated-pike-push-up, work: { type: maxReps }, rest: 45 }
+      - { exercise: wall-walks, work: { type: reps, reps: 3 }, rest: 45 }
+      - { exercise: pseudo-to-pike-press, work: { type: reps, reps: 5 }, rest: 45 }
+      - { exercise: incline-pseudo-push-ups, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: elevated-pike-shoulder-taps, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: reverse-plank-leans, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: planche-leans, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: low-pike-hold, work: { type: time, seconds: 30 }, rest: 45 }

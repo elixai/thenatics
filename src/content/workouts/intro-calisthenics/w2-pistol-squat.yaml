@@ -1,0 +1,22 @@
+# Introduction To Calisthenics Program · Week 1 · Day 3 (Thenx workout 6724)
+title: Pistol Squat
+slug: pistol-squat
+program: introduction-to-calisthenics
+week: 2
+day: 3
+muscles: [quads, glutes, calves, hamstrings]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: jump-squats, work: { type: reps, reps: 7 }, rest: 45 }
+      - { exercise: squats, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: lunges, work: { type: reps, reps: 7, perSide: true }, rest: 45 }
+      - { exercise: box-squats, work: { type: reps, reps: 15 }, rest: 45 }

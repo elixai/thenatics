@@ -1,0 +1,33 @@
+# Rep Builder Program For Beginners · Week 4 · Day 1 (Thenx workout 7030)
+title: Push Day
+slug: push-day
+program: rep-builder
+week: 4
+day: 1
+muscles: [triceps, chest, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 35 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+      - { exercise: half-burpees, work: { type: reps, reps: 10 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: dips, work: { type: reps, reps: 5 }, rest: 45 }
+      - { exercise: decline-push-up, work: { type: reps, reps: 7 }, rest: 45 }
+      - { exercise: push-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: incline-archer-push-ups, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: incline-explosive-push-ups, work: { type: reps, reps: 15 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: diamond-push-ups, work: { type: reps, reps: 7 }, rest: 45 }
+      - { exercise: tricep-extension, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: beginner-skull-crushers-close-grip, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: bench-dips, work: { type: reps, reps: 12 }, rest: 45 }

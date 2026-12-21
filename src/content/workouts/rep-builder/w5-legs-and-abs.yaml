@@ -1,0 +1,46 @@
+# Rep Builder Program For Beginners · Week 5 (Challenge) · Day 3 (Thenx workout 7039)
+title: "Legs & Abs"
+slug: legs-and-abs
+program: rep-builder
+week: 5
+day: 3
+muscles: [quads, glutes, hamstrings, abs, forearms, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 35 }, rest: 30 }
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: assisted-pistol-squat, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: squat-lunge, work: { type: maxReps }, rest: 45 }
+  - kind: round
+    title: Round 3
+    sets: 3
+    items:
+      - { exercise: wall-sit-calf-raises, work: { type: maxReps }, rest: 45 }
+  - kind: round
+    title: Round 4
+    sets: 3
+    items:
+      - { exercise: hanging-leg-raises, work: { type: maxReps }, rest: 45 }
+  - kind: round
+    title: Round 5
+    sets: 3
+    items:
+      - { exercise: hanging-high-knee-raises, work: { type: maxReps }, rest: 45 }
+  - kind: round
+    title: Round 6
+    sets: 3
+    items:
+      - { exercise: hanging-l-sit-hold, work: { type: maxHold }, rest: 45 }

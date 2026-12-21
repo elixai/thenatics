@@ -73,3 +73,13 @@ export function programWorkoutCount(program: Program): number {
 }
 
 export const levelLabel = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' } as const;
+
+/** The program's name for a week: "Week 1", "Part Three", "Introduction Lessons". */
+export function weekLabel(program: Program | undefined, week: number): string {
+  return program?.data.weeks[week - 1]?.label ?? `Week ${week}`;
+}
+
+/** "8 weeks", or the program's own wording ("12 parts", "5 lessons + 6 weeks"). */
+export function programLength(program: Program): string {
+  return program.data.length ?? `${program.data.weeks.length} weeks`;
+}

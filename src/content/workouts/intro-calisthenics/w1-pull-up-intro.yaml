@@ -1,0 +1,13 @@
+# Introduction To Calisthenics Program · Introduction Lessons · Day 1 (Thenx workout 6738)
+title: Pull Up Intro
+slug: pull-up-intro
+program: introduction-to-calisthenics
+week: 1
+day: 1
+muscles: [back, biceps, rear-deltoid]
+blocks:
+  - kind: round
+    title: Round 1
+    sets: 1
+    items:
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }

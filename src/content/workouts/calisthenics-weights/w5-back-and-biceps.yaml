@@ -1,0 +1,26 @@
+# Calisthenics & Weights · Part Five · Day 1 (Thenx workout 6364)
+title: "Back & Biceps"
+slug: back-and-biceps
+program: calisthenics-and-weights-beginner
+week: 5
+day: 1
+muscles: [back, biceps, lower-back, rear-deltoid, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: hanging-on-the-bar, work: { type: time, seconds: 20 }, rest: 30 }
+      - { exercise: australian-pull-ups, work: { type: reps, reps: 10 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: bent-over-rows-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: elevated-australian-chin-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: pronated-curls, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: chin-up-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: curls-dumbbell, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: twisting-hammer-curls-dumbbell, work: { type: reps, reps: 10, perSide: true }, rest: 45 }

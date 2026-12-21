@@ -1,0 +1,26 @@
+# Beginner Calisthenics Program · Part Eight · Day 3 (Thenx workout 370)
+title: "Back & Biceps"
+slug: back-and-biceps
+program: beginner-calisthenics
+week: 8
+day: 3
+muscles: [back, biceps, rear-deltoid, forearms]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: hanging-scapula-retractions, work: { type: reps, reps: 10 }, rest: 30 }
+      - { exercise: hanging-knee-raises, work: { type: reps, reps: 15 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 4
+    items:
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: australian-pull-up-wide-and-shoulder-and-close-grip, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: chin-up-hold, work: { type: maxHold }, rest: 45 }
+      - { exercise: australian-chin-up-close-grip, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: commando-pull-up, work: { type: reps, reps: 5, perSide: true }, rest: 45 }
+      - { exercise: bar-curls-beginner, work: { type: reps, reps: 12 }, rest: 45 }

@@ -1,0 +1,35 @@
+# Beginner Calisthenics Program · Part Six · Day 1 (Thenx workout 354)
+title: "Legs & Abs"
+slug: legs-and-abs
+program: beginner-calisthenics
+week: 6
+day: 1
+muscles: [quads, glutes, hamstrings, abs, obliques, calves, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: plank-side-hold, work: { type: time, seconds: 20, perSide: true }, rest: 30 }
+      - { exercise: butt-kicks, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: lunges, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: box-step-up, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: alternating-side-lunges, work: { type: reps, reps: 12, perSide: true }, rest: 45 }
+      - { exercise: assisted-pistol-squat, work: { type: reps, reps: 5, perSide: true }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 20 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 3
+    items:
+      - { exercise: l-sit-hold-on-dip-bars, work: { type: maxHold }, rest: 45 }
+      - { exercise: leg-raises, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: knee-raises-dip-bars, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: bicycles, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: russian-twist, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: toe-touches, work: { type: time, seconds: 30 }, rest: 45 }

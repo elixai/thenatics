@@ -1,0 +1,6 @@
+---
+name: Commando Pull Up
+muscles: [back, biceps, rear-deltoid]
+equipment: [pull-up-bar]
+sided: true
+---

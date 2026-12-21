@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import TopBar from '../components/TopBar.astro';
 import Icon from '../components/Icon.astro';
-import { levelLabel, loadCatalog, programWorkoutCount } from '../lib/catalog';
+import { levelLabel, loadCatalog, programLength, programWorkoutCount } from '../lib/catalog';
 import { programPath, url } from '../lib/paths';
 
 const { programs } = await loadCatalog();
@@ -28,7 +28,7 @@ const byLevel = (level: (typeof levels)[number]) =>
                       <span class="home-card__meta">
                         <span class="chip">{p.data.category}</span>
                         <span>
-                          {p.data.weeks.length} weeks · {programWorkoutCount(p)} workouts
+                          {programLength(p)} · {programWorkoutCount(p)} workouts
                         </span>
                       </span>
                       <strong>{p.data.title}</strong>

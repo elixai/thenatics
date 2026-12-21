@@ -1,0 +1,27 @@
+# Beginner Calisthenics Program · Part Six · Day 5 (Thenx workout 358)
+title: Fat Burning
+slug: fat-burning
+program: beginner-calisthenics
+week: 6
+day: 5
+muscles: [quads, glutes, calves, shoulders, abs, obliques, hamstrings]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: high-knee-taps, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: shoulder-to-shoulder, work: { type: reps, reps: 5 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: jump-squats, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: half-burpees, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: mountain-climbers, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: russian-twist, work: { type: time, seconds: 40 }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 12, perSide: true }, rest: 45 }

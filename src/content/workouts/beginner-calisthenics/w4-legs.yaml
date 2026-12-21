@@ -1,0 +1,27 @@
+# Beginner Calisthenics Program · Part Four · Day 3 (Thenx workout 270)
+title: Legs
+slug: legs
+program: beginner-calisthenics
+week: 4
+day: 3
+muscles: [quads, glutes, hamstrings, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: plank-knees-to-elbow, work: { type: reps, reps: 12, perSide: true }, rest: 30 }
+      - { exercise: plank-open-and-closed, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 4
+    items:
+      - { exercise: crab-walks, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: broad-jumps, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: bulgarian-split-squat, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: lunges, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 15 }, rest: 45 }
+      - { exercise: alternating-side-lunges, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: box-step-up, work: { type: reps, reps: 10, perSide: true }, rest: 45 }

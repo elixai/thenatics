@@ -1,0 +1,27 @@
+# Beginner Calisthenics Program · Part Three · Day 2 (Thenx workout 52)
+title: Increase Reps
+slug: increase-reps
+program: beginner-calisthenics
+week: 3
+day: 2
+muscles: [back, biceps, chest, triceps, shoulders, forearms, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: switching-mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: push-up-pumps, work: { type: maxReps }, rest: 45 }
+      - { exercise: pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-negative-pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: jump-pull-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: australian-pull-ups, work: { type: maxReps }, rest: 45 }

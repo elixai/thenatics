@@ -1,0 +1,29 @@
+# Beginner Calisthenics Program · Part Twelve · Day 7 (Thenx workout 7145)
+title: Whole Body
+slug: whole-body
+program: beginner-calisthenics
+week: 12
+day: 7
+muscles: [quads, glutes, hamstrings, back, biceps, rear-deltoid, forearms, chest, triceps, shoulders, abs]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: shoulder-to-shoulder, work: { type: reps, reps: 7 }, rest: 30 }
+      - { exercise: hanging-scapula-retractions, work: { type: reps, reps: 12 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 4
+    items:
+      - { exercise: pull-ups-wide-and-shoulder-and-close-grip, work: { type: reps, reps: 3, perSide: true }, rest: 45 }
+      - { exercise: chin-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: dips, work: { type: maxReps }, rest: 45 }
+      - { exercise: push-ups, work: { type: maxReps }, rest: 45 }
+      - { exercise: wall-walks, work: { type: reps, reps: 4 }, rest: 45 }
+      - { exercise: assisted-pistol-squat, work: { type: reps, reps: 5, perSide: true }, rest: 45 }
+      - { exercise: burpees, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: hanging-leg-raises, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: hanging-l-sit-hold, work: { type: maxHold }, rest: 45 }

@@ -1,0 +1,25 @@
+# Calisthenics & Weights · Part Two · Day 7 (Thenx workout 6344)
+title: "Chest & Triceps"
+slug: chest-and-triceps
+program: calisthenics-and-weights-beginner
+week: 2
+day: 7
+muscles: [chest, triceps, shoulders, rear-deltoid]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 40 }, rest: 30 }
+      - { exercise: hand-walks, work: { type: reps, reps: 10 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: tricep-kick-backs-dumbbell, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: incline-dumbbell-flys, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: straight-bar-dips-supinated-grip, work: { type: reps, reps: 12 }, rest: 45 }
+      - { exercise: overhead-tricep-extension-dumbbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: bench-press-barbell, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: elevated-bench-dips, work: { type: reps, reps: 15 }, rest: 45 }

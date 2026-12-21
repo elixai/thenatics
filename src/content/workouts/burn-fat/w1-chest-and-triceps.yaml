@@ -1,0 +1,26 @@
+# Beginner Program To Burn Fat & Build Muscle · Week 1 · Day 1 (Thenx workout 7048)
+title: "Chest & Triceps"
+slug: chest-and-triceps
+program: burn-fat-build-muscle
+week: 1
+day: 1
+muscles: [chest, triceps, shoulders]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 3
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 7, perSide: true }, rest: 30 }
+      - { exercise: half-burpees, work: { type: reps, reps: 10 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 2
+    items:
+      - { exercise: incline-push-ups, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: jump-dips, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: explosive-knee-push-ups, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: bench-dips, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: incline-archer-push-ups, work: { type: time, seconds: 15, perSide: true }, rest: 45 }
+      - { exercise: incline-tricep-extension, work: { type: time, seconds: 30 }, rest: 45 }

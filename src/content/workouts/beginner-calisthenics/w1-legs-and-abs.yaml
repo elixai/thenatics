@@ -1,0 +1,34 @@
+# Beginner Calisthenics Program · Part One · Day 2 (Thenx workout 38)
+title: "Legs & Abs"
+slug: legs-and-abs
+program: beginner-calisthenics
+week: 1
+day: 2
+muscles: [quads, glutes, hamstrings, abs, obliques, calves]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: plank-knees-to-elbow, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+      - { exercise: plank-in-and-outs, work: { type: time, seconds: 30 }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 2
+    items:
+      - { exercise: bulgarian-split-squat, work: { type: reps, reps: 7, perSide: true }, rest: 45 }
+      - { exercise: alternating-side-lunges, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: switching-lunges, work: { type: reps, reps: 20 }, rest: 45 }
+      - { exercise: squat-lunge, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: tip-toe-wall-sit, work: { type: time, seconds: 30 }, rest: 45 }
+  - kind: round
+    title: Round 2
+    sets: 2
+    items:
+      - { exercise: leg-flutters, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: toe-touches, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: bicycles, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: seated-in-and-outs, work: { type: time, seconds: 30 }, rest: 45 }
+      - { exercise: boat-hold, work: { type: time, seconds: 30 }, rest: 45 }

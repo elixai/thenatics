@@ -11,6 +11,7 @@ interface WorkoutInfo {
   t: string; // title
   p: string; // program id
   w: number; // week
+  wl: string; // the program's name for that week ("Week 1", "Part Three")
   d: number; // day of the week in the program
   l: string; // level label
   u: string; // overview URL
@@ -33,7 +34,7 @@ const { info, progs } = JSON.parse(document.getElementById('mp-data')!.textConte
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const tpl = (id: string) => ($<HTMLTemplateElement>(`#${id}`).content.firstElementChild as Element).cloneNode(true) as Element;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const fallback: WorkoutInfo = { t: 'Workout', p: '', w: 0, d: 0, l: '', u: '', m: [], n: 0, r: 0 };
+const fallback: WorkoutInfo = { t: 'Workout', p: '', w: 0, wl: '', d: 0, l: '', u: '', m: [], n: 0, r: 0 };
 const about = (c: Completion) => info[c.workoutId] ?? fallback;
 const percent = (c: Completion) => (c.segmentsTotal ? Math.round((c.segmentsDone / c.segmentsTotal) * 100) : 0);
 const monthName = (y: number, m: number) => new Date(y, m, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
@@ -201,7 +202,7 @@ function card(c: Completion) {
 
   const head = el('header', 'mp-card__head');
   const who = el('div', 'mp-card__who');
-  who.append(el('strong', '', w.t), el('span', '', w.w ? `Week ${w.w} · Day ${w.d}` : ''));
+  who.append(el('strong', '', w.t), el('span', '', w.wl ? `${w.wl} · Day ${w.d}` : ''));
   const time = el('time', '', timeAgo(c.completedAt, Date.now()));
   time.dateTime = new Date(c.completedAt).toISOString();
   const more = el('button', 'mp-card__more');
@@ -260,7 +261,7 @@ function renderNext() {
         const map = el('span', 'mp-next__map');
         map.append(miniMap(w.m));
         const text = el('span', 'mp-next__text');
-        text.append(el('span', '', `Week ${w.w} · Day ${w.d}`), el('strong', '', w.t), el('span', '', plural(w.n, 'exercise')));
+        text.append(el('span', '', `${w.wl} · Day ${w.d}`), el('strong', '', w.t), el('span', '', plural(w.n, 'exercise')));
         a.append(map, text, go());
       } else {
         a.href = p.u;

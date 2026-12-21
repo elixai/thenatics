@@ -1,0 +1,27 @@
+# Beginner Calisthenics Program · Part One · Day 1 (Thenx workout 37)
+title: Whole Body
+slug: whole-body
+program: beginner-calisthenics
+week: 1
+day: 1
+muscles: [back, biceps, forearms, quads, glutes, calves, shoulders, abs, triceps, medial-deltoid, chest]
+blocks:
+  - kind: warmup
+    title: Warm-up
+    sets: 2
+    restAfterBlock: 120
+    items:
+      - { exercise: jumping-jacks, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: mountain-climbers, work: { type: time, seconds: 30 }, rest: 30 }
+      - { exercise: plank-knees-to-elbow, work: { type: reps, reps: 10, perSide: true }, rest: 30 }
+  - kind: round
+    title: Round 1
+    sets: 3
+    items:
+      - { exercise: push-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: half-burpees, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: low-plank-to-high-plank, work: { type: reps, reps: 10, perSide: true }, rest: 45 }
+      - { exercise: jump-squats, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: jump-pull-ups, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: pike-push-up, work: { type: reps, reps: 10 }, rest: 45 }
+      - { exercise: tuck-l-sit-hold, work: { type: time, seconds: 15 }, rest: 45 }
