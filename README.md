@@ -4,7 +4,7 @@ Mobile-first calisthenics programs: a static Astro + Markdown site with a workou
 full-screen workout player. Progress is stored only on the phone (IndexedDB).
 
 **Status:** all 8 Beginner programs are built: 241 workouts with an overview page and player, and
-320 exercises. The site installs to a phone's home screen and works offline. Exercise GIFs are next.
+320 exercises. The site installs to a phone's home screen and works offline. Exercise clips are next.
 Live: https://elixai.github.io/thenatics/
 
 ## Requirements
@@ -16,10 +16,10 @@ Live: https://elixai.github.io/thenatics/
 | Command | What it does |
 | --- | --- |
 | `npm install` | Install dependencies |
-| `npm run dev` | Process GIFs, then start the dev server at http://localhost:4321 |
+| `npm run dev` | Process clips, then start the dev server at http://localhost:4321 |
 | `npm test` | Run the timeline and player tests (Vitest) |
 | `npm run typecheck` | TypeScript check |
-| `npm run media` | Turn GIFs in `media/gifs/` into posters and WebP copies |
+| `npm run media` | Turn the PNGs in `media/png/` into WebP clips and posters |
 | `npm run build` | `media` + production build into `dist/` + service worker (`dist/sw.js`) |
 | `npm run icons` | Redraw the home-screen icons in `public/icons/` |
 | `npm run check:size` | Fail if `dist/` is over 900 MB (GitHub Pages allows 1 GB) |
@@ -46,8 +46,8 @@ src/
     progress-store.ts        IndexedDB history; the one place to change for sync later
   scripts/player/            <workout-player> element, sound, screen wake lock
   pages/                     home, program, overview, player, heatmap, backup
-media/gifs/                  your GIF masters, named <exercise-slug>.gif
-scripts/                     GIF pipeline, service worker builder, icons, size check
+media/png/                   your clip masters: <exercise-slug>.png or a <exercise-slug>/ folder of frames
+scripts/                     clip pipeline (PNG → WebP), service worker builder, icons, size check
 public/manifest.webmanifest  home-screen app details
 .github/workflows/deploy.yml test → build → size check → deploy to Pages
 ```
@@ -61,7 +61,7 @@ public/manifest.webmanifest  home-screen app details
 name: Shoulder Taps
 muscles: [abs, obliques, shoulders]   # ids from src/data/muscles.yaml
 equipment: []                         # ids from src/data/equipment.yaml
-sided: true                           # done on each side; the player can mirror its GIF
+sided: true                           # done on each side; the player can mirror its clip
 ---
 ```
 
@@ -82,24 +82,40 @@ Then link it from the program's day slot: `{ title: Lower Body, workout: neh-beg
 Days without a `workout` show as "coming soon". The build stops with a clear error on a typo in
 any exercise, muscle, equipment or workout id.
 
-## Adding GIFs
+## Adding clips
+
+Clips are made from PNGs and published only as WebP. GIFs aren't used.
 
 1. Record one or two clean reps, 3–6 seconds, same framing and background for every exercise.
    For sided exercises, record one side; the player mirrors it for the other.
-2. Export at 480 px wide, 12–15 fps, looping forever:
+2. Save the clip in `media/png/`, named after the exercise slug, in one of these forms:
+   - **One animated PNG** (APNG): `media/png/shoulder-taps.png`. Its own frame timing is used.
+   - **A folder of PNG frames**: `media/png/shoulder-taps/0001.png`, `0002.png` … played in
+     file-name order at 10 frames a second. For another rate, put the number in
+     `media/png/shoulder-taps/fps.txt` (for example `12`). Every frame must be the same size.
+   - **One still PNG**: `media/png/shoulder-taps.png`, shown as a still picture.
+
+   From a video, ffmpeg makes either kind (12 fps, 480 px wide):
 
    ```sh
-   ffmpeg -i shoulder-taps.mov -vf "fps=15,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3" -loop 0 shoulder-taps.gif
+   # one animated PNG
+   ffmpeg -i shoulder-taps.mov -vf "fps=12,scale=480:-1:flags=lanczos" -plays 0 -f apng media/png/shoulder-taps.png
+   # or a folder of frames
+   mkdir media/png/shoulder-taps
+   ffmpeg -i shoulder-taps.mov -vf "fps=12,scale=480:-1:flags=lanczos" media/png/shoulder-taps/%04d.png
+   echo 12 > media/png/shoulder-taps/fps.txt
    ```
 
-3. Save it as `media/gifs/<exercise-slug>.gif` and run `npm run media` (or just `npm run dev`).
-   The script writes an animated `public/media/exercises/<slug>.webp` (about a third of the GIF's
-   size) and a `-poster.webp` still. Only those are published: the GIF stays in the repo as the
-   master, which keeps the site well under GitHub Pages' 1 GB limit. Exercises without a
-   GIF show a striped placeholder with their name.
+3. Run `npm run media` (or just `npm run dev`). The script writes `public/media/exercises/<slug>.webp`
+   and a `-poster.webp` still (the first frame). It encodes each clip lossy (quality 75) and also
+   lossless when that is smaller, which flat graphics often are, and scales frames wider than
+   480 px down. It prints each clip's PNG and WebP sizes. Exercises without a clip show a striped
+   placeholder with their name.
 
-Generated files in `public/media/exercises/` are git-ignored and rebuilt by the deploy workflow,
-so only the masters in `media/gifs/` are committed.
+Only the WebP files are published; the PNGs stay in the repo as masters. Generated files in
+`public/media/exercises/` are git-ignored and rebuilt by the deploy workflow, which caches them,
+so a clip is only re-encoded when its PNGs change (`.cache/clips-manifest.json` records what each
+clip was made from).
 
 ## Deploying to GitHub Pages
 
@@ -115,8 +131,8 @@ so only the masters in `media/gifs/` are committed.
   Lock API (iOS Safari 16.4+, home-screen apps from iOS 18.4).
 - Timers are wall-clock based, so a locked phone doesn't drift; on return, the player catches up.
 - A workout in progress is saved every few seconds; reopening offers **Resume workout**.
-- GIFs can't be paused or rewound, so the player inserts a fresh image for each exercise to
-  restart the loop. Confirm this on an iPhone once your first GIFs are in.
+- Animated images can't be paused or rewound, so the player inserts a fresh image for each
+  exercise to restart the loop. Confirm this on an iPhone once your first clips are in.
 - History lives on one phone. **My Progress** (`/progress/`) shows it: totals, the Personal Heatmap
   (shaded by how recently each muscle was trained), a calendar with streaks, past workouts with a ⋯
   menu to delete one (with Undo), and Next Up. Finishing a workout forwards there.
@@ -144,10 +160,10 @@ workout uses the same pattern: 30 s between warm-up exercises, 2 min after the w
 between round exercises and sets. Program summaries are written for this site.
 Two prescriptions look like typos on Thenx and were kept as written: Plate Squats 40 reps (week 7
 HIIT) and Broad Jumps 40 reps (week 8 HIIT). Exercise muscle lists and equipment are my best
-reading of each exercise name; adjust them in `src/content/exercises/` once your GIFs show the
+reading of each exercise name; adjust them in `src/content/exercises/` once your clips show the
 movement.
 
 ## Next
 
-Your GIFs for the Beginner exercises (the gate before Intermediate), real-device testing, then
+Your clips for the Beginner exercises (the gate before Intermediate), real-device testing, then
 the Intermediate and Advanced programs.

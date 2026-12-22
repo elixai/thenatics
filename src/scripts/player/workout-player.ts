@@ -133,7 +133,7 @@ class WorkoutPlayer extends HTMLElement {
     void this.wake.request();
     const now = Date.now();
     this.dispatch(resume ? { type: 'RESUME', now } : { type: 'START', now });
-    if (resume) this.onEnterStep(); // re-show the current exercise's GIF
+    if (resume) this.onEnterStep(); // re-show the current exercise's clip
     cancelAnimationFrame(this.raf);
     this.raf = requestAnimationFrame(this.loop);
   }
@@ -273,7 +273,7 @@ class WorkoutPlayer extends HTMLElement {
     return step.side === 'right' && this.data.exercises[step.exercise]?.sided;
   }
 
-  /** A new element each time, so a GIF always starts on its first frame. */
+  /** A new element each time, so an animated clip always starts on its first frame. */
   private showMedia(container: HTMLElement, slug: string, mirror: boolean | undefined, variant: 'full' | 'thumb') {
     const ex = this.data.exercises[slug];
     let node: HTMLElement;
@@ -281,7 +281,7 @@ class WorkoutPlayer extends HTMLElement {
       node = document.createElement('div');
       node.className = 'ph';
       node.setAttribute('role', 'img');
-      node.setAttribute('aria-label', `${ex.name}: GIF coming soon`);
+      node.setAttribute('aria-label', `${ex.name}: clip coming soon`);
       const label = document.createElement('span');
       label.textContent = variant === 'thumb' ? ex.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') : ex.name;
       node.append(label);

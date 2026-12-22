@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          lfs: true # GIF masters can move to Git LFS later; the build still reads them
+          lfs: true # PNG masters can move to Git LFS later; the build still reads them
 
       - uses: actions/setup-node@v6
         with:
@@ -35,7 +35,18 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v6
 
-      - name: Build (GIF pipeline + Astro)
+      # Clips already encoded by an earlier run are reused; the manifest says which still match
+      # their PNGs, so only new or changed clips are encoded again.
+      - name: Restore encoded clips
+        uses: actions/cache@v6
+        with:
+          path: |
+            public/media/exercises
+            .cache/clips-manifest.json
+          key: clips-${{ hashFiles('media/png/**', 'scripts/build-media.mjs') }}
+          restore-keys: clips-
+
+      - name: Build (PNG → WebP clips + Astro)
         run: npm run build
         env:
           SITE: ${{ steps.pages.outputs.origin }}

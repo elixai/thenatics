@@ -1,7 +1,8 @@
 node_modules/
 dist/
+.cache/
 .astro/
 .DS_Store
-# Generated from media/gifs by `npm run media`; rebuilt in CI.
+# Generated from media/png by `npm run media`; rebuilt (and cached) in CI.
 public/media/exercises/*
 !public/media/exercises/.gitkeep

@@ -203,7 +203,7 @@ p {
   transform: scale(0.99);
 }
 
-/* Placeholder shown until an exercise has its GIF. */
+/* Placeholder shown until an exercise has its clip. */
 .ph {
   display: grid;
   place-items: center;
