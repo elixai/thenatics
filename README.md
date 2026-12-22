@@ -19,7 +19,7 @@ Live: https://elixai.github.io/thenatics/
 | `npm run dev` | Process clips, then start the dev server at http://localhost:4321 |
 | `npm test` | Run the timeline and player tests (Vitest) |
 | `npm run typecheck` | TypeScript check |
-| `npm run media` | Turn the PNGs in `media/png/` into WebP clips and posters |
+| `npm run media` | Turn the clips in `media/clips/` into the WebP files the site serves |
 | `npm run build` | `media` + production build into `dist/` + service worker (`dist/sw.js`) |
 | `npm run icons` | Redraw the home-screen icons in `public/icons/` |
 | `npm run check:size` | Fail if `dist/` is over 900 MB (GitHub Pages allows 1 GB) |
@@ -46,8 +46,8 @@ src/
     progress-store.ts        IndexedDB history; the one place to change for sync later
   scripts/player/            <workout-player> element, sound, screen wake lock
   pages/                     home, program, overview, player, heatmap, backup
-media/png/                   your clip masters: <exercise-slug>.png or a <exercise-slug>/ folder of frames
-scripts/                     clip pipeline (PNG → WebP), service worker builder, icons, size check
+media/clips/                 your clip masters: <exercise-slug>.webp or .png, or a <exercise-slug>/ folder of frames
+scripts/                     clip pipeline (→ WebP), service worker builder, icons, size check
 public/manifest.webmanifest  home-screen app details
 .github/workflows/deploy.yml test → build → size check → deploy to Pages
 ```
@@ -84,35 +84,33 @@ any exercise, muscle, equipment or workout id.
 
 ## Adding clips
 
-Clips are made from PNGs and published only as WebP. GIFs aren't used.
+Clips are WebP or PNG files and are published only as WebP. GIFs aren't used.
 
-1. Record one or two clean reps, 3–6 seconds, same framing and background for every exercise.
-   For sided exercises, record one side; the player mirrors it for the other.
-2. Save the clip in `media/png/`, named after the exercise slug, in one of these forms:
-   - **One animated PNG** (APNG): `media/png/shoulder-taps.png`. Its own frame timing is used.
-   - **A folder of PNG frames**: `media/png/shoulder-taps/0001.png`, `0002.png` … played in
-     file-name order at 10 frames a second. For another rate, put the number in
-     `media/png/shoulder-taps/fps.txt` (for example `12`). Every frame must be the same size.
-   - **One still PNG**: `media/png/shoulder-taps.png`, shown as a still picture.
+1. Record or draw the exercise: one or two clean reps, 3–6 seconds, or a single still picture,
+   with the same framing and background for every exercise. For sided exercises, show one side;
+   the player mirrors it for the other.
+2. Save it in `media/clips/`, named after the exercise's slug: its file name in
+   `src/content/exercises/` without `.md` (for example `australian-pull-ups`). It can be:
+   - **One WebP**, still or animated: `media/clips/shoulder-taps.webp`
+   - **One PNG**, still or animated (APNG): `media/clips/shoulder-taps.png`
+   - **A folder of frames** (PNG or WebP): `media/clips/shoulder-taps/0001.png`, `0002.png` …
+     played in file-name order at 10 frames a second. For another rate, put the number in
+     `media/clips/shoulder-taps/fps.txt` (for example `12`). Every frame must be the same size.
 
-   From a video, ffmpeg makes either kind (12 fps, 480 px wide):
+   From a video, ffmpeg makes an animated WebP (12 fps, 480 px wide):
 
    ```sh
-   # one animated PNG
-   ffmpeg -i shoulder-taps.mov -vf "fps=12,scale=480:-1:flags=lanczos" -plays 0 -f apng media/png/shoulder-taps.png
-   # or a folder of frames
-   mkdir media/png/shoulder-taps
-   ffmpeg -i shoulder-taps.mov -vf "fps=12,scale=480:-1:flags=lanczos" media/png/shoulder-taps/%04d.png
-   echo 12 > media/png/shoulder-taps/fps.txt
+   ffmpeg -i shoulder-taps.mov -vf "fps=12,scale=480:-1:flags=lanczos" -loop 0 -quality 80 media/clips/shoulder-taps.webp
    ```
 
 3. Run `npm run media` (or just `npm run dev`). The script writes `public/media/exercises/<slug>.webp`
-   and a `-poster.webp` still (the first frame). It encodes each clip lossy (quality 75) and also
-   lossless when that is smaller, which flat graphics often are, and scales frames wider than
-   480 px down. It prints each clip's PNG and WebP sizes. Exercises without a clip show a striped
-   placeholder with their name.
+   and a `-poster.webp` (the first frame, for thumbnails). It scales animations to at most 480 px
+   wide and stills to 960 px, encodes them lossy (quality 75), and keeps a lossless version instead
+   when that is smaller; a WebP that needs no scaling is published unchanged if that is smaller
+   still. It prints each clip's size, and warns about a file whose name isn't an
+   exercise. Exercises without a clip show a striped placeholder with their name.
 
-Only the WebP files are published; the PNGs stay in the repo as masters. Generated files in
+Only the files in `public/media/exercises/` are published; your masters stay in the repo. Generated files in
 `public/media/exercises/` are git-ignored and rebuilt by the deploy workflow, which caches them,
 so a clip is only re-encoded when its PNGs change (`.cache/clips-manifest.json` records what each
 clip was made from).

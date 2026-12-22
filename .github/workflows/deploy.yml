@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          lfs: true # PNG masters can move to Git LFS later; the build still reads them
+          lfs: true # clip masters can move to Git LFS later; the build still reads them
 
       - uses: actions/setup-node@v6
         with:
@@ -43,10 +43,10 @@ jobs:
           path: |
             public/media/exercises
             .cache/clips-manifest.json
-          key: clips-${{ hashFiles('media/png/**', 'scripts/build-media.mjs') }}
+          key: clips-${{ hashFiles('media/clips/**', 'scripts/build-media.mjs') }}
           restore-keys: clips-
 
-      - name: Build (PNG → WebP clips + Astro)
+      - name: Build (WebP clips + Astro)
         run: npm run build
         env:
           SITE: ${{ steps.pages.outputs.origin }}

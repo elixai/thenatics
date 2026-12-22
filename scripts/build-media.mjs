@@ -1,17 +1,20 @@
 #!/usr/bin/env node
-// Turns your PNG masters (media/png/) into what the site serves:
+// Turns your clip masters (media/clips/) into what the site serves:
 //   public/media/exercises/<slug>.webp         the clip (animated WebP, or a still)
 //   public/media/exercises/<slug>-poster.webp  first frame, for thumbnails and reduced motion
 //
-// A master is either
-//   media/png/<slug>.png   one PNG: a still image or an animated PNG (APNG), or
-//   media/png/<slug>/      a folder of PNG frames, played in file-name order (0001.png, 0002.png …)
-//                          at 10 frames a second, or at the rate written in <slug>/fps.txt.
+// A master is named after the exercise's slug (its file name in src/content/exercises/) and is
+//   media/clips/<slug>.webp  one WebP: a still or an animation, or
+//   media/clips/<slug>.png   one PNG: a still or an animated PNG (APNG), or
+//   media/clips/<slug>/      a folder of PNG or WebP frames, played in file-name order
+//                            (0001.png, 0002.png …) at 10 frames a second, or at the rate
+//                            written in <slug>/fps.txt.
 //
 // Each clip is encoded lossy, and also lossless when that comes out smaller (flat graphics often
-// do). Frames wider than 480 px are scaled down. The PNGs stay in the repo as masters and aren't
+// do). Animations are scaled down to 480 px wide at most, stills to 960 px. The masters stay in the repo and aren't
 // published. A clip is re-encoded only when its PNGs or these settings change: .cache/clips-manifest.json
 // remembers what each clip was made from, and the deploy workflow caches it with the clips.
+// GIFs aren't read.
 // Run: npm run media
 import { mkdir, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -20,21 +23,24 @@ import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import UPNG from 'upng-js';
 
-const SRC = 'media/png';
+const SRC = 'media/clips';
+const EXERCISES = 'src/content/exercises';
+const IMAGE = new Set(['.png', '.webp']);
 const OUT = 'public/media/exercises';
-const MAX_WIDTH = 480;
+const MAX_WIDTH = 480; // animations
+const STILL_MAX_WIDTH = 960; // a still costs little, so it keeps enough detail for sharp phone screens
 const POSTER_WIDTH = 480;
 const DEFAULT_FPS = 10;
 const LOSSY = { quality: 75, alphaQuality: 90, effort: 5 };
 const MANIFEST = '.cache/clips-manifest.json'; // outside public/, so it isn't published
 // Change this when the encoding below changes, so every clip is made again.
-const SETTINGS = `v1 width ${MAX_WIDTH} poster ${POSTER_WIDTH} fps ${DEFAULT_FPS} ${JSON.stringify(LOSSY)}`;
+const SETTINGS = `v2 width ${MAX_WIDTH} still ${STILL_MAX_WIDTH} poster ${POSTER_WIDTH} fps ${DEFAULT_FPS} ${JSON.stringify(LOSSY)}`;
 
 const kb = (bytes) => `${Math.round(bytes / 1024)} KB`;
 const SLUG = /^[a-z0-9-]+$/;
 const byName = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 
-/** Every master in media/png/, with the files it's made of. */
+/** Every master in media/clips/, with the files it's made of. */
 async function findMasters() {
   if (!existsSync(SRC)) return [];
   const masters = [];
@@ -42,20 +48,28 @@ async function findMasters() {
     if (entry.name.startsWith('.')) continue;
     if (entry.isDirectory()) {
       const dir = join(SRC, entry.name);
-      const frames = (await readdir(dir)).filter((f) => extname(f).toLowerCase() === '.png').sort(byName);
+      const frames = (await readdir(dir)).filter((f) => IMAGE.has(extname(f).toLowerCase())).sort(byName);
       if (!frames.length) {
-        console.warn(`media: skipping "${entry.name}/": no PNG frames in it`);
+        console.warn(`media: skipping "${entry.name}/": no PNG or WebP frames in it`);
         continue;
       }
       masters.push({ slug: entry.name, kind: 'frames', dir, files: frames.map((f) => join(dir, f)) });
-    } else if (extname(entry.name).toLowerCase() === '.png') {
-      masters.push({ slug: basename(entry.name, extname(entry.name)), kind: 'png', files: [join(SRC, entry.name)] });
+    } else if (IMAGE.has(extname(entry.name).toLowerCase())) {
+      const kind = extname(entry.name).toLowerCase().slice(1);
+      masters.push({ slug: basename(entry.name, extname(entry.name)), kind, files: [join(SRC, entry.name)] });
+    } else if (extname(entry.name).toLowerCase() === '.gif') {
+      console.warn(`media: skipping "${entry.name}": GIFs aren't used; save it as WebP or PNG`);
     }
   }
   return masters.filter((m) => {
-    if (SLUG.test(m.slug)) return true;
-    console.warn(`media: skipping "${m.slug}": name it after the exercise slug, e.g. shoulder-taps.png`);
-    return false;
+    if (!SLUG.test(m.slug)) {
+      console.warn(`media: skipping "${m.slug}": name it after the exercise slug, e.g. shoulder-taps.webp`);
+      return false;
+    }
+    if (!existsSync(join(EXERCISES, `${m.slug}.md`))) {
+      console.warn(`media: "${m.slug}" isn't an exercise in ${EXERCISES}/; check the name (it is still built, but no page shows it)`);
+    }
+    return true;
   });
 }
 
@@ -71,9 +85,10 @@ function isAnimatedPng(buf) {
   return false;
 }
 
-/** One frame, scaled down to MAX_WIDTH if wider, as an uncompressed PNG ready to join. */
-const prepare = (input, options) =>
-  sharp(input, options).resize({ width: MAX_WIDTH, withoutEnlargement: true }).png({ compressionLevel: 0 }).toBuffer();
+/** One frame, scaled down to `width` if wider, as an uncompressed PNG ready to join. */
+const prepare = (input, options, width = MAX_WIDTH) =>
+  sharp(input, options).resize({ width, withoutEnlargement: true }).png({ compressionLevel: 0 }).toBuffer();
+const still = async (input) => ({ frames: [await prepare(input, undefined, STILL_MAX_WIDTH)], delays: [0] });
 
 /**
  * The master's frames (already scaled) and each frame's duration in milliseconds.
@@ -87,11 +102,20 @@ async function load(master) {
     const sizes = await Promise.all(master.files.map((f) => sharp(f).metadata()));
     const odd = sizes.findIndex((s) => s.width !== sizes[0].width || s.height !== sizes[0].height);
     if (odd > 0) throw new Error(`${master.files[odd]} is ${sizes[odd].width}×${sizes[odd].height}; every frame must match the first (${sizes[0].width}×${sizes[0].height})`);
+    if (master.files.length === 1) return still(master.files[0]);
     return { frames: await Promise.all(master.files.map((f) => prepare(f))), delays: master.files.map(() => Math.round(1000 / fps)) };
   }
 
   const buf = await readFile(master.files[0]);
-  if (!isAnimatedPng(buf)) return { frames: [await prepare(buf)], delays: [0] };
+  if (master.kind === 'webp') {
+    // sharp reads animated WebP itself; each page comes out as a full frame.
+    const meta = await sharp(buf).metadata();
+    const pages = meta.pages ?? 1;
+    if (pages === 1) return still(buf);
+    const frames = await Promise.all(Array.from({ length: pages }, (_, page) => prepare(buf, { page })));
+    return { frames, delays: frames.map((_, i) => Math.max(20, meta.delay?.[i] ?? 100)) };
+  }
+  if (!isAnimatedPng(buf)) return still(buf);
 
   // Animated PNG: libvips reads only its first frame, so decode every frame here
   // (UPNG applies each frame's disposal and blending).
@@ -131,13 +155,10 @@ await mkdir('.cache', { recursive: true });
 const manifest = existsSync(MANIFEST) ? JSON.parse(await readFile(MANIFEST, 'utf8')) : {};
 const masters = await findMasters();
 
-if (existsSync('media/gifs') && (await readdir('media/gifs')).some((f) => f.toLowerCase().endsWith('.gif'))) {
-  console.warn('media: media/gifs/ is no longer read. Save clips as PNG in media/png/ instead (see README).');
-}
-if (!masters.length) console.log(`media: no PNGs in ${SRC}/ yet; pages will show placeholders.`);
+if (!masters.length) console.log(`media: no clips in ${SRC}/ yet; pages will show placeholders.`);
 
 const seen = new Set();
-let pngBytes = 0;
+let masterBytes = 0;
 let webpBytes = 0;
 for (const master of masters) {
   if (seen.has(master.slug)) {
@@ -153,7 +174,16 @@ for (const master of masters) {
   let note = 'up to date';
   if (manifest[master.slug] !== print || !existsSync(webp) || !existsSync(poster)) {
     const { frames, delays } = await load(master);
-    const { data, mode } = await encode(frames, delays);
+    let { data, mode } = await encode(frames, delays);
+    if (master.kind === 'webp') {
+      // A WebP that needed no scaling is published as it is when re-encoding wouldn't make it smaller.
+      const original = await readFile(master.files[0]);
+      const { width } = await sharp(original).metadata();
+      if (width <= (delays.length > 1 ? MAX_WIDTH : STILL_MAX_WIDTH) && original.length <= data.length) {
+        data = original;
+        mode = 'as supplied';
+      }
+    }
     await writeFile(webp, data);
     await sharp(frames[0]).resize({ width: POSTER_WIDTH, withoutEnlargement: true }).webp({ quality: 78 }).toFile(poster);
     manifest[master.slug] = print;
@@ -162,9 +192,9 @@ for (const master of masters) {
 
   const p = (await Promise.all(master.files.map((f) => stat(f)))).reduce((sum, s) => sum + s.size, 0);
   const w = (await stat(webp)).size;
-  pngBytes += p;
+  masterBytes += p;
   webpBytes += w;
-  console.log(`media: ${master.slug}  png ${kb(p)} → webp ${kb(w)}  (${note})`);
+  console.log(`media: ${master.slug}  ${master.kind === 'frames' ? 'frames' : master.kind} ${kb(p)} → webp ${kb(w)}  (${note})`);
 }
 
 // Remove outputs whose master was deleted, and anything that isn't a WebP.
@@ -177,5 +207,5 @@ for (const slug of Object.keys(manifest)) if (!seen.has(slug)) delete manifest[s
 await writeFile(MANIFEST, JSON.stringify(manifest, null, 2) + '\n');
 
 if (seen.size) {
-  console.log(`media: ${seen.size} exercises, PNG masters ${kb(pngBytes)}, published WebP ${kb(webpBytes)}`);
+  console.log(`media: ${seen.size} exercises, masters ${kb(masterBytes)}, published WebP ${kb(webpBytes)}`);
 }

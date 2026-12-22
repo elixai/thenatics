@@ -6,8 +6,8 @@ import type { MediaInfo } from './types';
 
 /**
  * Build-time lookup of an exercise's media in public/media/exercises/.
- * scripts/build-media.mjs puts <slug>.webp and <slug>-poster.webp there from your PNG masters
- * in media/png/ (the PNGs themselves aren't published). No clip yet → null, and pages show a placeholder.
+ * scripts/build-media.mjs puts <slug>.webp and <slug>-poster.webp there from your clip masters
+ * in media/clips/ (the masters themselves aren't published). No clip yet → null, and pages show a placeholder.
  */
 export function exerciseMedia(slug: string): MediaInfo | null {
   const dir = join(process.cwd(), 'public/media/exercises');
