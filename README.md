@@ -118,6 +118,9 @@ script lists these as "waiting for their exercise", and builds each one as soon 
 |---|---|
 | `burpee-advanced.webp` | Burpee (Advanced), used in the Intermediate and Advanced programs |
 | `burpees-no-jump-no-push-up.webp` | Burpees (No Jump, No Push Up), for the planned all-exercises page |
+| `jump-burpee-across.webp` | Jump Burpee (Across), used in the Intermediate programs |
+| `high-knee-raise-pull-up.webp` | High Knee Raise Pull Up, not in the Thenx programs; for the planned all-exercises page |
+| `lunge-with-reach.webp` | Lunge With Reach, not in the Thenx programs; for the planned all-exercises page |
 
 
 Only the files in `public/media/exercises/` are published; your masters stay in the repo. Generated files in
