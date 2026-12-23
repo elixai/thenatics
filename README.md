@@ -122,6 +122,10 @@ script lists these as "waiting for their exercise", and builds each one as soon 
 | `high-knee-raise-pull-up.webp` | High Knee Raise Pull Up, not in the Thenx programs; for the planned all-exercises page |
 | `lunge-with-reach.webp` | Lunge With Reach, not in the Thenx programs; for the planned all-exercises page |
 | `upward-dog.webp` | Upward Dog, not in the Thenx programs; for the planned all-exercises page |
+| `single-leg-burpee.webp` | Single Leg Burpee, used in the Intermediate and Advanced programs |
+| `side-to-side-burpees.webp` | Side To Side Burpees, not in the Thenx programs; for the planned all-exercises page |
+| `pigeon-pose.webp` | Pigeon Pose, not in the Thenx programs; for the planned all-exercises page |
+| `seated-torso-twist.webp` | Seated Torso Twist, not in the Thenx programs; for the planned all-exercises page |
 
 
 Only the files in `public/media/exercises/` are published; your masters stay in the repo. Generated files in
