@@ -3,7 +3,9 @@
 //   public/media/exercises/<slug>.webp         the clip (animated WebP, or a still)
 //   public/media/exercises/<slug>-poster.webp  first frame, for thumbnails and reduced motion
 //
-// A master is named after the exercise's slug (its file name in src/content/exercises/) and is
+// A master is named after the exercise's slug (its file name in src/content/exercises/). A clip
+// whose exercise doesn't exist yet stays in media/clips/ and is built once the exercise is added.
+// A master is
 //   media/clips/<slug>.webp  one WebP: a still or an animation, or
 //   media/clips/<slug>.png   one PNG: a still or an animated PNG (APNG), or
 //   media/clips/<slug>/      a folder of PNG or WebP frames, played in file-name order
@@ -40,7 +42,10 @@ const kb = (bytes) => `${Math.round(bytes / 1024)} KB`;
 const SLUG = /^[a-z0-9-]+$/;
 const byName = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 
-/** Every master in media/clips/, with the files it's made of. */
+/** Clips kept for an exercise the site doesn't have yet. They're built once it does. */
+const waiting = [];
+
+/** Every master in media/clips/ whose exercise exists, with the files it's made of. */
 async function findMasters() {
   if (!existsSync(SRC)) return [];
   const masters = [];
@@ -67,7 +72,8 @@ async function findMasters() {
       return false;
     }
     if (!existsSync(join(EXERCISES, `${m.slug}.md`))) {
-      console.warn(`media: "${m.slug}" isn't an exercise in ${EXERCISES}/; check the name (it is still built, but no page shows it)`);
+      waiting.push(m.slug);
+      return false;
     }
     return true;
   });
@@ -155,6 +161,10 @@ await mkdir('.cache', { recursive: true });
 const manifest = existsSync(MANIFEST) ? JSON.parse(await readFile(MANIFEST, 'utf8')) : {};
 const masters = await findMasters();
 
+if (waiting.length) {
+  console.log(`media: waiting for their exercise, not built yet: ${waiting.join(', ')}`);
+  console.log(`media: (a clip is built once src/content/exercises/<name>.md exists; check the spelling if one should be live)`);
+}
 if (!masters.length) console.log(`media: no clips in ${SRC}/ yet; pages will show placeholders.`);
 
 const seen = new Set();

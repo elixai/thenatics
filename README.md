@@ -107,8 +107,18 @@ Clips are WebP or PNG files and are published only as WebP. GIFs aren't used.
    and a `-poster.webp` (the first frame, for thumbnails). It scales animations to at most 480 px
    wide and stills to 960 px, encodes them lossy (quality 75), and keeps a lossless version instead
    when that is smaller; a WebP that needs no scaling is published unchanged if that is smaller
-   still. It prints each clip's size, and warns about a file whose name isn't an
-   exercise. Exercises without a clip show a striped placeholder with their name.
+   still. It prints each clip's size. Exercises without a clip show a striped placeholder with
+   their name.
+
+A clip whose name doesn't match an exercise yet is kept in `media/clips/` but not built; the
+script lists these as "waiting for their exercise", and builds each one as soon as
+`src/content/exercises/<name>.md` exists. Waiting now:
+
+| Clip | For |
+|---|---|
+| `burpee-advanced.webp` | Burpee (Advanced), used in the Intermediate and Advanced programs |
+| `burpees-no-jump-no-push-up.webp` | Burpees (No Jump, No Push Up), for the planned all-exercises page |
+
 
 Only the files in `public/media/exercises/` are published; your masters stay in the repo. Generated files in
 `public/media/exercises/` are git-ignored and rebuilt by the deploy workflow, which caches them,
