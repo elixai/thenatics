@@ -126,6 +126,11 @@ script lists these as "waiting for their exercise", and builds each one as soon 
 | `side-to-side-burpees.webp` | Side To Side Burpees, not in the Thenx programs; for the planned all-exercises page |
 | `pigeon-pose.webp` | Pigeon Pose, not in the Thenx programs; for the planned all-exercises page |
 | `seated-torso-twist.webp` | Seated Torso Twist, not in the Thenx programs; for the planned all-exercises page |
+| `advanced-tuck-back-lever-drops.webp` | Advanced Tuck Back Lever Drops, not in the Thenx programs; for the planned all-exercises page |
+| `advanced-tuck-back-lever-hold.webp` | Advanced Tuck Back Lever Hold, not in the Thenx programs; for the planned all-exercises page |
+| `advanced-tuck-front-lever.webp` | Advanced Tuck Front Lever, not in the Thenx programs; for the planned all-exercises page |
+| `advanced-tuck-front-lever-pull-ups.webp` | Advanced Tuck Front Lever Pull Ups, not in the Thenx programs; for the planned all-exercises page |
+| `advanced-tuck-front-lever-raises.webp` | Advanced Tuck Front Lever Raises, not in the Thenx programs; for the planned all-exercises page |
 
 
 Only the files in `public/media/exercises/` are published; your masters stay in the repo. Generated files in
