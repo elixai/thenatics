@@ -3,11 +3,13 @@
  *   offline (or after 3.5 s).
  * Scripts, styles and icons: saved copy first (their names change when they change).
  * Exercise clips: saved copy first. Their addresses carry a fingerprint (?v=), so a replaced clip
- *   has a new address; saving it removes the old copy.
+ *   has a new address; saving it removes the old copy. Clips are MP4s, which Safari asks for in
+ *   pieces (Range requests), so the whole file is saved and each piece is cut from the saved copy.
  * The main pages, scripts and styles are saved on install. Opening a program saves all its
  * workouts; opening a workout saves its clips (or all at once from Settings). */
 const VERSION = '__VERSION__';
 const PRECACHE = __PRECACHE__;
+const MEDIA_FILES = __MEDIA__;
 const SHELL = `thenatics-shell-${VERSION}`;
 const MEDIA = 'thenatics-media';
 const SCOPE = self.registration.scope;
@@ -54,9 +56,14 @@ self.addEventListener('activate', (event) => {
       for (const key of await caches.keys()) {
         if (key.startsWith('thenatics-shell-') && key !== SHELL) await caches.delete(key);
       }
-      // Clips saved before their addresses carried a fingerprint (?v=) would never be used again.
+      // Remove saved clips the site no longer has (old WebP clips, removed exercises), and any saved
+      // before their addresses carried a fingerprint (?v=): they would never be used again.
+      const current = new Set(MEDIA_FILES.map(abs));
       const media = await caches.open(MEDIA);
-      for (const r of await media.keys()) if (!new URL(r.url).search) await media.delete(r);
+      for (const r of await media.keys()) {
+        const u = new URL(r.url);
+        if (!u.search || !current.has(u.origin + u.pathname)) await media.delete(r);
+      }
       await self.clients.claim();
     })(),
   );
@@ -118,11 +125,48 @@ async function asset(req) {
 
 async function clip(req, event) {
   const cache = await caches.open(MEDIA);
-  const saved = await cache.match(req, { ignoreVary: true });
-  if (saved) return saved;
-  const res = await fetch(req);
-  if (res.ok && res.status === 200) event.waitUntil(storeClip(cache, req.url, res.clone()));
-  return res;
+  const range = req.headers.get('range');
+  let res = await cache.match(req.url, { ignoreVary: true });
+  if (!res) {
+    // Ask for the whole file even when the browser asked for a piece, so it can be saved and every
+    // later piece served from the saved copy, also offline.
+    res = await fetch(req.url);
+    if (!res.ok || res.status !== 200) return res;
+    event.waitUntil(storeClip(cache, req.url, res.clone()));
+  }
+  return range ? piece(res, range) : res;
+}
+
+/** Answers a Range request ("bytes=0-1", "bytes=500-", "bytes=-500") from a whole file. */
+async function piece(res, range) {
+  const body = await res.arrayBuffer();
+  const size = body.byteLength;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  if (!m || (m[1] === '' && m[2] === '')) {
+    return new Response(body, { status: 200, headers: { 'Content-Type': res.headers.get('Content-Type') || 'video/mp4', 'Accept-Ranges': 'bytes' } });
+  }
+  let start;
+  let end;
+  if (m[1] === '') {
+    start = Math.max(0, size - Number(m[2]));
+    end = size - 1;
+  } else {
+    start = Number(m[1]);
+    end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
+  }
+  if (start >= size || start > end) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  }
+  return new Response(body.slice(start, end + 1), {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': res.headers.get('Content-Type') || 'video/mp4',
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes',
+    },
+  });
 }
 
 /** Save a clip under its full address and drop other versions of the same file. */

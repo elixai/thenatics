@@ -20,6 +20,6 @@ const bytes = await walk(DIR);
 const mb = bytes / 1024 / 1024;
 console.log(`size: ${DIR}/ is ${mb.toFixed(1)} MB (budget ${budgetMb} MB, GitHub Pages limit 1 GB)`);
 if (mb > budgetMb) {
-  console.error('size: over budget. Shrink or remove GIFs before deploying.');
+  console.error('size: over budget. Shrink or remove clips before deploying.');
   process.exit(1);
 }

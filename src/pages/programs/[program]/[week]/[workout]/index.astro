@@ -14,7 +14,7 @@ import {
   workoutExercises,
   workoutMuscles,
 } from '../../../../../lib/catalog';
-import { exerciseMedia } from '../../../../../lib/media';
+import { exerciseMedia, mediaFiles } from '../../../../../lib/media';
 import { formatRest, formatShortDuration, formatWork } from '../../../../../lib/format';
 import { playPath, programPath, url } from '../../../../../lib/paths';
 
@@ -42,14 +42,8 @@ const hasWarmup = blocks.some((b) => b.kind === 'warmup');
 const heroSlug = blocks.find((b) => b.kind === 'round')?.items[0]?.exercise ?? slugs[0];
 const hero = exerciseById.get(heroSlug)!;
 const mediaFor = (slug: string) => exerciseMedia(slug);
-// What the player needs offline: its page and the clips it shows (WebP when there is one, plus stills).
-const offlineUrls = [
-  playPath(program.id, week, workout.data.slug),
-  ...slugs.flatMap((s) => {
-    const m = exerciseMedia(s);
-    return m ? [m.webp, ...(m.poster ? [m.poster] : [])] : [];
-  }),
-];
+// What the player needs offline: its page and the clips it shows (the MP4 or still, plus its poster).
+const offlineUrls = [playPath(program.id, week, workout.data.slug), ...slugs.flatMap((s) => mediaFiles(exerciseMedia(s)))];
 ---
 
 <Base title={`${title} · ${part}`} description={`${program.data.title}, ${part}: ${title}.`}>

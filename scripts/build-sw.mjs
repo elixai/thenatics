@@ -28,11 +28,19 @@ const files = (await walk(DIST))
 // Pages are requested as directories ("programs/x/"), so list them that way.
 const urls = files.map((p) => (p === 'index.html' ? '' : p.endsWith('/index.html') ? p.slice(0, -'index.html'.length) : p));
 
+// Every clip and picture the site has now: saved copies of anything else (an old version, a clip
+// that was removed) are deleted from phones.
+const media = (await walk(DIST))
+  .map((p) => relative(DIST, p).split(sep).join('/'))
+  .filter((p) => p.startsWith('media/'))
+  .sort();
+
 const template = await readFile('scripts/sw-template.js', 'utf8');
 const hash = createHash('sha256').update(template);
 for (const f of files) hash.update(f).update(await readFile(join(DIST, f)));
+for (const f of media) hash.update(f).update(await readFile(join(DIST, f)));
 const version = hash.digest('hex').slice(0, 12);
 
-const sw = template.replace("'__VERSION__'", JSON.stringify(version)).replace('__PRECACHE__', JSON.stringify(urls));
+const sw = template.replace("'__VERSION__'", JSON.stringify(version)).replace('__PRECACHE__', JSON.stringify(urls)).replace('__MEDIA__', JSON.stringify(media));
 await writeFile(join(DIST, 'sw.js'), sw);
-console.log(`sw: ${urls.length} files saved for offline use, version ${version}`);
+console.log(`sw: ${urls.length} files saved for offline use, ${media.length} media files known, version ${version}`);

@@ -36,7 +36,7 @@ jobs:
         uses: actions/configure-pages@v6
 
       # Clips already encoded by an earlier run are reused; the manifest says which still match
-      # their PNGs, so only new or changed clips are encoded again.
+      # their masters, so only new or changed clips are encoded again.
       - name: Restore encoded clips
         uses: actions/cache@v6
         with:
@@ -46,7 +46,11 @@ jobs:
           key: clips-${{ hashFiles('media/clips/**', 'scripts/build-media.mjs') }}
           restore-keys: clips-
 
-      - name: Build (WebP clips + Astro)
+      # The clips are encoded with ffmpeg (only new or changed ones; see above).
+      - name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+
+      - name: Build (MP4 clips + Astro)
         run: npm run build
         env:
           SITE: ${{ steps.pages.outputs.origin }}

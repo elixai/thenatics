@@ -17,6 +17,7 @@ import { Sound } from './sound';
 import { ScreenWake } from './screen-wake';
 import { onSwipe } from '../swipe';
 import { openDialog } from '../dialog';
+import { createClip } from '../clip';
 
 interface PlayerData {
   workoutId: string;
@@ -273,11 +274,12 @@ class WorkoutPlayer extends HTMLElement {
     return step.side === 'right' && this.data.exercises[step.exercise]?.sided;
   }
 
-  /** A new element each time, so an animated clip always starts on its first frame. */
+  /** A new element each time, so a clip always starts on its first frame. */
   private showMedia(container: HTMLElement, slug: string, mirror: boolean | undefined, variant: 'full' | 'thumb') {
     const ex = this.data.exercises[slug];
+    const media = ex.media;
     let node: HTMLElement;
-    if (!ex.media) {
+    if (!media) {
       node = document.createElement('div');
       node.className = 'ph';
       node.setAttribute('role', 'img');
@@ -285,32 +287,28 @@ class WorkoutPlayer extends HTMLElement {
       const label = document.createElement('span');
       label.textContent = variant === 'thumb' ? ex.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('') : ex.name;
       node.append(label);
-    } else if (variant === 'thumb' || reducedMotion()) {
-      const img = document.createElement('img');
-      img.className = 'media-img';
-      img.src = ex.media.poster ?? ex.media.webp;
-      img.alt = variant === 'thumb' ? '' : `${ex.name} demonstration`;
-      node = img;
+    } else if (variant === 'full' && media.video) {
+      // Plays while on screen; with reduced motion or when the phone blocks autoplay it shows a play button.
+      node = createClip({ ...media, video: media.video }, `${ex.name} demonstration`);
     } else {
-      // A fresh <img> each step, so the clip starts from its first frame.
       const img = document.createElement('img');
       img.className = 'media-img';
-      img.src = ex.media.webp;
-      img.alt = `${ex.name} demonstration`;
+      img.src = (variant === 'thumb' ? (media.poster ?? media.image) : (media.image ?? media.poster)) ?? '';
+      img.alt = variant === 'thumb' ? '' : `${ex.name} demonstration`;
       img.decoding = 'async';
       node = img;
     }
-    if (mirror) node.style.transform = 'scaleX(-1)';
+    // Mirror the picture only, so a clip's play button isn't flipped.
+    if (mirror) (node.querySelector('video') ?? node).style.transform = 'scaleX(-1)';
     container.replaceChildren(node);
   }
 
+  /** Fetch the next exercise's clip early, so it starts at once (the service worker also saves it). */
   private preloadNext() {
     const next = this.nextWork();
     const media = next && this.data.exercises[next.exercise].media;
-    if (!media) return;
-    const img = new Image();
-    img.src = media.webp;
-    img.decode?.().catch(() => {});
+    const file = media && (media.video ?? media.image);
+    if (file) fetch(file).catch(() => {});
   }
 
   private announce(text: string) {

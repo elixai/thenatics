@@ -27,9 +27,16 @@ export interface WorkoutDef {
   blocks: Block[];
 }
 
-/** An exercise's clip as the site serves it: a WebP made from your master in media/clips/, and its first frame. */
+/**
+ * An exercise's media as the site serves it, made from your master in media/clips/: a looping MP4
+ * clip, or a still picture for exercises shown as a photo, plus the first frame as a WebP poster.
+ */
 export interface MediaInfo {
-  webp: string;
+  /** The moving clip (MP4). */
+  video?: string;
+  /** A still picture (WebP), when the exercise has no moving clip. */
+  image?: string;
+  /** First frame (WebP), for thumbnails, while the clip loads, and when motion is reduced. */
   poster?: string;
 }
 

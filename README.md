@@ -19,7 +19,7 @@ Live: https://elixai.github.io/thenatics/
 | `npm run dev` | Process clips, then start the dev server at http://localhost:4321 |
 | `npm test` | Run the timeline and player tests (Vitest) |
 | `npm run typecheck` | TypeScript check |
-| `npm run media` | Turn the clips in `media/clips/` into the WebP files the site serves |
+| `npm run media` | Turn the clips in `media/clips/` into the MP4 (and still WebP) files the site serves |
 | `npm run build` | `media` + production build into `dist/` + service worker (`dist/sw.js`) |
 | `npm run icons` | Redraw the home-screen icons in `public/icons/` |
 | `npm run check:size` | Fail if `dist/` is over 900 MB (GitHub Pages allows 1 GB) |
@@ -46,8 +46,8 @@ src/
     progress-store.ts        IndexedDB history; the one place to change for sync later
   scripts/player/            <workout-player> element, sound, screen wake lock
   pages/                     home, program, overview, player, heatmap, backup
-media/clips/                 your clip masters: <exercise-slug>.webp or .png, or a <exercise-slug>/ folder of frames
-scripts/                     clip pipeline (→ WebP), service worker builder, icons, size check
+media/clips/                 your clip masters: <exercise-slug>.mp4, or .webp/.png for a still
+scripts/                     clip pipeline (→ MP4), service worker builder, icons, size check
 public/manifest.webmanifest  home-screen app details
 .github/workflows/deploy.yml test → build → size check → deploy to Pages
 ```
@@ -84,31 +84,30 @@ any exercise, muscle, equipment or workout id.
 
 ## Adding clips
 
-Clips are WebP or PNG files and are published only as WebP. GIFs aren't used.
+Moving clips are MP4s; stills (a single photo) are WebP or PNG. The site publishes clips as small
+MP4s that loop silently, plus a WebP poster (the first frame). GIFs and animated WebP/PNG aren't used.
 
-1. Record or draw the exercise: one or two clean reps, 3–6 seconds, or a single still picture,
+1. Record or download the exercise: one or two clean reps, 3–6 seconds, or a single still picture,
    with the same framing and background for every exercise. For sided exercises, show one side;
    the player mirrors it for the other.
-2. Save it in `media/clips/`, named after the exercise's slug: its file name in
-   `src/content/exercises/` without `.md` (for example `australian-pull-ups`). It can be:
-   - **One WebP**, still or animated: `media/clips/shoulder-taps.webp`
-   - **One PNG**, still or animated (APNG): `media/clips/shoulder-taps.png`
-   - **A folder of frames** (PNG or WebP): `media/clips/shoulder-taps/0001.png`, `0002.png` …
-     played in file-name order at 10 frames a second. For another rate, put the number in
-     `media/clips/shoulder-taps/fps.txt` (for example `12`). Every frame must be the same size.
+2. Trim it to one seamless loop and save it in `media/clips/`, named after the exercise's slug:
+   its file name in `src/content/exercises/` without `.md` (for example `australian-pull-ups`):
+   - **A moving clip**: `media/clips/shoulder-taps.mp4`. Keep this master at high quality (it isn't
+     published), for example H.264 at CRF 16, 480 px wide, no sound:
 
-   From a video, ffmpeg makes an animated WebP (12 fps, 480 px wide):
+     ```sh
+     ffmpeg -i shoulder-taps.mov -an -vf "fps=12,scale=480:-2:flags=lanczos" -c:v libx264 -preset veryslow -crf 16 -pix_fmt yuv420p media/clips/shoulder-taps.mp4
+     ```
 
-   ```sh
-   ffmpeg -i shoulder-taps.mov -vf "fps=12,scale=480:-1:flags=lanczos" -loop 0 -quality 80 media/clips/shoulder-taps.webp
-   ```
+   - **A still**: `media/clips/shoulder-taps.webp` or `.png`.
+3. Run `npm run media` (or just `npm run dev`); it needs ffmpeg. The script writes
+   `public/media/exercises/<slug>.mp4` (H.264 at CRF 26, at most 480 px wide, ready to start before
+   it has fully loaded) or `<slug>.webp` for a still (at most 960 px wide), and `<slug>-poster.webp`
+   for thumbnails. It prints each clip's size. Exercises without a clip show a striped placeholder
+   with their name.
 
-3. Run `npm run media` (or just `npm run dev`). The script writes `public/media/exercises/<slug>.webp`
-   and a `-poster.webp` (the first frame, for thumbnails). It scales animations to at most 480 px
-   wide and stills to 960 px, encodes them lossy (quality 75), and keeps a lossless version instead
-   when that is smaller; a WebP that needs no scaling is published unchanged if that is smaller
-   still. It prints each clip's size. Exercises without a clip show a striped placeholder with
-   their name.
+A master can be turned into another format later (an animated WebP, say) with one ffmpeg command,
+so only the MP4 is kept.
 
 A clip whose name doesn't match an exercise yet is kept in `media/clips/` but not built; the
 script lists these as "waiting for their exercise", and builds each one as soon as
@@ -116,31 +115,31 @@ script lists these as "waiting for their exercise", and builds each one as soon 
 
 | Clip | For |
 |---|---|
-| `burpee-advanced.webp` | Burpee (Advanced), used in the Intermediate and Advanced programs |
-| `burpees-no-jump-no-push-up.webp` | Burpees (No Jump, No Push Up), for the planned all-exercises page |
-| `jump-burpee-across.webp` | Jump Burpee (Across), used in the Intermediate programs |
-| `high-knee-raise-pull-up.webp` | High Knee Raise Pull Up, not in the Thenx programs; for the planned all-exercises page |
-| `lunge-with-reach.webp` | Lunge With Reach, not in the Thenx programs; for the planned all-exercises page |
-| `upward-dog.webp` | Upward Dog, not in the Thenx programs; for the planned all-exercises page |
-| `single-leg-burpee.webp` | Single Leg Burpee, used in the Intermediate and Advanced programs |
-| `side-to-side-burpees.webp` | Side To Side Burpees, not in the Thenx programs; for the planned all-exercises page |
-| `pigeon-pose.webp` | Pigeon Pose, not in the Thenx programs; for the planned all-exercises page |
-| `seated-torso-twist.webp` | Seated Torso Twist, not in the Thenx programs; for the planned all-exercises page |
-| `advanced-tuck-back-lever-drops.webp` | Advanced Tuck Back Lever Drops, not in the Thenx programs; for the planned all-exercises page |
-| `advanced-tuck-back-lever-hold.webp` | Advanced Tuck Back Lever Hold, not in the Thenx programs; for the planned all-exercises page |
-| `advanced-tuck-front-lever.webp` | Advanced Tuck Front Lever, not in the Thenx programs; for the planned all-exercises page |
-| `advanced-tuck-front-lever-pull-ups.webp` | Advanced Tuck Front Lever Pull Ups, not in the Thenx programs; for the planned all-exercises page |
-| `advanced-tuck-front-lever-raises.webp` | Advanced Tuck Front Lever Raises, not in the Thenx programs; for the planned all-exercises page |
-| `archer-pull-ups.webp` | Archer Pull Ups, used in the Intermediate and Advanced programs |
-| `archer-pull-ups-weighted-vest.webp` | Archer Pull Ups Weighted Vest, used in the Intermediate and Advanced programs |
-| `around-the-world-pull-up.webp` | Around The World Pull Up, called "Around The World" in the Advanced programs; give that exercise this slug when it is added |
-| `around-the-world-australian-pull-up.webp` | Around The World Australian Pull Up, not in the Thenx programs; for the planned all-exercises page |
-| `arm-leg-raise.webp` | Arm Leg Raise, not in the Thenx programs; for the planned all-exercises page |
+| `burpee-advanced.mp4` | Burpee (Advanced), used in the Intermediate and Advanced programs |
+| `burpees-no-jump-no-push-up.mp4` | Burpees (No Jump, No Push Up), for the planned all-exercises page |
+| `jump-burpee-across.mp4` | Jump Burpee (Across), used in the Intermediate programs |
+| `high-knee-raise-pull-up.mp4` | High Knee Raise Pull Up, not in the Thenx programs; for the planned all-exercises page |
+| `lunge-with-reach.mp4` | Lunge With Reach, not in the Thenx programs; for the planned all-exercises page |
+| `upward-dog.mp4` | Upward Dog, not in the Thenx programs; for the planned all-exercises page |
+| `single-leg-burpee.mp4` | Single Leg Burpee, used in the Intermediate and Advanced programs |
+| `side-to-side-burpees.mp4` | Side To Side Burpees, not in the Thenx programs; for the planned all-exercises page |
+| `pigeon-pose.mp4` | Pigeon Pose, not in the Thenx programs; for the planned all-exercises page |
+| `seated-torso-twist.mp4` | Seated Torso Twist, not in the Thenx programs; for the planned all-exercises page |
+| `advanced-tuck-back-lever-drops.mp4` | Advanced Tuck Back Lever Drops, not in the Thenx programs; for the planned all-exercises page |
+| `advanced-tuck-back-lever-hold.mp4` | Advanced Tuck Back Lever Hold, not in the Thenx programs; for the planned all-exercises page |
+| `advanced-tuck-front-lever.mp4` | Advanced Tuck Front Lever, not in the Thenx programs; for the planned all-exercises page |
+| `advanced-tuck-front-lever-pull-ups.mp4` | Advanced Tuck Front Lever Pull Ups, not in the Thenx programs; for the planned all-exercises page |
+| `advanced-tuck-front-lever-raises.mp4` | Advanced Tuck Front Lever Raises, not in the Thenx programs; for the planned all-exercises page |
+| `archer-pull-ups.mp4` | Archer Pull Ups, used in the Intermediate and Advanced programs |
+| `archer-pull-ups-weighted-vest.mp4` | Archer Pull Ups Weighted Vest, used in the Intermediate and Advanced programs |
+| `around-the-world-pull-up.mp4` | Around The World Pull Up, called "Around The World" in the Advanced programs; give that exercise this slug when it is added |
+| `around-the-world-australian-pull-up.mp4` | Around The World Australian Pull Up, not in the Thenx programs; for the planned all-exercises page |
+| `arm-leg-raise.mp4` | Arm Leg Raise, not in the Thenx programs; for the planned all-exercises page |
 
 
 Only the files in `public/media/exercises/` are published; your masters stay in the repo. Generated files in
 `public/media/exercises/` are git-ignored and rebuilt by the deploy workflow, which caches them,
-so a clip is only re-encoded when its PNGs change (`.cache/clips-manifest.json` records what each
+so a clip is only re-encoded when its master changes (`.cache/clips-manifest.json` records what each
 clip was made from).
 
 ## Deploying to GitHub Pages
@@ -157,8 +156,11 @@ clip was made from).
   Lock API (iOS Safari 16.4+, home-screen apps from iOS 18.4).
 - Timers are wall-clock based, so a locked phone doesn't drift; on return, the player catches up.
 - A workout in progress is saved every few seconds; reopening offers **Resume workout**.
-- Animated images can't be paused or rewound, so the player inserts a fresh image for each
-  exercise to restart the loop. Confirm this on an iPhone once your first clips are in.
+- Clips play muted and inline, only while they're on screen, and each exercise in the player starts
+  its clip from the first frame. An iPhone in Low Power Mode won't start videos by itself, and
+  phones set to reduce motion don't autoplay them: the clip then shows its first frame with a play
+  button. Safari loads videos in pieces; the service worker serves those pieces from the saved clip,
+  so clips also play offline.
 - History lives on one phone. **My Progress** (`/progress/`) shows it: totals, the Personal Heatmap
   (shaded by how recently each muscle was trained), a calendar with streaks, past workouts with a ⋯
   menu to delete one (with Undo), and Next Up. Finishing a workout forwards there.
