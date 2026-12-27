@@ -131,6 +131,11 @@ script lists these as "waiting for their exercise", and builds each one as soon 
 | `advanced-tuck-front-lever.webp` | Advanced Tuck Front Lever, not in the Thenx programs; for the planned all-exercises page |
 | `advanced-tuck-front-lever-pull-ups.webp` | Advanced Tuck Front Lever Pull Ups, not in the Thenx programs; for the planned all-exercises page |
 | `advanced-tuck-front-lever-raises.webp` | Advanced Tuck Front Lever Raises, not in the Thenx programs; for the planned all-exercises page |
+| `archer-pull-ups.webp` | Archer Pull Ups, used in the Intermediate and Advanced programs |
+| `archer-pull-ups-weighted-vest.webp` | Archer Pull Ups Weighted Vest, used in the Intermediate and Advanced programs |
+| `around-the-world-pull-up.webp` | Around The World Pull Up, called "Around The World" in the Advanced programs; give that exercise this slug when it is added |
+| `around-the-world-australian-pull-up.webp` | Around The World Australian Pull Up, not in the Thenx programs; for the planned all-exercises page |
+| `arm-leg-raise.webp` | Arm Leg Raise, not in the Thenx programs; for the planned all-exercises page |
 
 
 Only the files in `public/media/exercises/` are published; your masters stay in the repo. Generated files in
