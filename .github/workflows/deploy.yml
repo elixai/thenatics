@@ -38,6 +38,7 @@ jobs:
       # Clips already encoded by an earlier run are reused; the manifest says which still match
       # their masters, so only new or changed clips are encoded again.
       - name: Restore encoded clips
+        id: clips
         uses: actions/cache@v6
         with:
           path: |
@@ -46,8 +47,10 @@ jobs:
           key: clips-${{ hashFiles('media/clips/**', 'scripts/build-media.mjs') }}
           restore-keys: clips-
 
-      # The clips are encoded with ffmpeg (only new or changed ones; see above).
+      # New or changed clips are encoded with ffmpeg. When every clip came back from the cache,
+      # nothing is encoded, so this step is skipped.
       - name: Install ffmpeg
+        if: steps.clips.outputs.cache-hit != 'true'
         run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
 
       - name: Build (MP4 clips + Astro)
