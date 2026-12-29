@@ -13,6 +13,10 @@ describe('athlete positions', () => {
   it('stands up before taking the low bars', () => {
     expect(route('forearm-plank', 'tuck-hold')).toEqual(['forearm-plank', 'plank', 'stand', 'tuck-hold']);
   });
+  it('gets up off his back before he jumps to the bar', () => {
+    expect(route('lying', 'hang')).toEqual(['lying', 'stand', 'hang']);
+    expect(travelSeconds('lying', 'hang')).toBeCloseTo(4.3);
+  });
   it('takes as long as its movements', () => {
     expect(travelSeconds('stand', 'forearm-plank')).toBeCloseTo(3.05);
     expect(travelSeconds('forearm-plank', 'stand')).toBeCloseTo(3.05);

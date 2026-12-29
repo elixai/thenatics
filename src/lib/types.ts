@@ -45,7 +45,7 @@ export interface MediaInfo {
 }
 
 /** Positions an exercise can start from. The athlete gets there by himself. */
-export type Pose = 'stand' | 'plank' | 'forearm-plank' | 'pike' | 'tuck-hold';
+export type Pose = 'stand' | 'plank' | 'forearm-plank' | 'pike' | 'tuck-hold' | 'lying' | 'hang';
 
 /** One exercise as the 3D athlete performs it (src/data/moves.yaml). */
 export interface MoveInfo {

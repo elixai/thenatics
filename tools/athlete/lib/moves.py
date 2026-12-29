@@ -244,5 +244,76 @@ def high_knees(t,D=.94):
     def arms(s,ph,o):
         hit=np.exp(-((ph-.725)/.075)**2); return dict(wr=(-.262,-.085,-.280-.005*hit),pole=(1,.42,-.9),hx=1,hf=(-1,-.12,-.02),hn=(-.02,0,-1),palm=(0,-.3,-1))
     return _run(t,D,swing,[58,76,84],(-1,.10,.35),arms,(91,89,86))
-MOVES={'burpees':(burpees,3.40),'butt-kicks':(butt_kicks,.92),'high-knee-taps':(high_knees,.94),'jumping-jacks':(jacks,1.2),'mountain-climbers':(climb,1.36),'plank-knees-to-elbow':(knees_elbow,3.2),'half-burpees':(half_burpees,2.70),'low-plank-to-high-plank':(low_high,5.2),'jump-squats':(jump_squats,1.56),
+# ---------------------------------------------------------------- switching mountain climbers: both feet swap places in one hop
+def _swp(front='L',dz=0,air=False):
+    """hands planted, one foot under him and the other far back"""
+    x=-.050; z=WH+np.sqrt(.525**2-x*x-.07**2)*.997; p=dict(S=(x,z),chest=4.5-3*dz/.03,pelvis=-3.5-4*dz/.03,head=16,clav=(12,0),pole=(1,.12,.02),wrist=(0,.275,WH),turn=14,**FL); o='R' if front=='L' else 'L'
+    if air: p.update(ankle=(0,0,0),foot=40,toe=48); p[front]=dict(ankle=(.735,.098,.330),foot=34,toe=42,knee=(-1,.10,-.5)); p[o]=dict(ankle=(.805,.098,.300),foot=30,toe=38,knee=(-1,.10,-.6)); return p
+    fr=ball(56,88,0,.500,.100,0); b=planted(XP,78); sg=1 if front=='L' else -1; a=np.array(fr['ankle'])*[1,-sg,1]
+    p['ankle']=lambda hp,L,q:(a,fr['foot'],fr['toe']) if q==front else b(hp,L,q)
+    p[front]=dict(knee=(-1,.12,-.35)); p[o]=dict(knee=(0,.04,-1)); return p
+def switch_climb(t,D=1.04):
+    h=D/2
+    if 'w' not in _L:
+        A,B,M=key(_swp()),key(_swp(dz=-.03)),key(_swp(dz=.05,air=True)); _L['w']=Keys([0,.11,.27,.395,h],[A,B,A,M,flip(A)])
+    t=t%D; m=t>=h; u=t-h if m else t; q=_L['w'](u)
+    if u<=.27:                                      # while they carry weight the toes stay where they landed
+        p={k:v for k,v in q.items() if k[0]!='_'}; a=_swp(); p['ankle']=a['ankle']
+        for s in 'LR': p[s]={**q[s]}; p[s].pop('ankle')
+        q=key(p)
+    return flip(q) if m else q
+# ---------------------------------------------------------------- on his back
+LX=.740; HIPZ=.082
+turned=lambda v,pitch,roll:rx([1,0,0],roll)@rx([0,1,0],pitch-90)@np.array(v,float)      # a direction or offset given for him standing up, carried along with his chest or head
+def behind_head(p):
+    """both hands at the back of his head, elbows wide, whatever way the head and chest are turned"""
+    q={**p,'wrist':(p['hip'][0]+.7,.3,.2),'rel':0}; R,H=solve2(q); hd=H['head']; rc=p.get('rollc',0); rh=p.get('rollh',rc*.5); out=lambda v,sg:(v[0],-sg*v[1],v[2])
+    for s,sg in (('L',1),('R',-1)):
+        m=lambda x,y,z,a,b:out(turned((x,-sg*y,z),a,b),sg)
+        w=hd+turned((.070,-sg*.150,.018),p['head'],rh)
+        p[s]={**p.get(s,{}),'wrist':out(w,sg),'rel':0,'hx':1,'flat':0,'fist':.12,'hf':m(.30,-.95,.22,p['head'],rh),'hn':m(-1,-.30,0,p['head'],rh),'pole':m(-.10,1,.10,p['chest'],rc),'palm':(0,-1,0)}
+    return p
+def _leg(th,kn,y,hip,pf=26):
+    """a leg in the air: th = how far the thigh is raised from flat on the floor, kn = how far the knee is bent"""
+    a,b=np.radians(th),np.radians(th-kn); c=lambda x:np.array([-np.cos(x),0,np.sin(x)]); an=np.array([hip[0],0,hip[1]])+.4223*c(a)+.4469*.999*c(b); f=180+th-kn-pf
+    return dict(ankle=(an[0],y,an[2]),foot=f,toe=f+4,yaw=2,knee=(1,.05,1))
+def _lie():
+    """on his back, knees up, feet flat, hands behind his head"""
+    f=ball(90,90); f['knee']=(-1,.22,1); return behind_head(dict(hip=(LX,HIPZ),pelvis=183,chest=163,head=147,clav=(-3,14),pole=(0,1,0),wrist=(0,0,0),palm=(0,-1,0),turn=14,flat=0,**f))
+def bicycles(t,D=2.0):
+    """one knee comes to the opposite elbow while the other leg reaches out"""
+    w=lambda x:(lambda v:v*(1.5-.5*v*v))(np.sin(2*np.pi*x/D)); s,k=w(t),w(t-.05); hip=(LX,HIPZ)
+    p=dict(hip=hip,pelvis=184,chest=155+2.5*(1-s*s),head=141,rollc=25*s,rollh=19*s,rollp=4*s,clav=(-1,13),pole=(0,1,0),wrist=(0,0,0),palm=(0,-1,0),turn=14,flat=0,ankle=(0,0,0),foot=170,toe=170,knee=(1,0,1))
+    for q,sg in (('L',1),('R',-1)):
+        a,b=(1+sg*s)/2,(1+sg*k)/2; p[q]=_leg(12+103*a,4+106*b,.100+.012*a,hip)
+    return behind_head(p)
+def _recline():
+    st=STAND0; sq=both(key(squat(1.70)),wrist=(.170,.400,.640),pole=(1,.6,-.2)); f=ball(90,90); f['knee']=(-1,.36,.3)
+    fl=lambda x,z,y=.285,u=1:dict(wrist=(x,y,z),flat=u,palm=(0,-1,0),pole=(1,.35,.0),rel=0,turn=20)
+    r0=dict(hip=(.585,.375),pelvis=54,chest=62,head=82,clav=(0,2),wrist=(.560,.500,.400),flat=0,palm=(0,-.2,-1),pole=(1,.5,.3),rel=0,turn=14,**f)
+    r1=dict(hip=(.655,.262),pelvis=60,chest=66,head=84,clav=(-6,2),**fl(.930,.120,.30,.6),**f)
+    r2=dict(hip=(LX-.004,.090),pelvis=92,chest=92,head=86,clav=(-8,4),**fl(.965,WH),**{**f,'knee':(-1,.30,.6)})
+    r3=dict(hip=(LX,.086),pelvis=122,chest=116,head=104,clav=(-10,8),**fl(.965,WH),**{**f,'knee':(-1,.26,.8)})
+    r4=dict(hip=(LX,HIPZ),pelvis=160,chest=146,head=126,clav=(-6,8),wrist=(1.03,.53,.24),flat=0,palm=(.2,-.5,.8),pole=(1,.25,-.55),rel=0,turn=14,hf=(.45,-.45,.75),hn=(-.6,-.6,.3),**{**f,'knee':(-1,.24,1)})
+    r5=dict(hip=(LX,HIPZ),pelvis=175,chest=157,head=139,clav=(-4,11),wrist=(1.27,.49,.42),flat=0,palm=(-.3,-.8,.4),pole=(.55,.75,-.75),rel=0,turn=14,hx=.7,hf=(.45,-.45,.75),hn=(-.6,-.6,.3),fist=.1,**{**f,'knee':(-1,.23,1)})
+    return Keys([0,.08,.66,.94,1.14,1.33,1.52,1.90,2.17,2.50,2.6],[st,st,sq,r0,r1,r2,r3,r4,r5,_lie(),_lie()])
+def recline(t,D=2.6):
+    """from standing he squats, sits down behind his feet and rolls onto his back"""
+    if 'r' not in _L: _L['r']=_recline()
+    return _L['r'](t)
+# ---------------------------------------------------------------- hanging from the bar
+def _dead(d,tuck=0):
+    """a hang with straight arms: d=0 loose, shoulders by his ears; d=1 shoulder blades pulled down and together, chest up"""
+    m=lambda a,b:a+(b-a)*d; g=_bar(); w=np.array(g['wrist']); x=BAR[0]+m(.030,.062)
+    p=dict(S=(x,1.6),pelvis=m(90.5,95),chest=m(91,101),head=m(94,103),clav=(m(4,-9),m(27,0)),pole=(-.25,.9,-.35),palm=(-1,0,0),turn=14,**g,ankle=(.25,.1,.25),foot=m(60,64),toe=m(70,74),yaw=6,knee=(-1,.10,0))
+    y=-solve2(p)[1]['upperarm01.L'][1]; p['S']=(x,w[2]-np.sqrt((.5251*.9975)**2-(w[1]-y)**2-(w[0]-x)**2)); H=solve2(p)[1]; h=(H['upperleg01.L']+H['upperleg01.R'])/2
+    p['ankle']=(h[0]+m(.120,.085),.098,h[2]-m(.832,.836)); return p
+def scapula(t,D=2.8):
+    return _dead(seg(t,.25,1.0)-seg(t,1.35,2.45))
+def to_hang(t,D=1.7):
+    """a small jump to the bar, then he lets himself down into a loose hang"""
+    if 'g' not in _L:
+        k=_jp(); at=lambda x:k(x); hg=key(_dead(0)); so=key(_dead(.35)); _L['g']=Keys([0,.10,.42,.59,.73,.92,1.12,1.6,1.7],[at(0),at(0),at(.44),at(.61),at(.75),at(.92),so,hg,hg])
+    return _L['g'](t)
+MOVES={'switching-mountain-climbers':(switch_climb,1.04),'bicycles':(bicycles,2.0),'hanging-scapula-retractions':(scapula,2.8),'to-lying':(recline,2.6),'to-hang':(to_hang,1.7),'burpees':(burpees,3.40),'butt-kicks':(butt_kicks,.92),'high-knee-taps':(high_knees,.94),'jumping-jacks':(jacks,1.2),'mountain-climbers':(climb,1.36),'plank-knees-to-elbow':(knees_elbow,3.2),'half-burpees':(half_burpees,2.70),'low-plank-to-high-plank':(low_high,5.2),'jump-squats':(jump_squats,1.56),
        'jump-pull-ups':(jump_pullups,3.20),'pike-push-up':(pike,3.0),'tuck-l-sit-hold':(tuck,4.0),'to-forearm-plank':(low_in,1.3),'to-pike':(pike_in,1.0),'to-tuck-hold':(mount,2.6)}

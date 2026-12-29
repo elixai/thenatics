@@ -80,6 +80,8 @@ export class Athlete {
 
   private seen = { ...STANDING, lift: 9 };
   private goal = { ...STANDING, lift: 9 };
+  /** What to show once he has let go of the bar; until then the camera stays on him up there. */
+  private afterBar: MoveInfo['view'] | null = null;
   /** Degrees the viewer has turned him. */
   private turned = 0;
 
@@ -187,7 +189,10 @@ export class Athlete {
     if (mine !== this.ticket) return;
 
     const to: Pose = mode === 'rest' ? 'stand' : move.from;
-    this.aim(mode === 'rest' ? STANDING : move.view, cut);
+    const view = mode === 'rest' ? STANDING : move.view;
+    const letsGo = !cut && this.holds('hang') && to !== 'hang';
+    this.afterBar = letsGo ? view : null;
+    if (!letsGo) this.aim(view, cut);
     if (cut) {
       const hold = to === 'stand' ? idle : await this.action(this.files.poses[to]);
       if (mine !== this.ticket) return;
@@ -293,15 +298,23 @@ export class Athlete {
     if (!t || t.action !== action) return;
     this.pose = t.to;
     this.travel = null;
+    if (this.afterBar && this.pose !== 'hang') {
+      this.aim(this.afterBar, false);
+      this.afterBar = null;
+    }
     t.end();
   }
 
-  /** Fade his equipment in and out. The low bars stay until he has stepped off them. */
+  /** True while he is in a position, or on his way into or out of it. */
+  private holds(pose: Pose): boolean {
+    return this.pose === pose || this.travel?.far === pose;
+  }
+
+  /** Fade his equipment in and out. A bar stays until he has let go of it. */
   private equip(dt: number): boolean {
     const gear = this.task && this.task.mode !== 'rest' ? this.task.move.gear : undefined;
-    const onBars = this.pose === 'tuck-hold' || this.travel?.far === 'tuck-hold';
-    const bar = this.bar.update(gear === 'pull-up-bar', dt);
-    const low = this.lowBars.update(onBars || (gear === 'parallettes' && this.pose === 'stand' && !this.travel), dt);
+    const bar = this.bar.update(gear === 'pull-up-bar' || this.holds('hang'), dt);
+    const low = this.lowBars.update(this.holds('tuck-hold') || (gear === 'parallettes' && this.pose === 'stand' && !this.travel), dt);
     return bar || low;
   }
 
@@ -491,12 +504,14 @@ async function picture(url: string) {
 /**
  * The lower shirt hangs over the shorts. Where the two nearly touch, the shirt is drawn a little
  * closer, so its hem stays clean. The model marks those points in the alpha of its vertex colors.
+ * Whatever hangs lower than the floor lies flat on it, as when he is on his back.
  */
 function hemFirst(m: Material) {
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace(
       '#include <project_vertex>',
       `#include <project_vertex>
+      { vec4 w = modelMatrix * vec4(transformed, 1.); if (w.y < .0015) { w.y = .0015 + .02 * w.y; mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition; } }
       #ifdef USE_COLOR_ALPHA
       { vec4 q = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + (1. - color.a) * .026, 1.); gl_Position.z = q.z / q.w * gl_Position.w; }
       #endif`,

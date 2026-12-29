@@ -33,13 +33,15 @@ bash tools/athlete/build.sh setup
    | A few key poses | `_hb()` (Half Burpees) or `_jp()` (Jump Pull Ups), with `Keys` |
    | On the hands or toes | `climb()`; `planted()` keeps the toes on one spot |
    | On the forearms | `low()` |
+   | On his back | `bicycles()`; `behind_head()` puts his hands there |
+   | Hanging from the bar | `_dead()`, a hang with straight arms |
    | A jump | `jump_squats()`; `ball()` rolls the foot over its toes |
    | Left and right alternating | write one half and `flip()` it, as in `low_high()` |
 
    Sizes are in meters. He faces -x, his left is -y, up is +z, and the floor is z = 0. Angles in a
    pose: 90 is upright, 0 face down. The first and last moment must be the same pose, and it must
    match the position the exercise starts from (`stand`, `plank`, `forearm-plank`, `pike`,
-   `tuck-hold`).
+   `tuck-hold`, `lying`, `hang`).
 
 2. **Look at it** without a full build. From `tools/athlete/.work/` (run the build once first):
 

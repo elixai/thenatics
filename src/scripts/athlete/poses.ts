@@ -10,6 +10,8 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'forearm-plank': { after: 'plank', seconds: 1.3 },
   pike: { after: 'plank', seconds: 1 },
   'tuck-hold': { after: 'stand', seconds: 2.6 },
+  lying: { after: 'stand', seconds: 2.6 },
+  hang: { after: 'stand', seconds: 1.7 },
 };
 
 const trail = (pose: Pose): Pose[] => {

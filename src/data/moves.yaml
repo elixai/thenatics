@@ -1,7 +1,7 @@
 # Exercises the 3D athlete performs. An exercise listed here shows him instead of a clip.
 #
 # id     the exercise's slug; its movement is public/media/athlete/moves/<id>.glb
-# from   position it starts and ends in: stand, plank, forearm-plank, pike or tuck-hold
+# from   position it starts and ends in: stand, plank, forearm-plank, pike, tuck-hold, lying or hang
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
 # gear   pull-up-bar or parallettes, when he needs it
@@ -71,3 +71,17 @@
   from: stand
   view: { x: 0.38, y: 0.92, w: 1.35, h: 2.02, turn: -16 }
   still: 0.21
+- id: switching-mountain-climbers
+  from: plank
+  view: { x: 0.40, y: 0.38, w: 1.95, h: 1.06, turn: -22 }
+  still: 0.02
+- id: bicycles
+  from: lying
+  view: { x: 0.66, y: 0.33, w: 1.95, h: 1.05, turn: -24 }
+  fade: 0.45
+  still: 0.5
+- id: hanging-scapula-retractions
+  from: hang
+  view: { x: 0.25, y: 1.17, w: 2.2, h: 2.76, turn: -56 }
+  gear: pull-up-bar
+  still: 1.15

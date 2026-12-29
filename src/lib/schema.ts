@@ -85,7 +85,7 @@ export const exerciseSchema = z.object({
 /** One line of src/data/moves.yaml: an exercise the 3D athlete can perform. */
 export const moveSchema = z.object({
   id: z.string(),
-  from: z.enum(['stand', 'plank', 'forearm-plank', 'pike', 'tuck-hold']),
+  from: z.enum(['stand', 'plank', 'forearm-plank', 'pike', 'tuck-hold', 'lying', 'hang']),
   view: z.object({ x: z.number(), y: z.number(), w: z.number().positive(), h: z.number().positive(), turn: z.number() }).strict(),
   gear: z.enum(['pull-up-bar', 'parallettes']).optional(),
   fade: z.number().positive().optional(),

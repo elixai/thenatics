@@ -131,6 +131,8 @@ for k,g in G.items():
             if k=='shorts':
                 e_=np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]); n_v=len(v); Q_=sp.coo_matrix((np.ones(2*len(e_)),(np.r_[e_[:,0],e_[:,1]],np.r_[e_[:,1],e_[:,0]])),(n_v,n_v)).tocsr(); Q_.data[:]=1; Q_=sp.diags(1/np.maximum(np.asarray(Q_.sum(1)).ravel(),1))@Q_; c_=np.maximum(c_,.80); N=N.copy()
                 for _ in range(4): c_=.5*c_+.5*(Q_@c_); N=.5*N+.5*(Q_@N)
+                # between the legs both sides are shaded like the cloth in front of or behind them, so no dark notch opens up when the thighs part widely
+                z_=v[:,2]; k_=(1-np.clip((abs(v[:,0])-.012)/.045,0,1))*np.clip((.035-z_)/.02,0,1)*np.clip((z_+.13)/.05,0,1); k_=(k_*k_*(3-2*k_))[:,None]; y0=np.median(v[abs(v[:,0])<.05][:,1]); fb=np.clip((v[:,1]-y0)/.05,-1,1); side_=np.stack([0*fb,np.where(abs(fb)<.35,np.where(fb<0,-.35,.35),fb),-.55+0*fb],1); side_/=np.linalg.norm(side_,axis=1,keepdims=True); N=N*(1-k_)+side_*k_
                 N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)
             R[k]=dict(v=v,n=N,f=f,j=g['j'],w=g['w'],c=c_)
 pickle.dump(R,open('light.pkl','wb')); print({k:(len(r['v']),len(r['f'])) for k,r in R.items()},'total tris',sum(len(r['f']) for r in R.values()))
