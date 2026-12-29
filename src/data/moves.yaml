@@ -301,6 +301,11 @@
   view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -62 }
   gear: low-bar
   still: 2.4
+- id: around-the-world-australian-pull-up
+  from: low-bar-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -66 }
+  gear: low-bar
+  still: 1.15
 - id: australian-one-arm-pull-up
   from: low-bar-one-arm
   view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }

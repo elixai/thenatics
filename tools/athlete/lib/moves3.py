@@ -138,6 +138,11 @@ def _sideneg(t):
     """up in the middle, over to one side, and down slowly on that arm"""
     d=seg(t,.20,1.05)-seg(t,2.35,4.25); f=seg(t,1.0,1.85)-seg(t,3.05,4.30); return _over(15.5*f,d)
 side_negative=_alt(_sideneg,4.8)
+_side=PchipInterpolator([0,.05,.1,.2,.35,.5,.65,.8,1],[0,1.9,3.9,7.9,12.0,14.4,15.9,16.8,17.5])          # how far over he is at each height when that arm stays long
+def _circle(t):
+    """up on his right with the left arm long, across the bar, down on his left; both hands hold on"""
+    d=seg(t,.10,1.12)-seg(t,2.70,4.02); f=1-2*seg(t,1.00,2.70); return _pull('wide',d,phi=-f*_side(d),more=.3*f*f*d,out=1.0-.25*d*f*f)
+around=_alt(_circle,4.2)          # the second circle goes the other way
 # ---------------------------------------------------------------- face pulls: feet further out, the bar comes to the forehead, elbows high and wide
 FHEEL=-1.285
 def _face(d):
@@ -234,5 +239,5 @@ def _torev():
 to_rev=_within(_torev,'lr')
 MOVES.update({'to-low-bar':(to_bar,2.1),'to-low-bar-wide':(to_bar_wide,.90),'to-low-bar-close':(to_bar_close,.90),'to-low-bar-mixed':(to_bar_mixed,.90),'to-low-bar-one-arm':(to_bar_one,1.15),'to-low-bar-top':(to_bar_top,.95),'to-low-bar-wide-top':(to_wide_top,.95),'to-low-bar-close-top':(to_close_top,.95),'to-low-bar-box':(to_bar_box,1.8),'to-face-pull':(to_face,1.4),'to-reverse-bar':(to_rev,2.1),
        'australian-pull-ups':(row,2.2),'australian-pull-ups-close-grip':(row_close,2.15),'australian-pull-ups-weighted-vest':(row_vest,1.75),'australian-pull-up-close-grip-weighted-vest':(close_vest,1.75),'australian-pull-ups-archer-weighted-vest':(lambda t:archer(t,less=VEST),1.75),'australian-pull-ups-wide-and-shoulder-and-closed-grip-weighted-vest':(lambda t:three_grips(t,less=VEST),6.6),'wide-australian-pull-ups':(row_wide,1.75),'half-australian-pull-ups-bottom-half':(half_low,1.55),'half-australian-pull-up-top-half':(half_top,1.30),'archer-australian-pull-ups':(archer,1.75),'explosive-australian-pull-ups':(explosive,1.32),'explosive-australian-pull-ups-open-and-closed':(open_closed,2.70),'commando-australian-pull-ups':(commando,7.4),'australian-pull-up-wide-and-shoulder-and-close-grip':(three_grips,6.6),
-       'australian-one-arm-pull-up':(one_arm,1.68),'one-arm-australian-pull-up-negative':(one_negative,2.7),'one-arm-australian-pull-up-hold':(one_hold,12.0),'one-arm-australian-pull-up-hold-alternating':(swap_hold,3.66),'typewriter-australian-pull-up':(typewriter,3.8),'side-to-side-australian-pull-up-negative':(side_negative,9.6),
+       'australian-one-arm-pull-up':(one_arm,1.68),'one-arm-australian-pull-up-negative':(one_negative,2.7),'one-arm-australian-pull-up-hold':(one_hold,12.0),'one-arm-australian-pull-up-hold-alternating':(swap_hold,3.66),'typewriter-australian-pull-up':(typewriter,3.8),'side-to-side-australian-pull-up-negative':(side_negative,9.6),'around-the-world-australian-pull-up':(around,8.4),
        'australian-face-pulls':(face_pulls,2.25),'reverse-australian-pull-ups':(reverse_row,2.35),'elevated-australian-pull-ups':(row_box,2.3),'elevated-australian-one-arm-pull-up-negative':(box_negative,7.9)})
