@@ -6,3 +6,8 @@ dist/
 # Generated from media/clips by `npm run media`; rebuilt (and cached) in CI.
 public/media/exercises/*
 !public/media/exercises/.gitkeep
+
+# Working files of tools/athlete/build.sh
+tools/athlete/.work/
+tools/athlete/.build.log
+__pycache__/

@@ -1,0 +1,13 @@
+{
+  "name": "thenatics-athlete-tools",
+  "private": true,
+  "type": "module",
+  "description": "Builds the 3D athlete. Separate from the site's packages, so the site's deploy doesn't install them.",
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "puppeteer-core": "^26.3.0"
+  }
+}

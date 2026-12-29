@@ -1,0 +1,88 @@
+# The 3D athlete
+
+He is an original character: MakeHuman's open base mesh (CC0, in `makehuman/`), shaped by a recipe,
+with clothes, skin and movements made by the scripts here. No video or motion recording goes into him.
+
+**What the site uses** is only `public/media/athlete/` and `src/data/moves.yaml`. Both are in the
+repo, so the site builds and deploys without anything in this folder. Come here to change him or to
+teach him an exercise.
+
+| File | What it is |
+| --- | --- |
+| `public/media/athlete/athlete.glb`, `skin.jpg`, `skin-normal.jpg` | him |
+| `public/media/athlete/moves/<exercise>.glb` | one exercise, a seamless loop |
+| `public/media/athlete/poses/<pose>.glb` | how he gets into a starting position (`stand` is him standing and breathing) |
+| `public/media/athlete/stills/` | still pictures, made by `stills.mjs` |
+
+## Setup, once
+
+Python 3.13, Node 22, gcc and Chrome, then:
+
+```sh
+bash tools/athlete/build.sh setup
+```
+
+## Teach him an exercise
+
+1. **Write the movement** in `lib/moves.py`: a function that takes the time in seconds and returns a
+   pose, plus a line in `MOVES` with the exercise's slug and the loop's length. Look at one that is
+   close to the new one first:
+
+   | Kind of movement | Start from |
+   | --- | --- |
+   | A few key poses | `_hb()` (Half Burpees) or `_jp()` (Jump Pull Ups), with `Keys` |
+   | On the hands or toes | `climb()`; `planted()` keeps the toes on one spot |
+   | On the forearms | `low()` |
+   | A jump | `jump_squats()`; `ball()` rolls the foot over its toes |
+   | Left and right alternating | write one half and `flip()` it, as in `low_high()` |
+
+   Sizes are in meters. He faces -x, his left is -y, up is +z, and the floor is z = 0. Angles in a
+   pose: 90 is upright, 0 face down. The first and last moment must be the same pose, and it must
+   match the position the exercise starts from (`stand`, `plank`, `forearm-plank`, `pike`,
+   `tuck-hold`).
+
+2. **Look at it** without a full build. From `tools/athlete/.work/` (run the build once first):
+
+   ```sh
+   python3 ../lib/quick.py look.jpg "jump-squats:0,.4,.8,1.2" --az=-46      # pictures of those moments
+   python3 ../lib/check.py jump-squats                                      # floor contact, slipping, smoothness
+   ```
+
+   In the numbers, hands and shoes that carry weight should read about -1 to -2 mm (pressed into the
+   floor), and "loop gap" should be 0.
+
+3. **Build**: `bash tools/athlete/build.sh`, about 5 minutes. It fits his body and clothes to every
+   movement again, so list a movement with unusual poses in `COUNT` in `lib/fit.py` with more
+   moments. An exercise that isn't in `src/content/exercises/` yet is built but not published.
+
+4. **Add it to `src/data/moves.yaml`**: starting position, camera and equipment. From then on it
+   replaces the exercise's clip.
+
+5. **Check it and make its stills**: `npm run dev`, then open http://localhost:4321/athlete/ (this
+   page exists only on the dev server). Stop the server and run:
+
+   ```sh
+   node tools/athlete/stills.mjs jump-squats
+   ```
+
+6. Commit `public/media/athlete/`, `src/data/moves.yaml` and `lib/`.
+
+New equipment goes in `src/scripts/athlete/gear.ts`, and its measurements in `lib/moves.py`, so his
+hands close where the bar is. A new starting position needs a movement named `to-<pose>` in `MOVES`,
+and a line in `src/scripts/athlete/poses.ts` and in the `Pose` type.
+
+## The scripts
+
+| Script | Does |
+| --- | --- |
+| `lib/mhbody.py`, `lib/assets.py`, `lib/legsplit.py`, `lib/hair.py` | body, clothes, shoes, eyebrows → `.work/assets.pkl` |
+| `lib/rig.py`, `lib/moves.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
+| `lib/anim.py`, `lib/skin.py`, `lib/scene.py` | the full-quality skin and cloth a phone couldn't run, used as the target |
+| `lib/fit.py`, `lib/simp.mjs` | fits a light model to that target over all movements |
+| `lib/bake.py`, `lib/rast.c` | skin texture, normal map and soft shading |
+| `lib/pack.py`, `lib/publish.mjs` | writes and compresses the files the site serves |
+| `lib/quick.py`, `lib/zb.c`, `lib/check.py` | pictures and measurements for checking |
+| `stills.mjs` | still pictures, through the site's own viewer |
+
+`makehuman/` holds the parts of [MakeHuman](https://github.com/makehumancommunity/makehuman) (commit
+`a8bc2d5`) that he needs. MakeHuman's assets are CC0; see `makehuman/LICENSE.md`.

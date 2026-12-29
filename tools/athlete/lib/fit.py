@@ -1,0 +1,133 @@
+"""Fit a standard 4-influence skin to the full-quality deformation over all exercises."""
+from skin import *; import json,subprocess,pickle,time,os
+from scipy.optimize import nnls
+import scene
+reset(64,64,1); athlete(); prep()
+par=po.par; names=po.names
+def keep(n):
+    if n.startswith(('finger','spine','neck','clavicle','shoulder01','upperarm','lowerarm','wrist','upperleg','lowerleg01','foot')) or n in('root','head','toe2-1.L','toe2-1.R'): return n
+    if n.startswith('toe'): return 'toe2-1.'+n[-1]
+    return keep(par[n])
+MAP={n:keep(n) for n in names}; B=[n for n in names if MAP[n]==n]; bi={b:i for i,b in enumerate(B)}
+def bpar(b): q=par[b]; return MAP[q] if q else None
+print('bones',len(B))
+A=np.zeros((len(names),len(B)))
+for i,n in enumerate(names): A[i,bi[MAP[n]]]=1
+# sample poses
+COUNT={'stand':2,'squats':12,'push-ups':10,'90-degree-hold-toe-taps':12,'to-plank':14,'jumping-jacks':12,'mountain-climbers':12,'plank-knees-to-elbow':12,'half-burpees':16,'low-plank-to-high-plank':12,'jump-squats':9,'jump-pull-ups':15,'pike-push-up':6,'tuck-l-sit-hold':1,'to-forearm-plank':3,'to-pike':4,'to-tuck-hold':10}   # how many moments of each movement the clothes are fitted to; 8 when not listed
+S=[]
+for n,(f,d) in rig.CLIPS.items():
+    for t in np.linspace(0,d,COUNT.get(n,8),endpoint=False):
+        p=f(t); R,H=rig.solve2(p); S.append((n,t,p,R,H))
+def bonepose(name,p,R,H):
+    off=offsets(name,p,R,H); H=dict(H)
+    if off is not None:
+        for b in B:
+            if b.startswith('finger'): H[b]=H[b]+np.array([0,0,off[po.ix[b]]])
+    return R,H
+t0=time.time(); Y={k:[] for k in('body','shorts','tee','collar','sockL','sockR')}; BT=[]; X=[]; deform_full=[]; BV=[]
+for n,t,p,R,H in S:
+    o=deform_pose(R,H,1,offsets(n,p,R,H))
+    for k in Y: Y[k].append(o[k].astype(np.float32))
+    deform_full.append(o['_full'].astype(np.float32))
+    R2,H2=bonepose(n,p,R,H); X.append((np.stack([R2[b] for b in B]),np.stack([H2[b]-R2[b]@po.head[b] for b in B])))
+print('poses',len(S),round(time.time()-t0,1),'s')
+class Trees:
+    def __getitem__(s,q): return BVHTree.FromPolygons(deform_full[q].tolist(),D['BF'])
+BV=Trees()
+RX=np.stack([x[0] for x in X]); TX=np.stack([x[1] for x in X])
+# lighter clothing and shoes: keep a subset of the original vertices
+V_,F_={},{}
+for k in OBJ:
+    V,F,W=M[k]; V_[k]=np.asarray(V,float); F_[k]=np.array([t for f in F for t in ([f[0],f[1],f[2]],)+(([f[0],f[2],f[3]],) if len(f)==4 else ())])
+tg=dict(shorts=5800,tee=5600,collar=420,upperL=1700,upperR=1700,soleL=700,soleR=700,sockL=620,sockR=620,laceL=620,laceR=620)
+json.dump({k:dict(v=V_[k].round(6).tolist(),f=F_[k].tolist(),target=t,lock=int(k in('tee','collar','shorts'))) for k,t in tg.items()},open('simp_in.json','w')); print(subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'simp.mjs')],capture_output=True,text=True).stdout)
+for k,r in json.load(open('simp_out.json')).items(): F_[k]=np.array(r).reshape(-1,3)
+OUT={}; err={}
+for k in OBJ:
+    V,F=V_[k],F_[k]; W=np.asarray(M[k][2],float); W=(W/np.maximum(W.sum(1,keepdims=True),1e-9))@A; use=np.unique(F); m=-np.ones(len(V),int); m[use]=np.arange(len(use)); J=np.zeros((len(use),4),int); WW=np.zeros((len(use),4))
+    if k in Y:
+        y=np.stack(Y[k])[:,use]; v=V[use]; PP=lambda i,c:np.einsum('fbij,j->fbi',RX[:,c],v[i])+TX[:,c]                     # v,f,b,3
+        nb=np.argsort(-W[use],1)[:,:9]; Wn=W[use]
+        # let a vertex also borrow bones used by its neighbourhood
+        from scipy.spatial import cKDTree
+        nn=cKDTree(v).query(v,24)[1]; pool=Wn[nn].mean(1); nb=np.argsort(-pool,1)[:,:9]
+        lam=.004; e0=[]; cloth=k in('tee','collar','shorts')
+        fm=m[F]; Eg=np.vstack([fm[:,[0,1]],fm[:,[1,2]],fm[:,[2,0]]]); import scipy.sparse as sp; nn_=len(use); Ag=sp.coo_matrix((np.ones(2*len(Eg)),(np.r_[Eg[:,0],Eg[:,1]],np.r_[Eg[:,1],Eg[:,0]])),(nn_,nn_)).tocsr(); Ag.data[:]=1; Ag=sp.diags(1/np.maximum(np.asarray(Ag.sum(1)).ravel(),1))@Ag; DW=np.zeros((nn_,len(B)))
+        if k in('tee','collar'): lam=.03
+        for i in range(len(use)):
+            c=nb[i]
+            def fit(c):
+                Q=PP(i,c).transpose(0,2,1).reshape(-1,len(c)); r=y[:,i].reshape(-1); sc_=np.sqrt(len(r)); K=np.vstack([Q/sc_,lam*np.eye(len(c)),10*np.ones((1,len(c)))]); w,_=nnls(K,np.r_[r/sc_,lam*Wn[i][c],10.]); return w
+            if cloth: DW[i,c]=fit(c); continue
+            w=fit(c); c4=c[np.argsort(-w)[:4]]; w=fit(c4); w/=w.sum(); J[i]=c4; WW[i]=w
+            e0.append(np.linalg.norm(np.einsum('b,fbi->fi',w,PP(i,c4))-y[:,i],axis=1))
+        if cloth:
+            if k in('tee','collar'):      # the lower shirt hangs from the hips; a raised thigh comes out from under it instead of crumpling it
+                a_=np.clip((.32-v[:,2])/.09,0,1)*(abs(v[:,0])<.27)
+                for b_ in B:
+                    if b_.startswith(('upperleg','lowerleg')): m_=DW[:,bi[b_]]*a_; DW[:,bi['root']]+=m_; DW[:,bi[b_]]-=m_
+            D0=DW.copy()
+            for _ in range(14): DW=.5*DW+.5*(Ag@DW)
+            if k=='shorts':
+                a_=np.clip((v[:,2]-.02)/.07,0,1)[:,None]; D1=D0.copy(); e_=np.sort(Eg,axis=1); u_,c_=np.unique(e_,axis=0,return_counts=True); be=u_[c_==1]; isb=np.zeros(nn_,bool); isb[be]=1; Be=sp.coo_matrix((np.ones(2*len(be)),(np.r_[be[:,0],be[:,1]],np.r_[be[:,1],be[:,0]])),(nn_,nn_)).tocsr(); hemA=sp.diags((~isb).astype(float))@Ag+sp.diags(isb/np.maximum(np.asarray(Be.sum(1)).ravel(),1))@Be
+                for _ in range(10): D1=np.where(isb[:,None],.5*D1+.5*(hemA@D1),D1)          # a clean hem line
+                for _ in range(3): D1=.6*D1+.4*(hemA@D1)
+                DW=D1*(1-a_)+DW*a_          # only the waist, which the shirt hangs over
+            J=np.argsort(-DW,1)[:,:4]; WW=np.take_along_axis(DW,J,1); WW/=WW.sum(1,keepdims=True)
+            for i in range(nn_): e0.append(np.linalg.norm(np.einsum('b,fbi->fi',WW[i],PP(i,J[i]))-y[:,i],axis=1))
+        e0=np.array(e0)*1000; err[k]=(e0.mean().round(2),np.percentile(e0,95).round(2),e0.max().round(1))
+    else:
+        o=np.argsort(-W[use],1)[:,:4]; WW=np.take_along_axis(W[use],o,1); WW/=WW.sum(1,keepdims=True); J=o
+    fn=np.array([t for f in M[k][1] for t in ([f[0],f[1],f[2]],)+(([f[0],f[2],f[3]],) if len(f)==4 else ())]); cr=np.cross(V[fn[:,1]]-V[fn[:,0]],V[fn[:,2]]-V[fn[:,0]]); N0=np.zeros_like(V)
+    for q in range(3): np.add.at(N0,fn[:,q],cr)
+    N0/=np.maximum(np.linalg.norm(N0,axis=1,keepdims=True),1e-12); OUT[k]=dict(v=V[use],f=m[F],j=J,w=WW,use=use,n0=N0[use])
+print('fit error mm (mean, 95%, max)',err)
+def flex(R,H):
+    out=0
+    for s in 'LR': a=H['lowerleg01.'+s]-H['upperleg01.'+s]; b=R['root']@(po.head['lowerleg01.'+s]-po.head['upperleg01.'+s]); out=max(out,np.degrees(np.arccos(np.clip(a@b/np.linalg.norm(a)/np.linalg.norm(b),-1,1))))
+    return out
+CALM=np.array([flex(R,H)<32 for n,t,p,R,H in S]); print('poses with the hips fairly straight',CALM.sum(),'of',len(S))
+# ---- relief: where the simplified cloth would still let skin through in some pose, puff it out a little at rest
+FULL=[deform_full[i] for i in range(len(S))]
+BS=[]
+for k,gap,cap in (('shorts',.0032,.010),('tee',.0042,.016)):
+    if k=='tee':
+        gs=OUT['shorts']
+        for q in range(len(S)): BS.append(BVHTree.FromPolygons((np.einsum('vk,vkij,vj->vi',gs['w'],RX[q][gs['j']],gs['v'])+np.einsum('vk,vki->vi',gs['w'],TX[q][gs['j']])).tolist(),gs['f'].tolist()))
+    g=OUT[k]; v=g['v'].copy(); f=g['f']; n=len(v); E_=np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]); import scipy.sparse as sp
+    Ad=sp.coo_matrix((np.ones(2*len(E_)),(np.r_[E_[:,0],E_[:,1]],np.r_[E_[:,1],E_[:,0]])),(n,n)).tocsr(); Ad.data[:]=1; Ad=sp.diags(1/np.asarray(Ad.sum(1)).ravel())@Ad; tot=np.zeros((n,3))
+    if k=='tee':     # near the collar and sleeve ends some skin is still there: clear that as well
+        ee=np.sort(E_,axis=1); uu,cc=np.unique(ee,axis=0,return_counts=True); bd=np.unique(uu[cc==1]); bd=bd[(v[bd][:,2]>.30)]; from scipy.spatial import cKDTree as KT
+        edge=(KT(v[bd]).query(v)[0]<.045); hemz=(v[:,2]<.24)&(abs(v[:,0])<.27)
+    for it in range(10 if k=='tee' else 5):
+        need=np.zeros((n,3)); big=np.zeros(n); bad=0
+        for q in range(len(S)):
+            Rb=np.einsum('vk,vkij->vij',g['w'],RX[q][g['j']]); p=np.einsum('vij,vj->vi',Rb,v+tot)+np.einsum('vk,vki->vi',g['w'],TX[q][g['j']]); bv=BV[q]; b=BS[q] if k=='tee' else bv
+            for i in (np.nonzero(edge if it>4 or not CALM[q] else edge|hemz)[0] if k=='tee' else range(n)):
+                c,nn,_,d=(bv if k=='tee' and edge[i] else b).find_nearest(p[i].tolist())
+                if c is None or d>.05: continue
+                h=(p[i]-np.array(c))@np.array(nn)
+                if h<gap:
+                    bad+=h<0; u=np.array(nn)*(gap-h)
+                    if gap-h>big[i]: big[i]=gap-h; need[i]=Rb[i].T@u
+        for _s in range((26 if it<=4 else 5) if k=='tee' else 1): need=.5*need+.5*(Ad@need)
+        need*=(2.2 if it<=4 else 1.5) if k=='tee' else 1.; tot+=need*(.45 if k=='tee' else .7); L=np.linalg.norm(tot,axis=1,keepdims=True); tot*=np.minimum(1,cap/np.maximum(L,1e-9)); print(k,'pass',it,'vertices under the skin over all poses',bad,'of',n*len(S))
+    if k=='shorts': ee=np.sort(E_,axis=1); uu,cc=np.unique(ee,axis=0,return_counts=True)
+    if 1:
+        be=uu[cc==1]; Be=sp.coo_matrix((np.ones(2*len(be)),(np.r_[be[:,0],be[:,1]],np.r_[be[:,1],be[:,0]])),(n,n)).tocsr(); isb=np.zeros(n,bool); isb[be]=1; X_=sp.diags((~isb).astype(float))@Ad+sp.diags(isb/np.maximum(np.asarray(Be.sum(1)).ravel(),1))@Be
+        for _s in range(4): tot=.5*tot+.5*(X_@tot)
+    if k=='shorts':  # seam: the two legs of the shorts never cross the middle
+        Lb=[i for i,b_ in enumerate(B) if b_.startswith(('upperleg','lowerleg')) and b_.endswith('.L')]; Rb_=[i for i,b_ in enumerate(B) if b_.startswith(('upperleg','lowerleg')) and b_.endswith('.R')]
+        sd=(g['w']*np.isin(g['j'],Lb)).sum(1)-(g['w']*np.isin(g['j'],Rb_)).sum(1); z_=v+tot; q_=(abs(sd)>.12)&(z_[:,2]<.03); z_[q_,0]=np.sign(sd[q_])*np.maximum(z_[q_,0]*np.sign(sd[q_]),.0022); tot=z_-v
+    g['v']=v+tot
+pickle.dump(dict(mesh=OUT,B=B,par={b:bpar(b) for b in B},head={b:po.head[b] for b in B},bidx=Mu['bidx'],full=(M['body_full'][0],M['body_full'][1])),open('fit.pkl','wb'))
+# ---- bone tracks of every clip
+FAST={'jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
+CL={}
+for n,(f,d) in rig.CLIPS.items():
+    N=int(round(d*(30 if n in FAST else 24))); fr=[]
+    for i in range(N+1):
+        t=min(i*d/N,d-1e-6) if n.startswith('to-') else (i%N)*d/N; p=f(t); R,H=bonepose(n,p,*rig.solve2(p)); fr.append((np.stack([R[b] for b in B]),np.stack([H[b] for b in B])))
+    CL[n]=dict(d=d,R=np.stack([x[0] for x in fr]),H=np.stack([x[1] for x in fr]))
+pickle.dump(CL,open('clips.pkl','wb')); print({k:v['R'].shape for k,v in CL.items()})
