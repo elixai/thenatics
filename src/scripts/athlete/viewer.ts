@@ -29,6 +29,7 @@ import type { AthleteFiles, GearName, MoveInfo, Pose } from '../../lib/types';
 import { Floor } from './floor';
 import {
   backBar,
+  backWall,
   band,
   bench,
   box,
@@ -84,6 +85,7 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   parallettes: { used: ['tuck-hold'], waits: ['stand'] },
   'dip-bars': { used: ['support'], waits: ['stand'] },
   wall: { used: [], waits: ['stand', 'plank'] },
+  'back-wall': { used: ['wall-sit'], waits: ['stand'] },
   'low-bar': {
     used: [
       'low-bar', 'low-bar-wide', 'low-bar-close', 'low-bar-mixed', 'low-bar-one-arm', 'low-bar-box',
@@ -126,6 +128,7 @@ export class Athlete {
     parallettes: parallettes(),
     'dip-bars': dipBars(),
     wall: wall(),
+    'back-wall': backWall(),
     'low-bar': lowBar(),
     'back-bar': backBar(),
     bench: bench(),

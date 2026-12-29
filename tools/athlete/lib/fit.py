@@ -38,6 +38,7 @@ COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8
        'australian-one-arm-pull-up':4,'one-arm-australian-pull-up-negative':3,'one-arm-australian-pull-up-hold':2,'one-arm-australian-pull-up-hold-alternating':2,'typewriter-australian-pull-up':3,'side-to-side-australian-pull-up-negative':0,'around-the-world-australian-pull-up':0,'australian-face-pulls':5,'reverse-australian-pull-ups':6,'elevated-australian-pull-ups':4,'elevated-australian-one-arm-pull-up-negative':3,
        'to-low-bar':5,'to-low-bar-wide':0,'to-low-bar-close':0,'to-low-bar-mixed':0,'to-low-bar-one-arm':3,'to-low-bar-top':0,'to-low-bar-wide-top':0,'to-low-bar-close-top':0,'to-low-bar-box':4,'to-face-pull':2,'to-reverse-bar':4,
        'russian-twist':8,'russian-twists-weighted-vest':0,'russian-twists-resistance-band':5,'russian-twist-dumbbell':6,'russian-twist-dumbbell-upright':0,'to-twist':4,'to-twist-bent':0,'to-twist-hold':0,
+       'tip-toe-wall-sit':2,'tip-toe-wall-sit-weighted-vest':0,'to-wall-sit':5,
        'to-seated':2,'to-seated-hold':4,'to-stool':2,'to-bench':5,'to-bench-reversed':3,'to-two-benches':8,'to-one-arm-bench':6,'to-lean-hold':8,'to-box-pike':8,'to-diamond-pike':2,'to-wide-pike':2,'to-bench-plank':6}   # how many moments of each movement the clothes are fitted to; 8 when not listed
 S=[]
 for n,(f,d) in rig.CLIPS.items():

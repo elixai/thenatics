@@ -14,13 +14,14 @@
 #          -wide-top, -close-top; heels on the foot-box: low-bar-box; feet further out: face-pull
 #          reverse-bar (the bar behind his back)
 #          twist (leaning back, legs long, feet up), twist-bent (knees bent), twist-hold (with a dumbbell)
+#          wall-sit (back against the back-wall, on his toes)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
-# gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, low-bar (in front of
-#        him), back-bar (the same behind him), foot-box (in front, for his heels), bench (behind him),
-#        foot-bench (in front, for his heels), far-bench (further back, for his toes), stool, box,
-#        dumbbell (upright at his chest), dumbbell-ends (held by its ends), band (tied to a post),
-#        weighted-vest
+# gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, back-wall (close behind
+#        him), low-bar (in front of him), back-bar (the same behind him), foot-box (in front, for his
+#        heels), bench (behind him), foot-bench (in front, for his heels), far-bench (further back, for
+#        his toes), stool, box, dumbbell (upright at his chest), dumbbell-ends (held by its ends),
+#        band (tied to a post), weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
 # unwind true when he can't leave halfway, as in a handstand: he goes back to the start first.
 #        The movement must be the same forward and backward.
@@ -372,3 +373,13 @@
   view: { x: 0.50, y: 0.39, w: 1.74, h: 1.08, turn: -42 }
   gear: weighted-vest
   still: 0.267
+- id: tip-toe-wall-sit
+  from: wall-sit
+  view: { x: 0.32, y: 0.76, w: 1.5, h: 1.62, turn: -52 }
+  gear: back-wall
+  still: 0
+- id: tip-toe-wall-sit-weighted-vest
+  from: wall-sit
+  view: { x: 0.32, y: 0.76, w: 1.5, h: 1.62, turn: -52 }
+  gear: [back-wall, weighted-vest]
+  still: 0

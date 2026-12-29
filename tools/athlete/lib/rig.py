@@ -135,7 +135,7 @@ def down(t,D=1.75):
         q=lerp(_K['b'],_K['c'],v); an=np.array(q['ankle']); an[2]+=.115*np.sin(np.pi*v)**1.0; q['ankle']=an
         q['foot']=74+(_K['c']['foot']-74)*seg(t,.86,1.30); q['toe']=88+(4-88)*np.sin(np.pi*v)**2*.55+(_K['c']['toe']-88)*v; q['hip']=np.array(q['hip'])+[0,.03*np.sin(np.pi*v)]
     return q
-for f_ in('moves.py','moves2.py','moves3.py','moves4.py'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),f_)).read())
+for f_ in('moves.py','moves2.py','moves3.py','moves4.py','moves5.py'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),f_)).read())
 CLIPS={'stand':(stand,4.0),'squats':(squat,3.6),'push-ups':(pushup,3.0),'90-degree-hold-toe-taps':(toe_taps,5.2),'to-plank':(down,1.75),**MOVES}
 pushup(0,ref=True); solve2(pushup(0,ref=True))
 if __name__=='__main__':

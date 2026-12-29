@@ -20,7 +20,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 /**
  * His equipment, built from simple shapes and faded in when an exercise needs it.
  * Positions are in meters and match where his hands close and his feet land (BAR, PX, PY, PZ, DX, DY, DZ and WALL in
- * tools/athlete/lib/moves.py; BX, BH, SH, FX, FAR and BOX in moves2.py; LB, RB and BOXX in moves3.py).
+ * tools/athlete/lib/moves.py; BX, BH, SH, FX, FAR and BOX in moves2.py; LB, RB and BOXX in moves3.py; WX in moves5.py).
  */
 export class Gear {
   readonly group = new Group();
@@ -149,13 +149,16 @@ export const dipBars = () =>
     for (const q of [-1, 1]) add(new BoxGeometry(0.06, 0.035, 0.9), steel, x + q * half, 0.017, 0);
   });
 
-/** A piece of wall behind him, for walking his feet up. */
-export const wall = () =>
+/** A piece of wall behind him, its front at x. */
+const wallAt = (x: number, height: number) =>
   new Gear((add) => {
-    const height = 2.35;
-    add(new BoxGeometry(0.1, height, 1.7), material('#8c8c8c', 0.95), 1.453, height / 2, 0);
-    add(new BoxGeometry(0.006, height, 1.7), material('#cfcfcf', 0.95), 1.403, height / 2, 0);
+    add(new BoxGeometry(0.1, height, 1.7), material('#8c8c8c', 0.95), x + 0.053, height / 2, 0);
+    add(new BoxGeometry(0.006, height, 1.7), material('#cfcfcf', 0.95), x + 0.003, height / 2, 0);
   });
+/** For walking his feet up. */
+export const wall = () => wallAt(1.4, 2.35);
+/** Close behind him, for sitting against. */
+export const backWall = () => wallAt(0.69, 1.9);
 
 /** A flat bench standing across, its middle at x. */
 const benchAt = (x: number) =>

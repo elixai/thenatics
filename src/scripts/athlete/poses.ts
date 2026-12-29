@@ -45,6 +45,8 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   twist: { after: 'seated', seconds: 1.15 },
   'twist-bent': { after: 'seated', seconds: 1.0 },
   'twist-hold': { after: 'seated', seconds: 1.25 },
+  // back against the wall, thighs level, on his toes
+  'wall-sit': { after: 'stand', seconds: 2.3 },
 };
 
 /** A position and all those he passes on the way to it from standing. */
