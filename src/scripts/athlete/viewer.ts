@@ -98,7 +98,7 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   'far-bench': { used: ['bench-plank'], waits: ['stand'] },
   stool: { used: ['stool'], waits: ['stand'] },
   box: { used: ['box-pike', 'diamond-pike', 'wide-pike'], waits: ['stand'] },
-  band: { used: [], waits: ['stand', 'seated'] },
+  band: { used: [], waits: ['stand', 'seated', 'twist-bent'] },
 };
 
 const STANDING: MoveInfo['view'] = { x: 0.26, y: 0.88, w: 1, h: 1.95, turn: -46 };
@@ -138,6 +138,7 @@ export class Athlete {
     // these need him, so create() makes them
     strap: new Gear(),
     dumbbell: new Gear(),
+    'dumbbell-ends': new Gear(),
     'weighted-vest': new Gear(),
   };
   private man!: Object3D;
@@ -234,6 +235,7 @@ export class Athlete {
     });
     const bone = (name: string) => man.getObjectByName(name)!;
     athlete.gear.dumbbell = dumbbell(bone('wrist_L')); // he carries it
+    athlete.gear['dumbbell-ends'] = dumbbell(bone('wrist_L'), 'ends');
     athlete.gear.strap = band(bone('foot_L'), bone('foot_R'));
     athlete.man = man;
     athlete.skull = bone('head');
@@ -484,9 +486,11 @@ export class Athlete {
         case 'weighted-vest':
           return gear.includes(name);
         case 'strap': // once he sits with his feet where it can go around them
-          return gear.includes('band') && pose === 'seated' && !travel;
+          return gear.includes('band') && at.every((p) => p === 'seated' || p === 'twist-bent');
         case 'dumbbell': // from the moment his hands come together
-          return travel ? travel.far === 'seated-hold' && travel.action.time > 0.78 * travel.action.getClip().duration : pose === 'seated-hold';
+          return this.inHand('seated-hold', 0.78);
+        case 'dumbbell-ends':
+          return this.inHand('twist-hold', 0.74);
       }
       const { used, waits } = PLACES[name]!;
       return (name === 'wall' && !!this.climb) || used.some((p) => this.holds(p)) || (gear.includes(name) && at.every((p) => waits.includes(p)));
@@ -494,6 +498,12 @@ export class Athlete {
     let changing = false;
     for (const name of Object.keys(this.gear) as (GearName | 'strap')[]) changing = this.gear[name].update(wanted(name), dt) || changing;
     return changing;
+  }
+
+  /** Whether his hands are on what he holds in this position; from: the part of the way there after which they are. */
+  private inHand(hold: Pose, from: number): boolean {
+    const { travel, pose } = this;
+    return travel ? travel.far === hold && travel.action.time > from * travel.action.getClip().duration : pose === hold;
   }
 
   // ---------- drawing ----------

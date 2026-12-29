@@ -24,7 +24,7 @@ bash tools/athlete/build.sh setup
 
 ## Teach him an exercise
 
-1. **Write the movement** in `lib/moves.py`, `lib/moves2.py` or `lib/moves3.py`: a function that takes the time in seconds and returns a
+1. **Write the movement** in one of the `lib/moves*.py` files: a function that takes the time in seconds and returns a
    pose, plus a line in `MOVES` with the exercise's slug and the loop's length. Look at one that is
    close to the new one first:
 
@@ -44,6 +44,7 @@ bash tools/athlete/build.sh setup
    | Feet up on a box or bench | `_ep()` and `_far()`; `planted(base=…)` keeps the toes on top of it |
    | Leaning back from a low bar | `_pull()` with how his hands hold the bar (`hold()`) and how far he comes up; `_alt()` for one arm after the other |
    | Leaning forward from a bar behind him | `_rev()` |
+   | Turning at the waist | `_tap()` or `_ends()` with one of the settings above them, as in Russian Twist; `twc` turns his chest, `twh` his head |
    | Left and right alternating | write one half and `flip()` it, as in `low_high()` |
 
    Sizes are in meters. He faces -x, his left is -y, up is +z, and the floor is z = 0. Angles in a
@@ -88,7 +89,7 @@ measurements in the `lib/moves*.py` file that uses it, so his hands close where 
 | Script | Does |
 | --- | --- |
 | `lib/mhbody.py`, `lib/assets.py`, `lib/legsplit.py`, `lib/hair.py` | body, clothes, shoes, eyebrows → `.work/assets.pkl` |
-| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
+| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
 | `lib/anim.py`, `lib/skin.py`, `lib/scene.py` | the full-quality skin and cloth a phone couldn't run, used as the target |
 | `lib/fit.py`, `lib/simp.mjs` | fits a light model to that target over all movements |
 | `lib/bake.py`, `lib/rast.c` | skin texture, normal map and soft shading |

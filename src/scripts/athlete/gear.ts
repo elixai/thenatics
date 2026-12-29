@@ -206,7 +206,7 @@ export const box = () => boxAt(0.935);
 export const footBox = () => boxAt(-1.345);
 
 /** Held at his chest. It rides on his left hand; the right one closes on its other side. */
-export const dumbbell = (hand: Object3D) => {
+export const dumbbell = (hand: Object3D, held: 'chest' | 'ends' = 'chest') => {
   const gear = new Gear((add) => {
     const iron = material('#2b2b2b', 0.5, 0.2);
     iron.flatShading = true;
@@ -217,11 +217,13 @@ export const dumbbell = (hand: Object3D) => {
       add(new CylinderGeometry(0.054, 0.044, 0.012, 6).scale(1, -s, 1), iron, 0, s * 0.116, 0);
     }
   });
-  // Where it is in his hand: DB in moves2.py, seen from the wrist.
-  const along = new Vector3(0.6627, -0.7483, -0.0304).normalize();
-  const aside = new Vector3(-0.7484, -0.6632, 0.0078).normalize();
+  // Where it is in his hand, seen from the wrist: DB in moves2.py; END in moves4.py, with that hand on one end and the other opposite.
+  const ends = held === 'ends';
+  const along = (ends ? new Vector3(0.7484, 0.6632, -0.0078) : new Vector3(0.6627, -0.7483, -0.0304)).normalize();
+  const aside = (ends ? new Vector3(0.6627, -0.7483, -0.0304) : new Vector3(-0.7484, -0.6632, 0.0078)).normalize();
   gear.group.setRotationFromMatrix(new Matrix4().makeBasis(aside, along, new Vector3().crossVectors(aside, along)));
-  gear.group.position.set(-0.0188, -0.0747, 0.0528);
+  if (ends) gear.group.position.set(-0.0664, -0.1204, 0.0564);
+  else gear.group.position.set(-0.0188, -0.0747, 0.0528);
   hand.add(gear.group);
   return gear;
 };

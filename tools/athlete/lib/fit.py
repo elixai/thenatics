@@ -21,7 +21,7 @@ def bonepose(name,p,R,H):
     return R,H
 def tracks():
 # ---- bone tracks of every clip
-    FAST={'explosive-australian-pull-ups','explosive-australian-pull-ups-open-and-closed','plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
+    FAST={'russian-twist','russian-twists-weighted-vest','russian-twists-resistance-band','explosive-australian-pull-ups','explosive-australian-pull-ups-open-and-closed','plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
     CL={}
     for n,(f,d) in rig.CLIPS.items():
         N=int(round(d*(30 if n in FAST else 24))); fr=[]
@@ -37,6 +37,7 @@ COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8
        'australian-pull-ups':4,'australian-pull-ups-close-grip':2,'australian-pull-ups-weighted-vest':0,'australian-pull-up-close-grip-weighted-vest':0,'australian-pull-ups-archer-weighted-vest':0,'australian-pull-ups-wide-and-shoulder-and-closed-grip-weighted-vest':0,'wide-australian-pull-ups':3,'half-australian-pull-ups-bottom-half':0,'half-australian-pull-up-top-half':0,'archer-australian-pull-ups':4,'explosive-australian-pull-ups':2,'explosive-australian-pull-ups-open-and-closed':0,'commando-australian-pull-ups':2,'australian-pull-up-wide-and-shoulder-and-close-grip':0,
        'australian-one-arm-pull-up':4,'one-arm-australian-pull-up-negative':3,'one-arm-australian-pull-up-hold':2,'one-arm-australian-pull-up-hold-alternating':2,'typewriter-australian-pull-up':3,'side-to-side-australian-pull-up-negative':0,'around-the-world-australian-pull-up':0,'australian-face-pulls':5,'reverse-australian-pull-ups':6,'elevated-australian-pull-ups':4,'elevated-australian-one-arm-pull-up-negative':3,
        'to-low-bar':5,'to-low-bar-wide':0,'to-low-bar-close':0,'to-low-bar-mixed':0,'to-low-bar-one-arm':3,'to-low-bar-top':0,'to-low-bar-wide-top':0,'to-low-bar-close-top':0,'to-low-bar-box':4,'to-face-pull':2,'to-reverse-bar':4,
+       'russian-twist':8,'russian-twists-weighted-vest':0,'russian-twists-resistance-band':5,'russian-twist-dumbbell':6,'russian-twist-dumbbell-upright':0,'to-twist':4,'to-twist-bent':0,'to-twist-hold':0,
        'to-seated':2,'to-seated-hold':4,'to-stool':2,'to-bench':5,'to-bench-reversed':3,'to-two-benches':8,'to-one-arm-bench':6,'to-lean-hold':8,'to-box-pike':8,'to-diamond-pike':2,'to-wide-pike':2,'to-bench-plank':6}   # how many moments of each movement the clothes are fitted to; 8 when not listed
 S=[]
 for n,(f,d) in rig.CLIPS.items():
@@ -138,5 +139,9 @@ for k,gap,cap in (('shorts',.0032,.010),('tee',.0042,.016)):
         Lb=[i for i,b_ in enumerate(B) if b_.startswith(('upperleg','lowerleg')) and b_.endswith('.L')]; Rb_=[i for i,b_ in enumerate(B) if b_.startswith(('upperleg','lowerleg')) and b_.endswith('.R')]
         sd=(g['w']*np.isin(g['j'],Lb)).sum(1)-(g['w']*np.isin(g['j'],Rb_)).sum(1); z_=v+tot; q_=(abs(sd)>.12)&(z_[:,2]<.03); z_[q_,0]=np.sign(sd[q_])*np.maximum(z_[q_,0]*np.sign(sd[q_]),.0022); tot=z_-v
     g['v']=v+tot
+# ---- the skin that goes on under the collar lies a little deeper, so it stays under the shirt when he turns at the waist
+from scipy.spatial import cKDTree as KT
+g=OUT['tee']; v=g['v']; ee=np.sort(np.vstack([g['f'][:,[0,1]],g['f'][:,[1,2]],g['f'][:,[2,0]]]),1); uu,cc=np.unique(ee,axis=0,return_counts=True); bd=np.unique(uu[cc==1]); bd=bd[(v[bd][:,2]>.55)&(abs(v[bd][:,0])<.13)]
+g=OUT['body']; x=g['v']; d=KT(v[bd]).query(x)[0]; near=KT(v).query(x)[0]; q=np.clip((d-.018)/.020,0,1); g['v']=x-g['n0']*(.009*q*q*(3-2*q)*((near<.5*d)&(d<.2)&(x[:,2]>.35)))[:,None]
 pickle.dump(dict(mesh=OUT,B=B,par={b:bpar(b) for b in B},head={b:po.head[b] for b in B},bidx=Mu['bidx'],full=(M['body_full'][0],M['body_full'][1])),open('fit.pkl','wb'))
 tracks()

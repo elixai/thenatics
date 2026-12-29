@@ -13,12 +13,14 @@
 #          low-bar, and the same with another grip: -wide, -close, -mixed, -one-arm; pulled up: -top,
 #          -wide-top, -close-top; heels on the foot-box: low-bar-box; feet further out: face-pull
 #          reverse-bar (the bar behind his back)
+#          twist (leaning back, legs long, feet up), twist-bent (knees bent), twist-hold (with a dumbbell)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
 # gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, low-bar (in front of
 #        him), back-bar (the same behind him), foot-box (in front, for his heels), bench (behind him),
 #        foot-bench (in front, for his heels), far-bench (further back, for his toes), stool, box,
-#        dumbbell, band (tied to a post), weighted-vest
+#        dumbbell (upright at his chest), dumbbell-ends (held by its ends), band (tied to a post),
+#        weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
 # unwind true when he can't leave halfway, as in a handstand: he goes back to the start first.
 #        The movement must be the same forward and backward.
@@ -346,3 +348,27 @@
   view: { x: 0.46, y: 0.71, w: 1.86, h: 1.86, turn: -42 }
   gear: back-bar
   still: 0.45
+- id: russian-twist
+  from: twist
+  view: { x: 0.50, y: 0.39, w: 1.74, h: 1.08, turn: -42 }
+  still: 0.25
+- id: russian-twist-dumbbell
+  from: twist-hold
+  view: { x: 0.50, y: 0.39, w: 1.74, h: 1.08, turn: -42 }
+  gear: dumbbell-ends
+  still: 0.3
+- id: russian-twist-dumbbell-upright
+  from: twist-hold
+  view: { x: 0.50, y: 0.39, w: 1.74, h: 1.08, turn: -42 }
+  gear: dumbbell-ends
+  still: 0.36
+- id: russian-twists-resistance-band
+  from: twist-bent
+  view: { x: 0.18, y: 0.40, w: 2.45, h: 1.32, turn: -32 }
+  gear: band
+  still: 0.333
+- id: russian-twists-weighted-vest
+  from: twist
+  view: { x: 0.50, y: 0.39, w: 1.74, h: 1.08, turn: -42 }
+  gear: weighted-vest
+  still: 0.267

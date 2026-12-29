@@ -41,6 +41,10 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'low-bar-box': { after: 'low-bar', seconds: 1.8 },
   'face-pull': { after: 'low-bar-close', seconds: 1.4 },
   'reverse-bar': { after: 'stand', seconds: 2.1 },
+  // leaning back on his seat with his feet up: legs long, knees bent, legs long with a dumbbell held by its ends
+  twist: { after: 'seated', seconds: 1.15 },
+  'twist-bent': { after: 'seated', seconds: 1.0 },
+  'twist-hold': { after: 'seated', seconds: 1.25 },
 };
 
 /** A position and all those he passes on the way to it from standing. */
