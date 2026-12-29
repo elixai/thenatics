@@ -53,6 +53,7 @@ export const POSE_NAMES = [
   'low-bar-top', 'low-bar-wide-top', 'low-bar-close-top', 'face-pull', 'reverse-bar',
   'twist', 'twist-bent', 'twist-hold', 'wall-sit',
   'split', 'split-box', 'split-goblet', 'split-barbell', 'split-dumbbells',
+  'stand-head', 'stand-guard', 'stand-dumbbells',
 ] as const;
 export type Pose = (typeof POSE_NAMES)[number];
 
@@ -75,8 +76,11 @@ export interface MoveInfo {
   gear?: GearName[];
   /** Seconds to blend into the movement. */
   fade?: number;
-  /** He can't leave this movement halfway: he first goes back to where it started, the shorter way around. */
-  unwind?: boolean;
+  /**
+   * He can't leave this movement halfway: he first goes back to where it started, the shorter way around.
+   * A number when he comes past there more than once in a round: 2 for a lunge with each leg.
+   */
+  unwind?: true | number;
 }
 
 /** The files the athlete himself needs, whatever he performs. */

@@ -75,6 +75,12 @@ interface Travel {
 interface Climb {
   action: AnimationAction;
   leaving: boolean;
+  /** How often he passes the position he started from in one round. */
+  times: number;
+  /** Where in the movement he gets out, once he is leaving. */
+  exit: number;
+  /** He holds on to the wall. */
+  wall: boolean;
   done: Promise<void>;
   end: () => void;
 }
@@ -111,6 +117,8 @@ const FADE = 0.3;
 const TUCK = [112, 130] as const;
 /** How much faster than usual he goes back to the start of a movement he can't leave halfway. */
 const UNWIND = 2.4;
+/** The same for a movement that is never far from it, such as a lunge: there he keeps closer to his own pace. */
+const UNWIND_NEAR = 1.5;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -334,19 +342,32 @@ export class Athlete {
     if (!move.unwind) return;
     let end = () => {};
     const done = new Promise<void>((resolve) => (end = resolve));
-    this.climb = { action, leaving: false, done, end };
+    this.climb = { action, leaving: false, times: Number(move.unwind), exit: 0, wall: !!move.gear?.includes('wall'), done, end };
   }
 
-  /** Back to the start of the movement, forward or backward, whichever is shorter. */
+  /** Back to where he started, forward or backward, whichever is shorter. */
   private comeDown(climb: Climb): Promise<void> {
-    const { action } = climb;
+    const { action, times } = climb;
     if (!climb.leaving) {
       climb.leaving = true;
+      const part = action.getClip().duration / times;
+      climb.exit = Math.round(action.time / part) * part;
       action.setLoop(LoopOnce, 1);
       action.clampWhenFinished = true;
-      action.setEffectiveTimeScale(action.time < action.getClip().duration / 2 ? -UNWIND : UNWIND);
+      action.setEffectiveTimeScale((climb.exit > action.time ? 1 : -1) * (times > 1 ? UNWIND_NEAR : UNWIND));
     }
     return climb.done;
+  }
+
+  /** At the start or the end of the movement the mixer reports that he is there; in between it doesn't. */
+  private getOut() {
+    const { climb } = this;
+    if (!climb?.leaving) return;
+    const { action, exit } = climb;
+    if ((action.time - exit) * action.getEffectiveTimeScale() < 0) return;
+    action.time = exit;
+    action.paused = true;
+    this.arrive(action);
   }
 
   /** He was coming down, or about to, but is asked to carry on. */
@@ -501,12 +522,12 @@ export class Athlete {
         case 'dumbbell-ends':
           return this.inHand('twist-hold', 0.74) || this.inHand('split-goblet', 0.4);
         case 'dumbbells':
-          return this.inHand('split-dumbbells', 0.1);
+          return this.inHand('split-dumbbells', 0.1) || this.inHand('stand-dumbbells', 0.3);
         case 'barbell':
           return this.inHand('split-barbell', 0.39);
       }
       const { used, waits } = PLACES[name]!;
-      return (name === 'wall' && !!this.climb) || used.some((p) => this.holds(p)) || (gear.includes(name) && at.every((p) => waits.includes(p)));
+      return (name === 'wall' && !!this.climb?.wall) || used.some((p) => this.holds(p)) || (gear.includes(name) && at.every((p) => waits.includes(p)));
     };
     let changing = false;
     for (const name of Object.keys(this.gear) as (GearName | 'strap')[]) changing = this.gear[name].update(wanted(name), dt) || changing;
@@ -544,7 +565,10 @@ export class Athlete {
 
   /** One step in time, drawn when anything changed. */
   private advance(dt: number) {
-    if (!this.isPaused) this.mixer.update(dt);
+    if (!this.isPaused) {
+      this.mixer.update(dt);
+      this.getOut();
+    }
     const equipping = this.equip(dt);
     const panning = this.pan(dt);
     if (this.isPaused && !equipping && !panning && !this.stale) return;

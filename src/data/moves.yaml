@@ -17,6 +17,8 @@
 #          wall-sit (back against the back-wall, on his toes)
 #          split, split-barbell, split-dumbbells (one foot behind him on the bench), split-box,
 #          split-goblet (the same on the box)
+#          stand-head (hands behind his head), stand-guard (hands folded in front of his chin),
+#          stand-dumbbells (one in each hand)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
 # gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, back-wall (close behind
@@ -26,7 +28,8 @@
 #        dumbbells (one in each hand), barbell (on his back), band (tied to a post), weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
 # unwind true when he can't leave halfway, as in a handstand: he goes back to the start first.
-#        The movement must be the same forward and backward.
+#        The movement must look right backward too. A number when he passes that position more
+#        than once in a round: 2 for lunges, one with each leg.
 # still  second of the movement used for its still picture
 #
 # How to add one: tools/athlete/README.md
@@ -410,3 +413,20 @@
   view: { x: 0.38, y: 0.86, w: 1.55, h: 1.86, turn: -30 }
   gear: [bench, dumbbells]
   still: 1.24
+- id: switching-lunges
+  from: stand-head
+  view: { x: 0.36, y: 0.92, w: 1.6, h: 2.0, turn: -38 }
+  unwind: 2
+  still: 0.55
+- id: switching-lunges-dumbbells
+  from: stand-dumbbells
+  view: { x: 0.36, y: 0.92, w: 1.6, h: 2.0, turn: -34 }
+  gear: dumbbells
+  unwind: 2
+  still: 0.65
+- id: switching-lunges-weight-vest
+  from: stand-guard
+  view: { x: 0.36, y: 0.92, w: 1.6, h: 2.0, turn: -34 }
+  gear: weighted-vest
+  unwind: 2
+  still: 0.6

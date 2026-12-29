@@ -21,7 +21,7 @@ def bonepose(name,p,R,H):
     return R,H
 def tracks():
 # ---- bone tracks of every clip
-    FAST={'russian-twist','russian-twists-weighted-vest','russian-twists-resistance-band','explosive-australian-pull-ups','explosive-australian-pull-ups-open-and-closed','plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
+    FAST={'switching-lunges','switching-lunges-dumbbells','switching-lunges-weight-vest','russian-twist','russian-twists-weighted-vest','russian-twists-resistance-band','explosive-australian-pull-ups','explosive-australian-pull-ups-open-and-closed','plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
     CL={}
     for n,(f,d) in rig.CLIPS.items():
         N=int(round(d*(30 if n in FAST else 24))); fr=[]
@@ -40,6 +40,7 @@ COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8
        'russian-twist':8,'russian-twists-weighted-vest':0,'russian-twists-resistance-band':5,'russian-twist-dumbbell':6,'russian-twist-dumbbell-upright':0,'to-twist':4,'to-twist-bent':0,'to-twist-hold':0,
        'tip-toe-wall-sit':2,'tip-toe-wall-sit-weighted-vest':0,'to-wall-sit':5,
        'bulgarian-split-squat':6,'bulgarian-goblet-split-squats-dumbbell':4,'bulgarian-split-squats-barbell':5,'bulgarian-split-squats-weighted-vest':0,'bulgarian-split-squats-dumbbell':3,'to-split':4,'to-split-box':0,'to-split-goblet':0,'to-split-barbell':4,'to-split-dumbbells':0,
+       'switching-lunges':10,'switching-lunges-dumbbells':4,'switching-lunges-weight-vest':0,'to-stand-head':4,'to-stand-guard':0,'to-stand-dumbbells':0,
        'to-seated':2,'to-seated-hold':4,'to-stool':2,'to-bench':5,'to-bench-reversed':3,'to-two-benches':8,'to-one-arm-bench':6,'to-lean-hold':8,'to-box-pike':8,'to-diamond-pike':2,'to-wide-pike':2,'to-bench-plank':6}   # how many moments of each movement the clothes are fitted to; 8 when not listed
 S=[]
 for n,(f,d) in rig.CLIPS.items():

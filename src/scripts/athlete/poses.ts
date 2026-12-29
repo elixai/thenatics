@@ -54,6 +54,10 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   // the same on the box: hands folded, a dumbbell under his chin
   'split-box': { after: 'stand', seconds: 2.0 },
   'split-goblet': { after: 'stand', seconds: 2.0 },
+  // standing: hands behind his head, folded in front of his chin, a dumbbell in each
+  'stand-head': { after: 'stand', seconds: 1.1 },
+  'stand-guard': { after: 'stand', seconds: 0.85 },
+  'stand-dumbbells': { after: 'stand', seconds: 0.6 },
 };
 
 /** A position and all those he passes on the way to it from standing. */
