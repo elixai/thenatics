@@ -1,0 +1,60 @@
+# Exercises the 3D athlete performs. An exercise listed here shows him instead of a clip.
+#
+# id     the exercise's slug; its movement is public/media/athlete/moves/<id>.glb
+# from   position it starts and ends in: stand, plank, forearm-plank, pike or tuck-hold
+# view   what the camera frames, in meters: center (x, y), width and height;
+#        turn is where the camera stands: 0 is his side, -90 straight in front of him
+# gear   pull-up-bar or parallettes, when he needs it
+# fade   seconds to blend into the movement (0.3 when left out)
+# still  second of the movement used for its still picture
+#
+# How to add one: tools/athlete/README.md
+
+- id: jumping-jacks
+  from: stand
+  view: { x: 0.30, y: 1.14, w: 2.7, h: 2.42, turn: -78 }
+  fade: 0.35
+  still: 0.48
+- id: mountain-climbers
+  from: plank
+  view: { x: 0.40, y: 0.36, w: 1.95, h: 1.0, turn: -22 }
+  still: 0.34
+- id: plank-knees-to-elbow
+  from: forearm-plank
+  view: { x: 0.36, y: 0.26, w: 1.95, h: 1.0, turn: -30 }
+  still: 0.72
+- id: push-ups
+  from: plank
+  view: { x: 0.36, y: 0.34, w: 1.95, h: 1.0, turn: -20 }
+  still: 0.9
+- id: half-burpees
+  from: stand
+  view: { x: 0.40, y: 0.58, w: 2.0, h: 1.5, turn: -16 }
+  fade: 0.6
+  still: 1.97
+- id: low-plank-to-high-plank
+  from: plank
+  view: { x: 0.38, y: 0.32, w: 1.95, h: 1.0, turn: -24 }
+  still: 0.66
+- id: jump-squats
+  from: stand
+  view: { x: 0.24, y: 1.02, w: 1.4, h: 2.26, turn: -46 }
+  fade: 0.35
+  still: 1.33
+- id: jump-pull-ups
+  from: stand
+  view: { x: 0.28, y: 1.27, w: 2.5, h: 2.9, turn: -52 }
+  gear: pull-up-bar
+  still: 1.42
+- id: pike-push-up
+  from: pike
+  view: { x: 0.40, y: 0.42, w: 1.62, h: 1.24, turn: -22 }
+  still: 0.8
+- id: tuck-l-sit-hold
+  from: tuck-hold
+  view: { x: 0.12, y: 0.52, w: 1.25, h: 1.26, turn: -44 }
+  gear: parallettes
+- id: squats
+  from: stand
+  view: { x: 0.16, y: 0.86, w: 1.35, h: 1.95, turn: -46 }
+  still: 1.7

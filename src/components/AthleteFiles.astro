@@ -1,0 +1,6 @@
+---
+import { athleteFiles } from '../lib/media';
+// Where the 3D athlete's own files are. A page he can appear on needs this once.
+---
+
+<script is:inline type="application/json" id="athlete-files" set:html={JSON.stringify(athleteFiles())} />

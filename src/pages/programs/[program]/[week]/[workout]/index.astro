@@ -5,6 +5,7 @@ import Icon from '../../../../../components/Icon.astro';
 import BodyMap from '../../../../../components/BodyMap.astro';
 import EquipmentIcon from '../../../../../components/EquipmentIcon.astro';
 import ExerciseMedia from '../../../../../components/ExerciseMedia.astro';
+import AthleteFiles from '../../../../../components/AthleteFiles.astro';
 import {
   levelLabel,
   loadCatalog,
@@ -42,8 +43,10 @@ const hasWarmup = blocks.some((b) => b.kind === 'warmup');
 const heroSlug = blocks.find((b) => b.kind === 'round')?.items[0]?.exercise ?? slugs[0];
 const hero = exerciseById.get(heroSlug)!;
 const mediaFor = (slug: string) => exerciseMedia(slug);
-// What the player needs offline: its page and the clips it shows (the MP4 or still, plus its poster).
-const offlineUrls = [playPath(program.id, week, workout.data.slug), ...slugs.flatMap((s) => mediaFiles(exerciseMedia(s)))];
+const hasAthlete = slugs.some((s) => mediaFor(s)?.move);
+// What the player needs offline: its page and what it shows: the 3D athlete with his movements, or the MP4 or
+// still, plus posters.
+const offlineUrls = [...new Set([playPath(program.id, week, workout.data.slug), ...slugs.flatMap((s) => mediaFiles(mediaFor(s)))])];
 ---
 
 <Base title={`${title} · ${part}`} description={`${program.data.title}, ${part}: ${title}.`}>
@@ -77,7 +80,7 @@ const offlineUrls = [playPath(program.id, week, workout.data.slug), ...slugs.fla
     </section>
 
     <section class="ov-hero" aria-label={`${hero.data.name} preview`}>
-      <ExerciseMedia media={mediaFor(heroSlug)} name={hero.data.name} eager />
+      <ExerciseMedia media={mediaFor(heroSlug)} name={hero.data.name} eager wide />
     </section>
 
     {
@@ -181,6 +184,7 @@ const offlineUrls = [playPath(program.id, week, workout.data.slug), ...slugs.fla
     })
   }
 
+  {hasAthlete && <AthleteFiles />}
   <script>
     import '../../../../../scripts/overview';
   </script>
@@ -436,6 +440,12 @@ const offlineUrls = [playPath(program.id, week, workout.data.slug), ...slugs.fla
     border-radius: 18px;
     overflow: hidden;
     background: #d6d6d6;
+  }
+  /* The athlete gets a square, so standing exercises and the pull-up bar aren't small. */
+  .ex-dialog__media:has(:global(.athlete)) {
+    aspect-ratio: 1;
+    max-height: 56dvh;
+    width: calc(100% - 2 * var(--pad));
   }
   .ex-dialog__body {
     padding: 16px var(--pad) 0;

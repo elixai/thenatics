@@ -1,6 +1,7 @@
 ---
 import Base from '../../../../../layouts/Base.astro';
 import Icon from '../../../../../components/Icon.astro';
+import AthleteFiles from '../../../../../components/AthleteFiles.astro';
 import { loadCatalog, workoutExercises } from '../../../../../lib/catalog';
 import { exerciseMedia } from '../../../../../lib/media';
 import { url, workoutPath } from '../../../../../lib/paths';
@@ -34,6 +35,7 @@ const data = {
   ),
 };
 // Safe to inline: "<" can't close the script tag once escaped.
+const hasAthlete = Object.values(data.exercises).some((e) => e.media?.move);
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
@@ -94,6 +96,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         <div class="p-rest__content">
           <p class="p-rest__label" data-el="restLabel">Rest</p>
           <p class="p-rest__num" data-el="restNum"></p>
+          <div class="p-rest__stage" data-el="restStage" hidden></div>
         </div>
       </section>
 
@@ -150,6 +153,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     <div class="visually-hidden" aria-live="polite" data-el="live"></div>
   </workout-player>
 
+  {hasAthlete && <AthleteFiles />}
   <script>
     import '../../../../../scripts/player/workout-player';
   </script>
@@ -275,6 +279,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   }
 
   .p-work {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     padding: 20px 0 0;
   }
   .p-counter {
@@ -336,6 +343,12 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     overflow: hidden;
     view-transition-name: workout-media;
   }
+  /* The athlete gets a square where there's room, and never hides under the sheet on a short phone. */
+  .p-media:has(.athlete) {
+    flex: 0 1 min(100vw, 480px);
+    min-height: 0;
+    aspect-ratio: auto;
+  }
   .p-media picture,
   .p-media .media-img {
     display: block;
@@ -359,10 +372,17 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   }
   .p-rest__content {
     position: relative;
-    display: grid;
-    place-content: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     height: calc(100% - var(--sheet-h, 190px));
+    padding-top: 12px;
     text-align: center;
+  }
+  /* He catches his breath here, then gets into position for the next exercise. */
+  .p-rest__stage {
+    flex: 0 1 min(88vw, 420px);
+    min-height: 0;
   }
   .p-rest__label {
     font-size: 1.2rem;

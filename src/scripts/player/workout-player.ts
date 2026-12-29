@@ -12,12 +12,14 @@ import {
 import { clock, formatRest, formatWork, sideLabel } from '../../lib/format';
 import { loadSettings, saveSettings } from '../../lib/settings';
 import { addCompletion } from '../../lib/progress-store';
-import type { Block, ExerciseInfo, Step, Timeline } from '../../lib/types';
+import type { Block, ExerciseInfo, MediaInfo, MoveInfo, Step, Timeline } from '../../lib/types';
 import { Sound } from './sound';
 import { ScreenWake } from './screen-wake';
 import { onSwipe } from '../swipe';
 import { openDialog } from '../dialog';
 import { createClip } from '../clip';
+import { createStage, pauseAthlete, prepareMove, setStage } from '../athlete/stage';
+import { travelSeconds } from '../athlete/poses';
 
 interface PlayerData {
   workoutId: string;
@@ -37,8 +39,13 @@ interface SavedSession {
 
 type WorkStep = Extract<Step, { kind: 'work' }>;
 
+/** Seconds before a rest ends at which the athlete is in position. */
+const READY_EARLY = 1.2;
+
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const hasMove = (media: MediaInfo | null | undefined): media is MediaInfo & { move: MoveInfo } => !!media?.move;
 
 class WorkoutPlayer extends HTMLElement {
   private data!: PlayerData;
@@ -56,6 +63,9 @@ class WorkoutPlayer extends HTMLElement {
   private lastPersist = 0;
   private discarded = false;
   private text = new WeakMap<HTMLElement, string>();
+  /** The 3D athlete's place, moved between the exercise and rest screens. */
+  private stage: HTMLElement | null = null;
+  private gettingReady = false;
 
   connectedCallback() {
     this.data = JSON.parse(this.querySelector('script[type="application/json"]')!.textContent!);
@@ -225,8 +235,7 @@ class WorkoutPlayer extends HTMLElement {
               ? `Rest. Next, ${nextName}.`
               : 'Rest.';
       if (step.kind !== 'ready') this.sound.beep('rest');
-      // Preview the first exercise while getting ready.
-      if (step.kind === 'ready' && next) this.showMedia(this.el.media, next.exercise, this.mirrorFor(next), 'full');
+      this.rest(step, next);
       this.sound.say(cue);
       this.announce(cue);
       this.preloadNext();
@@ -279,6 +288,12 @@ class WorkoutPlayer extends HTMLElement {
     const ex = this.data.exercises[slug];
     const media = ex.media;
     let node: HTMLElement;
+    if (variant === 'full' && hasMove(media)) {
+      this.stage ??= createStage();
+      if (this.stage.parentElement !== container) container.replaceChildren(this.stage);
+      setStage(this.stage, media, ex.name, 'perform', mirror);
+      return;
+    }
     if (!media) {
       node = document.createElement('div');
       node.className = 'ph';
@@ -303,10 +318,36 @@ class WorkoutPlayer extends HTMLElement {
     container.replaceChildren(node);
   }
 
-  /** Fetch the next exercise's clip early, so it starts at once (the service worker also saves it). */
+  /**
+   * Between exercises the athlete stands and catches his breath, then gets into position in time for
+   * the next one. When there's no time to stand up and get back down, he goes straight there.
+   */
+  private rest(step: Exclude<Step, WorkStep>, next: WorkStep | null) {
+    const media = next && this.data.exercises[next.exercise].media;
+    this.el.restStage.hidden = !hasMove(media);
+    if (!next || !hasMove(media)) return;
+    this.stage ??= createStage();
+    if (this.stage.parentElement !== this.el.restStage) this.el.restStage.replaceChildren(this.stage);
+    const travel = travelSeconds('stand', media.move.from);
+    this.gettingReady = step.durationMs / 1000 < 2 * travel + READY_EARLY + 1.5;
+    setStage(this.stage, media, this.data.exercises[next.exercise].name, this.gettingReady ? 'ready' : 'rest', this.mirrorFor(next));
+  }
+
+  /** Called every frame of a rest: sends him off once it's time. */
+  private getReady(leftMs: number) {
+    const next = this.nextWork();
+    const media = next && this.data.exercises[next.exercise].media;
+    if (this.gettingReady || !this.stage || !next || !hasMove(media)) return;
+    if (leftMs / 1000 > travelSeconds('stand', media.move.from) + READY_EARLY) return;
+    this.gettingReady = true;
+    setStage(this.stage, media, this.data.exercises[next.exercise].name, 'ready', this.mirrorFor(next));
+  }
+
+  /** Fetch the next exercise's movement or clip early, so it starts at once (the service worker also saves it). */
   private preloadNext() {
     const next = this.nextWork();
     const media = next && this.data.exercises[next.exercise].media;
+    if (hasMove(media)) return prepareMove(media.move);
     const file = media && (media.video ?? media.image);
     if (file) fetch(file).catch(() => {});
   }
@@ -350,6 +391,7 @@ class WorkoutPlayer extends HTMLElement {
   private render() {
     const s = this.state;
     this.classList.toggle('is-paused', s.status === 'paused');
+    pauseAthlete(s.status === 'paused');
     this.el.pauseBtn.setAttribute('aria-label', s.status === 'paused' ? 'Resume' : 'Pause');
 
     if (s.status === 'complete') {
@@ -430,6 +472,7 @@ class WorkoutPlayer extends HTMLElement {
       const hidden = reducedMotion() ? 100 : (1 - Math.min(1, fill)) * 100;
       this.el.fill.style.clipPath = `inset(0 0 ${hidden.toFixed(2)}% 0)`;
       this.tick(secs, s.status === 'running');
+      this.getReady(left ?? 0);
     }
   }
 

@@ -6,9 +6,10 @@ import { url } from '../lib/paths';
 import { loadCatalog } from '../lib/catalog';
 import { exerciseMedia, mediaFiles } from '../lib/media';
 
-// Every clip the site has, as the player loads it (the MP4 or still, plus its poster).
+// Everything the site shows exercises with, as the player loads it: the 3D athlete and his movements, and
+// the MP4s and stills, plus posters.
 const { exercises } = await loadCatalog();
-const clips = exercises.flatMap((e) => mediaFiles(exerciseMedia(e.id)));
+const clips = [...new Set(exercises.flatMap((e) => mediaFiles(exerciseMedia(e.id))))];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const bytes = clips.reduce((n, u) => n + statSync(`public${u.slice(base.length).split('?')[0]}`).size, 0);
 const size = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`;
@@ -26,16 +27,16 @@ const size = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB`
     <h2 class="st-h">Offline</h2>
     <p>
       The main pages are saved on this phone on your first visit. Opening a program saves all its workouts, and
-      opening a workout saves its exercise clips.
+      opening a workout saves its exercises.
     </p>
     {
       clips.length > 0 ? (
         <>
           <p class="st-count" data-clips-count data-clips={JSON.stringify(clips)}>
-            Checking saved clips…
+            Checking saved exercises…
           </p>
           <button class="cta" type="button" data-save-clips>
-            Save all clips ({size})
+            Save all exercises ({size})
           </button>
         </>
       ) : (
@@ -75,7 +76,7 @@ const size = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB`
       const clips = JSON.parse(clipsEl.dataset.clips!) as string[];
       const showSaved = async () => {
         const n = await countSaved(clips);
-        clipsEl.textContent = `${n} of ${clips.length} clip files saved on this phone.`;
+        clipsEl.textContent = `${n} of ${clips.length} exercise files saved on this phone.`;
         saveBtn.hidden = n === clips.length;
       };
       showSaved();
@@ -87,7 +88,7 @@ const size = bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB`
         saveBtn.disabled = false;
         if (!result) toast('Offline saving needs the https site (not a LAN address).');
         else if (result.failed) toast(`${result.failed} file${result.failed === 1 ? '' : 's'} could not be saved. Try again with a signal.`);
-        else toast('All clips saved');
+        else toast('All exercises saved');
         showSaved();
       });
     }

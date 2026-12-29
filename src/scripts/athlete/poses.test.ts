@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { route, travelSeconds } from './poses';
+
+describe('athlete positions', () => {
+  it('stays put when he is already there', () => {
+    expect(route('pike', 'pike')).toEqual(['pike']);
+    expect(travelSeconds('pike', 'pike')).toBe(0);
+  });
+  it('goes through the plank to reach the forearms and the pike', () => {
+    expect(route('stand', 'forearm-plank')).toEqual(['stand', 'plank', 'forearm-plank']);
+    expect(route('pike', 'forearm-plank')).toEqual(['pike', 'plank', 'forearm-plank']);
+  });
+  it('stands up before taking the low bars', () => {
+    expect(route('forearm-plank', 'tuck-hold')).toEqual(['forearm-plank', 'plank', 'stand', 'tuck-hold']);
+  });
+  it('takes as long as its movements', () => {
+    expect(travelSeconds('stand', 'forearm-plank')).toBeCloseTo(3.05);
+    expect(travelSeconds('forearm-plank', 'stand')).toBeCloseTo(3.05);
+    expect(travelSeconds('stand', 'tuck-hold')).toBeCloseTo(2.6);
+  });
+});

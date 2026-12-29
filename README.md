@@ -4,7 +4,8 @@ Mobile-first calisthenics programs: a static Astro + Markdown site with a workou
 full-screen workout player. Progress is stored only on the phone (IndexedDB).
 
 **Status:** all 8 Beginner programs are built: 241 workouts with an overview page and player, and
-320 exercises. The site installs to a phone's home screen and works offline. Exercise clips are next.
+320 exercises. The site installs to a phone's home screen and works offline. A 3D athlete performs 11 of
+the exercises; the rest show a clip or a placeholder until he learns them.
 Live: https://elixai.github.io/thenatics/
 
 ## Requirements
@@ -39,13 +40,17 @@ src/
     exercises/*.md           one file per exercise: name, muscles, equipment, sided
   data/muscles.yaml          muscle list (ids used by exercises and the body map)
   data/equipment.yaml        equipment list
+  data/moves.yaml            the exercises the 3D athlete performs, with camera and equipment
   content.config.ts          collections + Zod schemas (src/lib/schema.ts)
   lib/
     timeline.ts              buildTimeline(): blocks × sets × items → flat steps
     player-machine.ts        pure reducer for the player (tested)
     progress-store.ts        IndexedDB history; the one place to change for sync later
   scripts/player/            <workout-player> element, sound, screen wake lock
+  scripts/athlete/           the 3D athlete: stage.ts (where he appears), viewer.ts (three.js, loaded when needed)
   pages/                     home, program, overview, player, heatmap, backup
+public/media/athlete/        the 3D athlete's model, movements and stills
+tools/athlete/               the scripts that build him; the deploy doesn't need them
 media/clips/                 your clip masters: <exercise-slug>.mp4, or .webp/.png for a still
 scripts/                     clip pipeline (→ MP4), service worker builder, icons, size check
 public/manifest.webmanifest  home-screen app details
@@ -81,6 +86,20 @@ Prescriptions (`work`):
 Then link it from the program's day slot: `{ title: Lower Body, workout: neh-beginner/w1-lower-body }`.
 Days without a `workout` show as "coming soon". The build stops with a clear error on a typo in
 any exercise, muscle, equipment or workout id.
+
+## The 3D athlete
+
+An exercise listed in `src/data/moves.yaml` is performed by a live 3D athlete: at the top of a workout,
+in the panel that opens when you tap the exercise, and in the player, where he also gets into position
+during the rest before it. Drag sideways to see him from another side. The lists show stills of him.
+
+- **Which picture an exercise gets:** the athlete if it's in `moves.yaml`, otherwise its clip, otherwise
+  a placeholder. A clip he replaces stays in `media/clips/` but isn't built; remove his line from
+  `moves.yaml` to bring it back.
+- **Download:** about 1 MB the first time he appears, then about 40 KB per exercise. All of it is saved
+  for offline use like the clips are.
+- **Phones that can't show 3D** keep the still. With reduced motion or data saver on, he starts when tapped.
+- **Teaching him an exercise, or changing him:** [tools/athlete/README.md](tools/athlete/README.md).
 
 ## Adding clips
 

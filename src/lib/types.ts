@@ -38,6 +38,36 @@ export interface MediaInfo {
   image?: string;
   /** First frame (WebP), for thumbnails, while the clip loads, and when motion is reduced. */
   poster?: string;
+  /** The 3D athlete's movement. When he knows the exercise he performs it, and there is no clip. */
+  move?: MoveInfo;
+  /** A wide still of the athlete, for the picture at the top of a workout. */
+  posterWide?: string;
+}
+
+/** Positions an exercise can start from. The athlete gets there by himself. */
+export type Pose = 'stand' | 'plank' | 'forearm-plank' | 'pike' | 'tuck-hold';
+
+/** One exercise as the 3D athlete performs it (src/data/moves.yaml). */
+export interface MoveInfo {
+  id: string;
+  /** Address of the movement file. */
+  file: string;
+  /** The position it starts and ends in. */
+  from: Pose;
+  /** What the camera frames, in meters: center (x, y), width and height. turn: 0 is his side, -90 straight in front. */
+  view: { x: number; y: number; w: number; h: number; turn: number };
+  gear?: 'pull-up-bar' | 'parallettes';
+  /** Seconds to blend into the movement. */
+  fade?: number;
+}
+
+/** The files the athlete himself needs, whatever he performs. */
+export interface AthleteFiles {
+  model: string;
+  skin: string;
+  skinNormal: string;
+  /** How he gets into each position. */
+  poses: Record<Pose, string>;
 }
 
 export interface ExerciseInfo {

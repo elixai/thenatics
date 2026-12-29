@@ -82,6 +82,17 @@ export const exerciseSchema = z.object({
   sided: z.boolean().default(false),
 });
 
+/** One line of src/data/moves.yaml: an exercise the 3D athlete can perform. */
+export const moveSchema = z.object({
+  id: z.string(),
+  from: z.enum(['stand', 'plank', 'forearm-plank', 'pike', 'tuck-hold']),
+  view: z.object({ x: z.number(), y: z.number(), w: z.number().positive(), h: z.number().positive(), turn: z.number() }).strict(),
+  gear: z.enum(['pull-up-bar', 'parallettes']).optional(),
+  fade: z.number().positive().optional(),
+  /** Second of the movement shown in its still picture. */
+  still: z.number().nonnegative().default(0),
+}).strict();
+
 export const muscleSchema = z.object({
   id: z.string(),
   name: z.string(),

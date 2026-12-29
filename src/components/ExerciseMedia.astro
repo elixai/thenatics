@@ -9,9 +9,11 @@ interface Props {
   class?: string;
   /** Load at once (hero) instead of when it's first shown. */
   eager?: boolean;
+  /** The place is much wider than it is tall. */
+  wide?: boolean;
 }
 
-const { media, name, variant = 'full', class: className, eager = false } = Astro.props;
+const { media, name, variant = 'full', class: className, eager = false, wide = false } = Astro.props;
 const initials = name
   .split(/\s+/)
   .slice(0, 2)
@@ -23,6 +25,14 @@ const still = media?.image ?? media?.poster;
 {
   media && variant === 'thumb' ? (
     <img class:list={['media-img', className]} src={media.poster ?? media.image} alt="" loading="lazy" decoding="async" width="240" height="240" />
+  ) : media?.move ? (
+    <div class:list={['athlete', className]} data-athlete={JSON.stringify(media.move)} role="group" aria-label={`${name} demonstration`}>
+      {/* The still shows until he's loaded, and stays when the phone can't show 3D (scripts/athlete/stage.ts). */}
+      <img class="athlete__still" src={wide ? media.posterWide : media.poster} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <button class="clip-play" type="button" aria-label={`Play: ${name} demonstration`} hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+      </button>
+    </div>
   ) : media?.video ? (
     <div class:list={['clip', className]} data-clip>
       {/* Plays while on screen (scripts/clip.ts); preload none keeps closed sheets from downloading. */}
@@ -63,4 +73,5 @@ const still = media?.image ?? media?.poster;
 
 <script>
   import '../scripts/clip';
+  import '../scripts/athlete/stage';
 </script>

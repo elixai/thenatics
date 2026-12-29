@@ -12,6 +12,9 @@
 //   media/clips/<slug>.webp  or .png: a still picture.
 // Animated WebP or PNG masters and GIFs aren't used any more: supply moving clips as MP4.
 //
+// An exercise the 3D athlete performs (src/data/moves.yaml) doesn't use its clip, so that clip isn't built;
+// its master stays in media/clips/.
+//
 // Clips are scaled down to 480 px wide at most, stills to 960 px. A clip is encoded again only when
 // its master or these settings change: .cache/clips-manifest.json remembers what each clip was made
 // from, and the deploy workflow caches it with the clips. Needs ffmpeg (set FFMPEG to use another one).
@@ -23,6 +26,7 @@ import { promisify } from 'node:util';
 import { join, extname, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
+import { parse } from 'yaml';
 
 const run = promisify(execFile);
 const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
@@ -42,6 +46,10 @@ const SETTINGS = `v3 mp4 width ${MAX_WIDTH} crf ${CRF} still ${STILL_MAX_WIDTH} 
 const kb = (bytes) => `${Math.round(bytes / 1024)} KB`;
 const SLUG = /^[a-z0-9-]+$/;
 const byName = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+
+/** Exercises the 3D athlete performs instead. */
+const performed = new Set(parse(await readFile('src/data/moves.yaml', 'utf8')).map((m) => m.id));
+const replaced = [];
 
 /** Clips kept for an exercise the site doesn't have yet. They're built once it does. */
 const waiting = [];
@@ -71,6 +79,10 @@ async function findMasters() {
     }
     if (!existsSync(join(EXERCISES, `${m.slug}.md`))) {
       waiting.push(m.slug);
+      return false;
+    }
+    if (performed.has(m.slug)) {
+      replaced.push(m.slug);
       return false;
     }
     return true;
@@ -134,6 +146,7 @@ if (waiting.length) {
   console.log(`media: waiting for their exercise, not built yet: ${waiting.join(', ')}`);
   console.log(`media: (a clip is built once src/content/exercises/<name>.md exists; check the spelling if one should be live)`);
 }
+if (replaced.length) console.log(`media: performed by the 3D athlete, clip not used: ${replaced.join(', ')}`);
 if (!masters.length) console.log(`media: no clips in ${SRC}/ yet; pages will show placeholders.`);
 
 /** Files each built exercise owns in OUT; everything else there is removed. */

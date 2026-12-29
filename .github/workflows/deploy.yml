@@ -44,7 +44,7 @@ jobs:
           path: |
             public/media/exercises
             .cache/clips-manifest.json
-          key: clips-${{ hashFiles('media/clips/**', 'scripts/build-media.mjs') }}
+          key: clips-${{ hashFiles('media/clips/**', 'scripts/build-media.mjs', 'src/data/moves.yaml') }}
           restore-keys: clips-
 
       # New or changed clips are encoded with ffmpeg. When every clip came back from the cache,

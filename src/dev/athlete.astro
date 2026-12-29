@@ -1,0 +1,64 @@
+---
+// Dev server only (see astro.config.mjs): every movement of the 3D athlete, to check a new one by eye.
+// tools/athlete/stills.mjs also uses this page to make his still pictures.
+import { existsSync, readFileSync } from 'node:fs';
+import { parse } from 'yaml';
+import Base from '../layouts/Base.astro';
+import AthleteFiles from '../components/AthleteFiles.astro';
+import { url } from '../lib/paths';
+
+const all = parse(readFileSync('src/data/moves.yaml', 'utf8')) as { id: string; still?: number }[];
+const moves = all
+  .filter((m) => existsSync(`public/media/athlete/moves/${m.id}.glb`))
+  .map((m) => ({ ...m, file: `${url(`media/athlete/moves/${m.id}.glb`)}?t=${Date.now()}` }));
+---
+
+<Base title="Athlete preview">
+  <main>
+    <div id="place"></div>
+    <p><label><input type="checkbox" id="mirror" /> Mirrored</label></p>
+    <ul>
+      {moves.map((m) => <li><button type="button" data-move={JSON.stringify(m)}>{m.id}</button></li>)}
+    </ul>
+  </main>
+  <AthleteFiles />
+  <script>
+    import { Athlete, type Mode } from '../scripts/athlete/viewer';
+    import type { MoveInfo } from '../lib/types';
+
+    const place = document.getElementById('place')!;
+    const mirror = document.getElementById('mirror') as HTMLInputElement;
+    const athlete = await Athlete.create(JSON.parse(document.getElementById('athlete-files')!.textContent!));
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-move]')];
+    const moves = buttons.map((b) => JSON.parse(b.dataset.move!) as MoveInfo & { still?: number });
+    athlete.attach(place);
+    athlete.start();
+    const show = (move: MoveInfo, mode: Mode = 'perform') => athlete.show({ move, mode, mirror: mirror.checked });
+    buttons.forEach((b, i) => b.addEventListener('click', () => show(moves[i])));
+    await show(moves[0]);
+    // For tools/athlete/stills.mjs.
+    Object.assign(window, { preview: { athlete, moves, show } });
+  </script>
+</Base>
+
+<style>
+  #place {
+    position: sticky;
+    top: 0;
+    aspect-ratio: 1;
+    background: #d6d6d6;
+  }
+  p,
+  ul {
+    margin: 0;
+    padding: 12px var(--pad);
+    list-style: none;
+  }
+  button {
+    width: 100%;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    font-size: 1.1rem;
+    text-align: left;
+  }
+</style>

@@ -1,0 +1,505 @@
+import {
+  AnimationMixer,
+  DirectionalLight,
+  LoopOnce,
+  LoopRepeat,
+  MathUtils,
+  Mesh,
+  PCFSoftShadowMap,
+  PerspectiveCamera,
+  PMREMGenerator,
+  Scene,
+  SkinnedMesh,
+  SRGBColorSpace,
+  TextureLoader,
+  NoToneMapping,
+  WebGLRenderer,
+  type AnimationAction,
+  type Material,
+  type MeshStandardMaterial,
+  type Object3D,
+  type Skeleton,
+} from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import type { AthleteFiles, MoveInfo, Pose } from '../../lib/types';
+import { Floor } from './floor';
+import { parallettes, pullUpBar } from './gear';
+import { POSES, route } from './poses';
+
+/**
+ * What he should do with an exercise: perform it, get into its starting position and wait,
+ * or stand and catch his breath.
+ */
+export type Mode = 'perform' | 'ready' | 'rest';
+
+interface Task {
+  move: MoveInfo;
+  mode: Mode;
+  mirror: boolean;
+}
+
+/** On his way between two neighboring positions. Played backward when he is coming out of `far`. */
+interface Travel {
+  near: Pose;
+  far: Pose;
+  to: Pose;
+  action: AnimationAction;
+  done: Promise<void>;
+  end: () => void;
+}
+
+const STANDING: MoveInfo['view'] = { x: 0.26, y: 0.88, w: 1, h: 1.95, turn: -46 };
+const FADE = 0.3;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+/** The 3D athlete: one model and one canvas, moved to wherever he is needed. */
+export class Athlete {
+  readonly canvas: HTMLCanvasElement;
+  host: HTMLElement | null = null;
+
+  private scene = new Scene();
+  private camera = new PerspectiveCamera(26, 1, 0.1, 40);
+  private sun = new DirectionalLight('#fff', 3.3);
+  private floor = new Floor(this.scene);
+  private bar = pullUpBar();
+  private lowBars = parallettes();
+  private skeletons = new Set<Skeleton>();
+  private mixer!: AnimationMixer;
+  private actions = new Map<string, Promise<AnimationAction>>();
+
+  private now: AnimationAction | null = null;
+  private pose: Pose = 'stand';
+  private travel: Travel | null = null;
+  private task: Task | null = null;
+  /** Goes up with every new task, so an older one that is still waiting for a file gives up. */
+  private ticket = 0;
+
+  private seen = { ...STANDING, lift: 9 };
+  private goal = { ...STANDING, lift: 9 };
+  /** Degrees the viewer has turned him. */
+  private turned = 0;
+
+  private frame = 0;
+  private last = 0;
+  private stale = true;
+  /** False between moving to a new place and being ready to be seen there. */
+  private settled = false;
+  private isPaused = false;
+  private ratio = Math.min(devicePixelRatio || 1, 2);
+  private pace = { frames: 0, seconds: 0, slow: 0 };
+  private resize = new ResizeObserver(() => this.fit());
+
+  private constructor(
+    private files: AthleteFiles,
+    private renderer: WebGLRenderer,
+  ) {
+    this.canvas = renderer.domElement;
+    this.canvas.className = 'athlete__canvas';
+    this.canvas.setAttribute('aria-hidden', 'true');
+    renderer.setPixelRatio(this.ratio);
+    renderer.setClearColor('#000', 0);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = PCFSoftShadowMap;
+    renderer.toneMapping = NoToneMapping;
+
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(640, 640);
+    this.sun.shadow.radius = 5;
+    this.sun.shadow.bias = -0.0006;
+    this.sun.shadow.normalBias = 0.012;
+    Object.assign(this.sun.shadow.camera, { near: 0.5, far: 8 });
+    const rim = new DirectionalLight('#fff', 0.95);
+    rim.position.set(2.4, 2.2, -2.6);
+    this.scene.add(this.sun, this.sun.target, rim, this.bar.group, this.lowBars.group);
+    this.surroundings();
+    this.aimSun(false);
+    this.turnByDragging();
+
+    // A phone can take the graphics away while the app is in the background: show the still until they're back.
+    this.canvas.addEventListener('webglcontextlost', () => this.host?.classList.remove('is-live'));
+    this.canvas.addEventListener('webglcontextrestored', () => {
+      this.surroundings();
+      this.stale = true;
+    });
+  }
+
+  /** Loads him. Rejects when the phone can't show 3D or a file doesn't arrive. */
+  static async create(files: AthleteFiles): Promise<Athlete> {
+    const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    const athlete = new Athlete(files, renderer);
+    const [model, skin, skinNormal] = await Promise.all([gltf(files.model), picture(files.skin), picture(files.skinNormal)]);
+    skin.colorSpace = SRGBColorSpace;
+    const man = model.scene;
+    man.traverse((o: Object3D) => {
+      if (!(o instanceof Mesh)) return;
+      o.castShadow = o.receiveShadow = true;
+      o.frustumCulled = false;
+      if (o instanceof SkinnedMesh) athlete.skeletons.add(o.skeleton);
+      const m = o.material as MeshStandardMaterial;
+      if (m.name === 'skin') {
+        m.map = skin;
+        m.normalMap = skinNormal;
+        m.needsUpdate = true;
+      } else hemFirst(m);
+    });
+    athlete.scene.add(man);
+    athlete.mixer = new AnimationMixer(man);
+    athlete.mixer.addEventListener('finished', ({ action }) => athlete.arrive(action));
+    return athlete;
+  }
+
+  // ---------- what he does ----------
+
+  /** Move him to another place on the page. He starts there afresh, without walking over. */
+  attach(host: HTMLElement) {
+    if (this.host === host) return;
+    this.host?.classList.remove('is-live');
+    if (this.host) this.resize.unobserve(this.host);
+    this.host = host;
+    this.settled = false;
+    this.task = null;
+    host.append(this.canvas);
+    this.resize.observe(host);
+    this.fit();
+  }
+
+  /**
+   * Give him a task. He gets there by himself, through the positions in between, or at once
+   * when he has just been moved to a new place.
+   */
+  async show(task: Task) {
+    const old = this.task;
+    if (old && old.move.id === task.move.id && old.mode === task.mode && old.mirror === task.mirror) return;
+    const cut = !old;
+    this.task = task;
+    const mine = ++this.ticket;
+    const { move, mode } = task;
+    if (old?.move.id !== move.id) this.turned = 0;
+    this.canvas.style.transform = task.mirror ? 'scaleX(-1)' : '';
+
+    // Fetch what comes next first; until it's here he carries on with what he was doing.
+    const next = mode === 'perform' ? await this.action(move.file) : null;
+    const idle = await this.action(this.files.poses.stand);
+    if (mine !== this.ticket) return;
+
+    const to: Pose = mode === 'rest' ? 'stand' : move.from;
+    this.aim(mode === 'rest' ? STANDING : move.view, cut);
+    if (cut) {
+      const hold = to === 'stand' ? idle : await this.action(this.files.poses[to]);
+      if (mine !== this.ticket) return;
+      this.mixer.stopAllAction();
+      this.now = null;
+      this.travel?.end();
+      this.travel = null;
+      this.pose = to;
+      if (next) this.play(next, 0);
+      else if (to === 'stand') this.play(idle, 0);
+      else this.play(hold, 0, { at: hold.getClip().duration, rate: 0 });
+      this.equip(9);
+      this.mixer.update(0);
+      this.settled = true;
+      this.draw();
+      this.host?.classList.add('is-live');
+      return;
+    }
+
+    if (!(await this.getTo(to, mine))) return;
+    if (next) this.play(next, move.fade ?? FADE);
+    else if (to === 'stand') this.play(idle, 0.45);
+    else {
+      // Already there, or just arrived: wait in the last frame of the movement that led here.
+      const hold = await this.action(this.files.poses[to]);
+      if (mine === this.ticket) this.play(hold, FADE, { at: hold.getClip().duration, rate: 0 });
+    }
+  }
+
+  /** Fetch an exercise's movement before it's needed. */
+  prepare(move: MoveInfo) {
+    this.action(move.file).catch(() => {});
+  }
+
+  set paused(paused: boolean) {
+    this.isPaused = paused;
+  }
+
+  private action(file: string): Promise<AnimationAction> {
+    let action = this.actions.get(file);
+    if (!action) {
+      action = gltf(file).then((g) => this.mixer.clipAction(g.animations[0]));
+      action.catch(() => this.actions.delete(file)); // try again next time
+      this.actions.set(file, action);
+    }
+    return action;
+  }
+
+  /** Blend into a movement. `once` stops in its last frame instead of repeating; rate 0 waits in one frame. */
+  private play(action: AnimationAction, fade: number, options: { at?: number; rate?: number; once?: boolean } = {}) {
+    const { at = 0, rate = 1 } = options;
+    const once = options.once ?? rate !== 1;
+    if (action === this.now) {
+      if (once) return; // already waiting there
+      if (action.getEffectiveTimeScale() === rate) return; // already performing it
+    }
+    action.reset();
+    action.time = at;
+    action.enabled = true;
+    action.setEffectiveTimeScale(rate).setEffectiveWeight(1);
+    action.setLoop(once ? LoopOnce : LoopRepeat, Infinity);
+    action.clampWhenFinished = once;
+    action.play();
+    if (this.now && this.now !== action) {
+      if (fade) action.crossFadeFrom(this.now, fade, false);
+      else this.now.stop();
+    }
+    this.now = action;
+  }
+
+  /** Walk from position to position, one movement at a time. A change of mind halfway turns the movement around. */
+  private async getTo(goal: Pose, mine: number): Promise<boolean> {
+    for (;;) {
+      if (mine !== this.ticket) return false;
+      if (this.travel) {
+        const t = this.travel;
+        const to = route(t.near, goal).length < route(t.far, goal).length ? t.near : t.far;
+        if (t.to !== to) {
+          t.to = to;
+          t.action.setEffectiveTimeScale(to === t.far ? 1 : -1.15);
+        }
+      } else {
+        if (this.pose === goal) return true;
+        const next = route(this.pose, goal)[1];
+        const far = POSES[next].after === this.pose ? next : this.pose;
+        const action = await this.action(this.files.poses[far]);
+        if (mine !== this.ticket) return false;
+        if (this.travel) continue;
+        const into = next === far;
+        // Coming out of a position he is waiting in: the same movement, now played backward.
+        if (action === this.now) this.now = null;
+        this.play(action, 0.32, { at: into ? 0 : action.getClip().duration, rate: into ? 1 : -1.15, once: true });
+        let end = () => {};
+        const done = new Promise<void>((resolve) => (end = resolve));
+        this.travel = { near: POSES[far].after!, far, to: next, action, done, end };
+      }
+      await this.travel!.done;
+    }
+  }
+
+  private arrive(action: AnimationAction) {
+    const t = this.travel;
+    if (!t || t.action !== action) return;
+    this.pose = t.to;
+    this.travel = null;
+    t.end();
+  }
+
+  /** Fade his equipment in and out. The low bars stay until he has stepped off them. */
+  private equip(dt: number): boolean {
+    const gear = this.task && this.task.mode !== 'rest' ? this.task.move.gear : undefined;
+    const onBars = this.pose === 'tuck-hold' || this.travel?.far === 'tuck-hold';
+    const bar = this.bar.update(gear === 'pull-up-bar', dt);
+    const low = this.lowBars.update(onBars || (gear === 'parallettes' && this.pose === 'stand' && !this.travel), dt);
+    return bar || low;
+  }
+
+  // ---------- drawing ----------
+
+  start() {
+    if (this.frame) return;
+    this.last = 0;
+    this.stale = true;
+    this.frame = requestAnimationFrame(this.tick);
+  }
+
+  stop() {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+  }
+
+  private tick = (ms: number) => {
+    this.frame = requestAnimationFrame(this.tick);
+    const dt = this.last ? Math.min((ms - this.last) / 1000, 0.1) : 0;
+    this.last = ms;
+    if (!this.settled) return;
+    this.advance(dt || 0.016);
+    if (dt) this.keepPace(dt);
+  };
+
+  /** One step in time, drawn when anything changed. */
+  private advance(dt: number) {
+    if (!this.isPaused) this.mixer.update(dt);
+    const equipping = this.equip(dt);
+    const panning = this.pan(dt);
+    if (this.isPaused && !equipping && !panning && !this.stale) return;
+    this.draw();
+    if (!this.host?.classList.contains('is-live')) this.host?.classList.add('is-live');
+  }
+
+  private draw() {
+    this.stale = false;
+    this.placeCamera();
+    this.scene.updateMatrixWorld();
+    for (const s of this.skeletons) s.update(); // so his shadow is never a frame behind
+    this.floor.update(this.renderer);
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  private fit() {
+    const w = this.host?.clientWidth ?? 0;
+    const h = this.host?.clientHeight ?? 0;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    if (this.now && this.host?.classList.contains('is-live')) this.draw(); // resizing clears the canvas
+    this.stale = true;
+  }
+
+  private aim(view: MoveInfo['view'], cut: boolean) {
+    this.goal = { ...view, lift: view.y < 0.6 ? 13 : 9 };
+    if (cut) this.seen = { ...this.goal };
+    this.aimSun(view.h > 2.2);
+  }
+
+  /** The area that gets a cast shadow: larger for jumps and the pull-up bar. */
+  private aimSun(tall: boolean) {
+    const reach = tall ? 2.15 : 1.7;
+    const area = this.sun.shadow.camera;
+    if (area.right === reach) return;
+    Object.assign(area, { left: -reach, right: reach, top: reach, bottom: -reach });
+    area.updateProjectionMatrix();
+    this.sun.position.set(-2.1, tall ? 3.85 : 3.3, 2.7);
+    this.sun.target.position.set(0.3, tall ? 0.85 : 0.3, 0);
+  }
+
+  /** Glide toward what the camera should show; returns true while it moves. */
+  private pan(dt: number): boolean {
+    const k = calm() ? 1 : 1 - Math.exp(-dt * 3.6);
+    let moving = false;
+    for (const key of ['x', 'y', 'w', 'h', 'turn', 'lift'] as const) {
+      const gap = this.goal[key] - this.seen[key];
+      if (Math.abs(gap) < 0.0005) continue;
+      this.seen[key] += gap * k;
+      moving = true;
+    }
+    return moving;
+  }
+
+  private placeCamera() {
+    const { x, y, w, h, turn, lift } = this.seen;
+    const around = MathUtils.degToRad(turn + this.turned);
+    const up = MathUtils.degToRad(lift);
+    // Seen from the front he takes less width than from the side.
+    const width = w * (0.45 + 0.55 * Math.abs(Math.cos(around)));
+    const half = Math.tan(MathUtils.degToRad(this.camera.fov / 2));
+    const away = Math.max(h / 2 / half, width / 2 / half / this.camera.aspect) * 1.03 + 0.35;
+    this.camera.position.set(
+      x + Math.sin(around) * Math.cos(up) * away,
+      y + Math.sin(up) * away,
+      Math.cos(around) * Math.cos(up) * away,
+    );
+    this.camera.lookAt(x, y, 0);
+  }
+
+  /** An older phone that can't keep up gets a slightly softer picture instead of a stutter. */
+  private keepPace(dt: number) {
+    const p = this.pace;
+    p.frames++;
+    p.seconds += dt;
+    if (p.seconds < 1) return;
+    // Low Power Mode holds every page at 30 frames per second, which isn't slowness.
+    p.slow = p.frames / p.seconds < 26 ? p.slow + 1 : 0;
+    p.frames = p.seconds = 0;
+    if (p.slow < 3 || this.ratio <= 1) return;
+    p.slow = 0;
+    this.ratio = Math.max(1, this.ratio - 0.5);
+    this.renderer.setPixelRatio(this.ratio);
+    this.fit();
+  }
+
+  private surroundings() {
+    const maker = new PMREMGenerator(this.renderer);
+    this.scene.environment = maker.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.52;
+    maker.dispose();
+  }
+
+  /** Drag sideways to see him from another side. Up and down stay free for scrolling and closing sheets. */
+  private turnByDragging() {
+    const { canvas } = this;
+    let id: number | null = null;
+    let from = { x: 0, y: 0 };
+    let turning = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (id !== null || e.button !== 0) return;
+      id = e.pointerId;
+      from = { x: e.clientX, y: e.clientY };
+      turning = false;
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id) return;
+      const dx = e.clientX - from.x;
+      if (!turning) {
+        if (Math.abs(e.clientY - from.y) > 8 && Math.abs(e.clientY - from.y) > Math.abs(dx)) id = null;
+        else if (Math.abs(dx) > 6) {
+          turning = true;
+          canvas.setPointerCapture(e.pointerId);
+        }
+        if (!turning) return;
+      }
+      e.stopPropagation(); // the sheet he stands in doesn't follow the finger
+      from.x = e.clientX;
+      this.turned -= dx * 0.45 * (this.task?.mirror ? -1 : 1);
+      this.stale = true;
+    });
+    const end = (e: PointerEvent) => {
+      if (e.pointerId === id) id = null;
+    };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+  }
+
+  // ---------- for the tools ----------
+
+  /** Draws one moment of an exercise and returns it as a PNG address (tools/athlete/stills.mjs). */
+  async still(move: MoveInfo, second: number): Promise<string> {
+    this.stop();
+    this.task = null;
+    await this.show({ move, mode: 'perform', mirror: false });
+    this.mixer.setTime(second);
+    this.draw();
+    return this.canvas.toDataURL('image/png');
+  }
+}
+
+async function gltf(url: string) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return loader.parseAsync(await res.arrayBuffer(), '');
+}
+
+async function picture(url: string) {
+  const texture = await new TextureLoader().loadAsync(url);
+  texture.flipY = false;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+/**
+ * The lower shirt hangs over the shorts. Where the two nearly touch, the shirt is drawn a little
+ * closer, so its hem stays clean. The model marks those points in the alpha of its vertex colors.
+ */
+function hemFirst(m: Material) {
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>
+      #ifdef USE_COLOR_ALPHA
+      { vec4 q = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + (1. - color.a) * .026, 1.); gl_Position.z = q.z / q.w * gl_Position.w; }
+      #endif`,
+    );
+  };
+}
