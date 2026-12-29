@@ -14,7 +14,7 @@ print('bones',len(B))
 A=np.zeros((len(names),len(B)))
 for i,n in enumerate(names): A[i,bi[MAP[n]]]=1
 # sample poses
-COUNT={'stand':2,'squats':12,'push-ups':10,'90-degree-hold-toe-taps':12,'to-plank':14,'jumping-jacks':12,'mountain-climbers':12,'plank-knees-to-elbow':12,'half-burpees':16,'low-plank-to-high-plank':12,'jump-squats':9,'jump-pull-ups':15,'pike-push-up':6,'tuck-l-sit-hold':1,'to-forearm-plank':3,'to-pike':4,'to-tuck-hold':10}   # how many moments of each movement the clothes are fitted to; 8 when not listed
+COUNT={'burpees':20,'butt-kicks':10,'high-knee-taps':10,'stand':2,'squats':12,'push-ups':10,'90-degree-hold-toe-taps':12,'to-plank':14,'jumping-jacks':12,'mountain-climbers':12,'plank-knees-to-elbow':12,'half-burpees':16,'low-plank-to-high-plank':12,'jump-squats':9,'jump-pull-ups':15,'pike-push-up':6,'tuck-l-sit-hold':1,'to-forearm-plank':3,'to-pike':4,'to-tuck-hold':10}   # how many moments of each movement the clothes are fitted to; 8 when not listed
 S=[]
 for n,(f,d) in rig.CLIPS.items():
     for t in np.linspace(0,d,COUNT.get(n,8),endpoint=False):
@@ -123,7 +123,7 @@ for k,gap,cap in (('shorts',.0032,.010),('tee',.0042,.016)):
     g['v']=v+tot
 pickle.dump(dict(mesh=OUT,B=B,par={b:bpar(b) for b in B},head={b:po.head[b] for b in B},bidx=Mu['bidx'],full=(M['body_full'][0],M['body_full'][1])),open('fit.pkl','wb'))
 # ---- bone tracks of every clip
-FAST={'jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
+FAST={'burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
 CL={}
 for n,(f,d) in rig.CLIPS.items():
     N=int(round(d*(30 if n in FAST else 24))); fr=[]

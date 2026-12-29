@@ -133,14 +133,15 @@ def _hb():
     pkk=dict(S=(-.040,.546),chest=-4,pelvis=-10,head=9,clav=(12,2),pole=(1,.12,.02),wrist=(0,.275,WH),turn=14,**FL); pkk['ankle']=planted(XP,86)
     a2=dict(air,hip=(.375,.745),pelvis=-20,chest=-26,head=-2); a2.update(ankle=(.72,.130,.270),foot=34,toe=34)
     return Keys([0,.12,.34,.50,.58,.78,.92,1.02,1.26,1.36,1.62,1.78,1.97,2.16,2.24,2.62],[rd,rd,dip,cr,cr,air,ext,b2,bt,bt,pk,pkk,a2,cr,cr,rd],2.70)
+def _planted(q):
+    """toes stay on one spot while they carry weight"""
+    f=planted(XP,float(q['L']['toe'])); p={k:v for k,v in q.items() if k[0]!='_'}
+    for s in 'LR': p[s]={**q[s]}; p[s].pop('ankle')
+    p['ankle']=f; return key(p)
 def half_burpees(t):
     if 'h' not in _L: _L['h']=_hb()
     q=_L['h'](t)
-    if 1.02<t<1.78:                                  # toes stay on one spot while they carry weight
-        tt=float(q['L']['toe']); f=planted(XP,tt); p={k:v for k,v in q.items() if k[0]!='_'}
-        for s in 'LR': p[s]={**q[s]}; p[s].pop('ankle')
-        p['ankle']=f; q=key(p)
-    return q
+    return _planted(q) if 1.02<t<1.78 else q
 # ---------------------------------------------------------------- pike push-ups
 PKX=.905
 def _pike(S,chest,head,pole,clav,pel=None):
@@ -198,5 +199,50 @@ def _jp():
 def jump_pullups(t):
     if 'j' not in _L: _L['j']=_jp()
     return _L['j'](t)
-MOVES={'jumping-jacks':(jacks,1.2),'mountain-climbers':(climb,1.36),'plank-knees-to-elbow':(knees_elbow,3.2),'half-burpees':(half_burpees,2.70),'low-plank-to-high-plank':(low_high,5.2),'jump-squats':(jump_squats,1.56),
+# ---------------------------------------------------------------- burpees: chest to the floor, then a tuck jump
+BP=dict(D=3.40,off=2.90,z=1.0,G=9.81)
+def _bp():
+    fr=dict(wr=(-.250,-.055,.030),pole=(.35,.75,-.8),palm=(.1,-1,0),fist=.8)
+    ld=base((AX+.015,BP['z']),86,80,82,clav=(5,2),**ball(62,90),**fr); ab=base((AX+.095,.800),66,60,74,clav=(6,1),**ball(88,90),**{**fr,'wr':(-.250,-.030,-.080)})
+    rd=base((AX+.150,.560),32,42,66,clav=(8,1),wr=(-.235,.02,-.235),pole=(1,.45,-.35),palm=(0,-1,0),fist=.8,**ball(90,90,knee=(-1,.40,0)))
+    up=base((AX+.140,.600),44,50,78,clav=(4,1),wr=(-.200,.02,-.300),pole=(1,.45,-.35),palm=(0,-1,0),fist=.7,**ball(90,90,knee=(-1,.40,0)))
+    to=base((AX+.010,BP['z']),86,84,88,clav=(6,14),wr=(-.330,-.020,.170),pole=(.1,.8,-.8),palm=(.1,-1,0),fist=.6,**ball(60,90))
+    tk=base((AX+.050,1.30),66,58,76,clav=(8,4),wr=(-.270,-.050,-.010),pole=(.3,.75,-.8),palm=(.1,-1,0),fist=.8,ankle=(AX-.140,.135,1.000),foot=64,toe=68,yaw=8,knee=(-1,.16,.6))
+    dn=base((AX+.030,1.16),80,74,80,clav=(6,3),wr=(-.260,-.050,.015),pole=(.35,.75,-.8),palm=(.1,-1,0),fist=.8,ankle=(AX+.010,.155,.350),foot=60,toe=74,yaw=16,knee=(-1,.35,.1))
+    h=_hb(); at=lambda t:h(t)                       # everything on the floor is the half burpee
+    ts=[.60,.74,.82,1.02,1.16,1.26,1.50,1.60,1.86,2.02,2.21,2.40,2.47]; hs=[.34,.50,.58,.78,.92,1.02,1.26,1.36,1.62,1.78,1.97,2.16,2.24]
+    return Keys([0,.16,.42]+ts+[2.69,2.90,3.15,3.31],[ld,ab,rd]+[at(x) for x in hs]+[up,to,tk,dn],BP['D'])
+def burpees(t):
+    if 'b' not in _L: _L['b']=_bp()
+    t=t%BP['D']; q=_L['b'](t)
+    if 1.26<t<2.02: return _planted(q)
+    if t>BP['off']:                                 # in the air: gravity decides, and the hips drop a little as the knees come up
+        u=t-BP['off']; T=BP['D']-BP['off']; q['hip'][1]=BP['z']+BP['G']*T/2*u-BP['G']/2*u*u-.05*np.sin(np.pi*u/T)**2
+    return q
+# ---------------------------------------------------------------- running in place
+def _run(t,D,swing,pitch,poleup,arms,body):
+    """Two light steps from ball of foot to ball of foot. swing: where the ankle goes, from the hip, while that leg is in the air."""
+    ON=.46; h=D/2; o=2*np.pi*(t/D); z=.950+.022*np.cos(2*o-4*np.pi*.48); hip=(AX+.006,z); q=base(hip,*body,clav=(2,-1)); q.update(rollp=2.2*np.sin(o+.35),rollc=-1.2*np.sin(o+.35))
+    for s,ph in(('L',(t/D)%1),('R',(t/D+.5)%1)):
+        F=lambda a:ball(a,90,0,AX,.105,8,knee=(-1,.12,0)); a0,a1=F(58),F(70)
+        if ph<=ON: d=F(float(PchipInterpolator([0,.12,.24,.36,ON],[70,84,86,76,58])(ph)))
+        else:
+            k=[ON]+[x for x,_ in swing]+[1.0]; P=[np.array(a0['ankle'])]+[np.array([hip[0]+v[0],v[1],hip[1]+v[2]]) for _,v in swing]+[np.array(a1['ankle'])]
+            an=PchipInterpolator(k,np.array(P))(ph); ft=float(PchipInterpolator(k,[58]+pitch+[70])(ph)); w=np.sin(np.pi*(ph-ON)/(1-ON))**1.0
+            d=dict(ankle=tuple(an),foot=ft,toe=ft+(90-58)*max(0,1-(ph-ON)/.10)+(90-70)*max(0,1-(1-ph)/.10),yaw=8*(1-w)+3*w,knee=tuple(np.array([-1,.12,0])*(1-w)+np.array(poleup)*w))
+        q[s]={**d,**arms(s,ph,o)}
+    return q
+def butt_kicks(t,D=.92):
+    """arms loose at his sides, heels up to the glutes, thighs pointing down"""
+    swing=[(.57,(.215,.100,-.590)),(.73,(.178,.098,-.060)),(.88,(.150,.102,-.560))]
+    def arms(s,ph,o):
+        a=np.sin(o+(0 if s=='L' else np.pi)); return dict(wr=(-.020-.075*a,.120,-.478),pole=(1,.40,0),palm=(-.15,-1,0),fist=.35)
+    return _run(t,D,swing,[-2,-72,8],(-.30,.05,-1),arms,(88,86,84))
+def high_knees(t,D=.94):
+    """palms held at waist height, each knee comes up to tap one"""
+    swing=[(.57,(-.040,.104,-.560)),(.73,(-.345,.112,-.402)),(.87,(-.170,.106,-.600))]
+    def arms(s,ph,o):
+        hit=np.exp(-((ph-.725)/.075)**2); return dict(wr=(-.262,-.085,-.280-.005*hit),pole=(1,.42,-.9),hx=1,hf=(-1,-.12,-.02),hn=(-.02,0,-1),palm=(0,-.3,-1))
+    return _run(t,D,swing,[58,76,84],(-1,.10,.35),arms,(91,89,86))
+MOVES={'burpees':(burpees,3.40),'butt-kicks':(butt_kicks,.92),'high-knee-taps':(high_knees,.94),'jumping-jacks':(jacks,1.2),'mountain-climbers':(climb,1.36),'plank-knees-to-elbow':(knees_elbow,3.2),'half-burpees':(half_burpees,2.70),'low-plank-to-high-plank':(low_high,5.2),'jump-squats':(jump_squats,1.56),
        'jump-pull-ups':(jump_pullups,3.20),'pike-push-up':(pike,3.0),'tuck-l-sit-hold':(tuck,4.0),'to-forearm-plank':(low_in,1.3),'to-pike':(pike_in,1.0),'to-tuck-hold':(mount,2.6)}

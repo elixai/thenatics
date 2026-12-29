@@ -58,3 +58,16 @@
   from: stand
   view: { x: 0.16, y: 0.86, w: 1.35, h: 1.95, turn: -46 }
   still: 1.7
+- id: burpees
+  from: stand
+  view: { x: 0.40, y: 1.05, w: 2.0, h: 2.3, turn: -18 }
+  fade: 0.35
+  still: 3.13
+- id: high-knee-taps
+  from: stand
+  view: { x: 0.20, y: 0.92, w: 1.35, h: 2.02, turn: -44 }
+  still: 0.21
+- id: butt-kicks
+  from: stand
+  view: { x: 0.38, y: 0.92, w: 1.35, h: 2.02, turn: -16 }
+  still: 0.21
