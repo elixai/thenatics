@@ -28,7 +28,7 @@ def ao(V,N,dist=.35,n=96):
 # ---------- body: UVs from the open base mesh
 P,F,Gp,raw,UV,FU=mb.build(mb.RECIPE); fu={tuple(f):u for f,g,u in zip(F,Gp,FU) if g=='body'}
 AS=pickle.load(open('assets.pkl','rb')); COVER=AS['COVER']; body=AS['mesh']['body']; bf=[[int(bidx[i]) for i in f] for f in body[1]]
-HIDE=lambda q:(q[:,2]<.184-.010*(q[:,1]<-.02))&(q[:,2]>-.080)&(abs(q[:,0])<.25)
+HIDE=lambda q:(q[:,2]<.184-.010*(q[:,1]<-.02))&(q[:,2]>-.080-.080*(abs(q[:,0])<.090))&(abs(q[:,0])<.25)          # a little further down between the legs
 quads=[(l,fu[tuple(g)]) for l,g in zip(body[1],bf)]
 Vb=np.asarray(body[0]); arm=np.zeros(len(Vb),bool); hid=HIDE(Vb)
 cv_=COVER[bidx]; slv=(abs(Vb[:,0])>.215)&(Vb[:,2]<.62)

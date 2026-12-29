@@ -11,6 +11,14 @@ def cyl(a,b,r,n=14):
     P=np.vstack([a+c,b+c]); F=[[i,(i+1)%n,n+i] for i in range(n)]+[[(i+1)%n,n+(i+1)%n,n+i] for i in range(n)]; return P,np.array(F)
 def gear(name):
     if name in('dips','to-support'): return [cyl((rig.DX-.55,y,rig.DZ),(rig.DX+.55,y,rig.DZ),.019) for y in(-rig.DY,rig.DY)]
+    box=lambda x0,x1,h,w=.45,t=None:(lambda P:(P,np.array([[0,1,2],[0,2,3],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]])))(np.array([[x,y,z] for z in(h if t is None else t+0,0 if t is None else h-t) for x,y in((x0,-w),(x1,-w),(x1,w),(x0,w))]) if t is None else np.array([[x,y,z] for z in(h,h-t) for x,y in((x0,-w),(x1,-w),(x1,w),(x0,w))]))
+    if name in('bench-dips','supinated-bench-dips','one-arm-bench-dips','to-bench','to-bench-reversed','to-one-arm-bench'): return [box(rig.BX,rig.BX+.32,rig.BH,.55,.08)]
+    if name in('beginner-bench-dips','to-stool'): return [box(rig.BX,rig.BX+.36,rig.SH,.30,.05)]
+    if name in('elevated-bench-dips','to-two-benches'): return [box(rig.BX,rig.BX+.32,rig.BH,.55,.08),box(rig.FX-.32,rig.FX,rig.FH,.55,.08)]
+    if name in('elevated-bench-dip-lean-hold','to-lean-hold'): return [box(rig.FX-.32,rig.FX,rig.FH,.55,.08)]
+    if name in('elevated-pseudo-push-ups-to-pike-press','to-bench-plank'): return [box(rig.FAR['x'],rig.FAR['x']+.32,rig.FAR['h'],.55,.08)]
+    if name.startswith('elevated-') or name in('to-box-pike','to-diamond-pike','to-wide-pike'): return [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)]
+    if name in('seated-in-and-out-dumbbell','to-seated-hold'): return [lambda R,H,p: rig.dumbbell(p,cyl)]
     if name=='wall-walks': return [cyl((rig.WALL+.02,y,0),(rig.WALL+.02,y,2.3),.02) for y in(-.6,0,.6)]
     if name in('jump-pull-ups','hanging-scapula-retractions','to-hang','pull-ups'): return [cyl((rig.BAR[0],-.75,rig.BAR[1]),(rig.BAR[0],.75,rig.BAR[1]),.016)]+[cyl((rig.BAR[0],y,0),(rig.BAR[0],y,rig.BAR[1]+.05),.03) for y in(-.75,.75)]
     if name in('tuck-l-sit-hold','to-tuck-hold'): return [cyl((rig.PX-.24,y,rig.PZ),(rig.PX+.24,y,rig.PZ),.019) for y in(-rig.PY,rig.PY)]
@@ -33,7 +41,7 @@ def main(out,az,el,specs,cols=6,W=300,Hh=300,h=2.0,cx=.2,cz=.9,cy=0):
     for sp in specs:
         n,ts=sp.split(':'); f,d=rig.CLIPS[n]
         for t in ts.split(','):
-            t=float(t); p=f(t); R,H=rig.solve2(p); o=deform_pose(R,H,1,offsets(n,p,R,H)); im=shot(o,gear(n),az,el,cx,cz,h,W,Hh,cy); l=lows(o,p)
+            t=float(t); p=f(t); R,H=rig.solve2(p); o=deform_pose(R,H,1,offsets(n,p,R,H)); im=shot(o,[y for g in gear(n) for y in(g(R,H,p) if callable(g) else [g])],az,el,cx,cz,h,W,Hh,cy); l=lows(o,p)
             cv2.putText(im,f'{n} {t:.2f}',(5,14),0,.42,0,1); cv2.putText(im,f"{l['soleL']:.0f} {l['soleR']:.0f} {l['_full']:.0f}",(5,Hh-6),0,.4,0,1); T.append(im)
     while len(T)%cols: T.append(np.full((Hh,W),255,np.uint8))
     cv2.imwrite(out,np.vstack([np.hstack(T[i:i+cols]) for i in range(0,len(T),cols)]),[cv2.IMWRITE_JPEG_QUALITY,85])

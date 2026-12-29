@@ -73,6 +73,6 @@ def offsets(name,p,R,H):
     key='taps' if name=='90-degree-hold-toe-taps' else 'floor'
     if key not in OFF:
         q=(rig.toe_taps(1.3) if key=='taps' else rig.pushup(0)); press_for(*rig.solve2(q),key)
-    fl={s:float({**p,**p.get(s,{})}['flat'])*float(np.clip(1-(H['wrist.'+s][2]-rig.WH-.004)/.03,0,1)) for s in 'LR'}
+    fl={s:float({**p,**p.get(s,{})}['flat'])*float(np.clip(1-(H['wrist.'+s][2]-{**p,**p.get(s,{})}.get('hz',0)-rig.WH-.004)/.03,0,1)) for s in 'LR'}
     if max(fl.values())<.01: return None
     return OFF[key]*(SFX['L']*fl['L']+SFX['R']*fl['R'])

@@ -1,5 +1,5 @@
 """Fit a standard 4-influence skin to the full-quality deformation over all exercises."""
-from skin import *; import json,subprocess,pickle,time,os
+from skin import *; import json,subprocess,pickle,time,os,sys
 from scipy.optimize import nnls
 import scene
 reset(64,64,1); athlete(); prep()
@@ -13,18 +13,32 @@ def bpar(b): q=par[b]; return MAP[q] if q else None
 print('bones',len(B))
 A=np.zeros((len(names),len(B)))
 for i,n in enumerate(names): A[i,bi[MAP[n]]]=1
-# sample poses
-COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8,'switching-mountain-climbers':10,'bicycles':16,'hanging-scapula-retractions':5,'to-lying':14,'to-hang':8,'burpees':20,'butt-kicks':10,'high-knee-taps':10,'stand':2,'squats':12,'push-ups':10,'90-degree-hold-toe-taps':12,'to-plank':14,'jumping-jacks':12,'mountain-climbers':12,'plank-knees-to-elbow':12,'half-burpees':16,'low-plank-to-high-plank':12,'jump-squats':9,'jump-pull-ups':15,'pike-push-up':6,'tuck-l-sit-hold':1,'to-forearm-plank':3,'to-pike':4,'to-tuck-hold':10}   # how many moments of each movement the clothes are fitted to; 8 when not listed
-S=[]
-for n,(f,d) in rig.CLIPS.items():
-    for t in np.linspace(0,d,COUNT.get(n,8),endpoint=False):
-        p=f(t); R,H=rig.solve2(p); S.append((n,t,p,R,H))
 def bonepose(name,p,R,H):
     off=offsets(name,p,R,H); H=dict(H)
     if off is not None:
         for b in B:
             if b.startswith('finger'): H[b]=H[b]+np.array([0,0,off[po.ix[b]]])
     return R,H
+def tracks():
+# ---- bone tracks of every clip
+    FAST={'plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
+    CL={}
+    for n,(f,d) in rig.CLIPS.items():
+        N=int(round(d*(30 if n in FAST else 24))); fr=[]
+        for i in range(N+1):
+            t=min(i*d/N,d-1e-6) if n.startswith('to-') else (i%N)*d/N; p=f(t); R,H=bonepose(n,p,*rig.solve2(p)); fr.append((np.stack([R[b] for b in B]),np.stack([H[b] for b in B])))
+        CL[n]=dict(d=d,R=np.stack([x[0] for x in fr]),H=np.stack([x[1] for x in fr]))
+    pickle.dump(CL,open('clips.pkl','wb')); print({k:v['R'].shape for k,v in CL.items()})
+if sys.argv[1:]==['moves']: tracks(); sys.exit()          # his body and clothes stay as they are
+# sample poses
+COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8,'switching-mountain-climbers':10,'bicycles':16,'hanging-scapula-retractions':5,'to-lying':14,'to-hang':8,'burpees':20,'butt-kicks':10,'high-knee-taps':10,'stand':2,'squats':12,'push-ups':10,'90-degree-hold-toe-taps':12,'to-plank':14,'jumping-jacks':12,'mountain-climbers':12,'plank-knees-to-elbow':12,'half-burpees':16,'low-plank-to-high-plank':12,'jump-squats':9,'jump-pull-ups':15,'pike-push-up':6,'tuck-l-sit-hold':1,'to-forearm-plank':3,'to-pike':4,'to-tuck-hold':10,
+       'plank-in-and-outs':8,'plank-in-and-out-and-open-and-closed':8,'seated-in-and-outs':6,'seated-in-and-out-dumbbell':3,'seated-in-and-outs-resistance-band':3,'seated-in-and-outs-weighted-vest':0,'beginner-bench-dips':2,'bench-dips':4,'supinated-bench-dips':4,'elevated-bench-dips':4,'one-arm-bench-dips':4,'elevated-bench-dip-lean-hold':1,
+       'elevated-pike-push-up':4,'elevated-diamond-pike-push-up':4,'elevated-diamond-pike-push-ups-and-hold':0,'elevated-wide-pike-push-up':4,'elevated-pseudo-push-ups-to-pike-press':8,
+       'to-seated':2,'to-seated-hold':4,'to-stool':2,'to-bench':5,'to-bench-reversed':3,'to-two-benches':8,'to-one-arm-bench':6,'to-lean-hold':8,'to-box-pike':8,'to-diamond-pike':2,'to-wide-pike':2,'to-bench-plank':6}   # how many moments of each movement the clothes are fitted to; 8 when not listed
+S=[]
+for n,(f,d) in rig.CLIPS.items():
+    for t in np.linspace(0,d,COUNT.get(n,8),endpoint=False):
+        p=f(t); R,H=rig.solve2(p); S.append((n,t,p,R,H))
 t0=time.time(); Y={k:[] for k in('body','shorts','tee','collar','sockL','sockR')}; BT=[]; X=[]; deform_full=[]; BV=[]
 for n,t,p,R,H in S:
     o=deform_pose(R,H,1,offsets(n,p,R,H))
@@ -122,12 +136,4 @@ for k,gap,cap in (('shorts',.0032,.010),('tee',.0042,.016)):
         sd=(g['w']*np.isin(g['j'],Lb)).sum(1)-(g['w']*np.isin(g['j'],Rb_)).sum(1); z_=v+tot; q_=(abs(sd)>.12)&(z_[:,2]<.03); z_[q_,0]=np.sign(sd[q_])*np.maximum(z_[q_,0]*np.sign(sd[q_]),.0022); tot=z_-v
     g['v']=v+tot
 pickle.dump(dict(mesh=OUT,B=B,par={b:bpar(b) for b in B},head={b:po.head[b] for b in B},bidx=Mu['bidx'],full=(M['body_full'][0],M['body_full'][1])),open('fit.pkl','wb'))
-# ---- bone tracks of every clip
-FAST={'switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
-CL={}
-for n,(f,d) in rig.CLIPS.items():
-    N=int(round(d*(30 if n in FAST else 24))); fr=[]
-    for i in range(N+1):
-        t=min(i*d/N,d-1e-6) if n.startswith('to-') else (i%N)*d/N; p=f(t); R,H=bonepose(n,p,*rig.solve2(p)); fr.append((np.stack([R[b] for b in B]),np.stack([H[b] for b in B])))
-    CL[n]=dict(d=d,R=np.stack([x[0] for x in fr]),H=np.stack([x[1] for x in fr]))
-pickle.dump(CL,open('clips.pkl','wb')); print({k:v['R'].shape for k,v in CL.items()})
+tracks()

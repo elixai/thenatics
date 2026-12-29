@@ -12,20 +12,22 @@ import {
   SkinnedMesh,
   SRGBColorSpace,
   TextureLoader,
+  Vector3,
   NoToneMapping,
   WebGLRenderer,
+  Skeleton,
   type AnimationAction,
+  type Bone,
   type Material,
   type MeshStandardMaterial,
   type Object3D,
-  type Skeleton,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { AthleteFiles, GearName, MoveInfo, Pose } from '../../lib/types';
 import { Floor } from './floor';
-import { dipBars, parallettes, pullUpBar, wall, type Gear } from './gear';
+import { band, bench, box, dipBars, dumbbell, farBench, footBench, Gear, parallettes, post, pullUpBar, stool, wall } from './gear';
 import { POSES, route } from './poses';
 
 /**
@@ -57,8 +59,26 @@ interface Climb {
   end: () => void;
 }
 
+/**
+ * Equipment that stands around him: the positions in which he is using it, and those in which it can
+ * already wait for him. Anywhere else it would be in his way.
+ */
+const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
+  parallettes: { used: ['tuck-hold'], waits: ['stand'] },
+  'dip-bars': { used: ['support'], waits: ['stand'] },
+  wall: { used: [], waits: ['stand', 'plank'] },
+  bench: { used: ['bench', 'bench-reversed', 'two-benches', 'one-arm-bench'], waits: ['stand'] },
+  'foot-bench': { used: ['two-benches', 'lean-hold'], waits: ['stand', 'seated'] },
+  'far-bench': { used: ['bench-plank'], waits: ['stand'] },
+  stool: { used: ['stool'], waits: ['stand'] },
+  box: { used: ['box-pike', 'diamond-pike', 'wide-pike'], waits: ['stand'] },
+  band: { used: [], waits: ['stand', 'seated'] },
+};
+
 const STANDING: MoveInfo['view'] = { x: 0.26, y: 0.88, w: 1, h: 1.95, turn: -46 };
 const FADE = 0.3;
+/** His clothes gather when both thighs come up: from the first angle at his hips, fully at the second (tools/athlete/lib/tuck.py). */
+const TUCK = [112, 130] as const;
 /** How much faster than usual he goes back to the start of a movement he can't leave halfway. */
 const UNWIND = 2.4;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -74,12 +94,30 @@ export class Athlete {
   private camera = new PerspectiveCamera(26, 1, 0.1, 40);
   private sun = new DirectionalLight('#fff', 3.3);
   private floor = new Floor(this.scene);
-  private gear: Record<GearName, Gear> = {
+  /** All his equipment. 'band' is the post it's tied to; 'strap' is the band itself. */
+  private gear: Record<GearName | 'strap', Gear> = {
     'pull-up-bar': pullUpBar(),
     parallettes: parallettes(),
     'dip-bars': dipBars(),
     wall: wall(),
+    bench: bench(),
+    'foot-bench': footBench(),
+    'far-bench': farBench(),
+    stool: stool(),
+    box: box(),
+    band: post(),
+    // these need him, so create() makes them
+    strap: new Gear(),
+    dumbbell: new Gear(),
+    'weighted-vest': new Gear(),
   };
+  private man!: Object3D;
+  private skull!: Object3D;
+  /** Pelvis, then hip and knee on each side. */
+  private hips!: Object3D[];
+  private clothes: Mesh | null = null;
+  private v = [new Vector3(), new Vector3(), new Vector3()];
+  private vest: Promise<void> | null = null;
   private skeletons = new Set<Skeleton>();
   private mixer!: AnimationMixer;
   private actions = new Map<string, Promise<AnimationAction>>();
@@ -156,6 +194,7 @@ export class Athlete {
       o.castShadow = o.receiveShadow = true;
       o.frustumCulled = false;
       if (o instanceof SkinnedMesh) athlete.skeletons.add(o.skeleton);
+      if (o.morphTargetInfluences) athlete.clothes = o;
       const m = o.material as MeshStandardMaterial;
       if (m.name === 'skin') {
         m.map = skin;
@@ -163,7 +202,13 @@ export class Athlete {
         m.needsUpdate = true;
       } else hemFirst(m);
     });
-    athlete.scene.add(man);
+    const bone = (name: string) => man.getObjectByName(name)!;
+    athlete.gear.dumbbell = dumbbell(bone('wrist_L')); // he carries it
+    athlete.gear.strap = band(bone('foot_L'), bone('foot_R'));
+    athlete.man = man;
+    athlete.skull = bone('head');
+    athlete.hips = [bone('root'), ...['L', 'R'].flatMap((s) => [bone(`upperleg01_${s}`), bone(`lowerleg01_${s}`)])];
+    athlete.scene.add(man, athlete.gear.strap.group);
     athlete.mixer = new AnimationMixer(man);
     athlete.mixer.addEventListener('finished', ({ action }) => athlete.arrive(action));
     return athlete;
@@ -201,6 +246,7 @@ export class Athlete {
     // Fetch what comes next first; until it's here he carries on with what he was doing.
     const next = mode === 'perform' ? await this.action(move.file) : null;
     const idle = await this.action(this.files.poses.stand);
+    if (move.gear?.includes('weighted-vest')) await this.tailor();
     if (mine !== this.ticket) return;
 
     const to: Pose = mode === 'rest' ? 'stand' : move.from;
@@ -275,6 +321,29 @@ export class Athlete {
   /** Fetch an exercise's movement before it's needed. */
   prepare(move: MoveInfo) {
     this.action(move.file).catch(() => {});
+    if (move.gear?.includes('weighted-vest')) this.tailor().catch(() => {});
+  }
+
+  /** Fetch the weighted vest and hang it on his bones. */
+  private tailor(): Promise<void> {
+    this.vest ??= gltf(this.files.vest)
+      .then(({ scene }) => {
+        scene.traverse((o) => {
+          if (!(o instanceof SkinnedMesh)) return;
+          const bones = o.skeleton.bones.map((b) => this.man.getObjectByName(b.name) as Bone);
+          const skeleton = new Skeleton(bones, o.skeleton.boneInverses);
+          o.bind(skeleton, o.bindMatrix);
+          o.frustumCulled = false;
+          this.skeletons.add(skeleton);
+          this.gear['weighted-vest'].take(o);
+        });
+        this.man.add(this.gear['weighted-vest'].group);
+      })
+      .catch((error) => {
+        this.vest = null; // try again next time
+        throw error;
+      });
+    return this.vest;
   }
 
   set paused(paused: boolean) {
@@ -374,16 +443,25 @@ export class Athlete {
    * where he may be lying waits until he is out of the way.
    */
   private equip(dt: number): boolean {
-    const gear = this.task && this.task.mode !== 'rest' ? this.task.move.gear : undefined;
-    const upright = this.pose === 'stand' && !this.travel;
-    const want: Record<GearName, boolean> = {
-      'pull-up-bar': gear === 'pull-up-bar' || this.holds('hang'),
-      parallettes: (gear === 'parallettes' && upright) || this.holds('tuck-hold'),
-      'dip-bars': (gear === 'dip-bars' && upright) || this.holds('support'),
-      wall: !!this.climb || (gear === 'wall' && (upright || (this.pose === 'plank' && !this.travel) || this.travel?.far === 'plank')),
+    const { travel, pose } = this;
+    const gear = (this.task && this.task.mode !== 'rest' && this.task.move.gear) || [];
+    const at = travel ? [travel.near, travel.far] : [pose];
+    const wanted = (name: GearName | 'strap'): boolean => {
+      switch (name) {
+        case 'pull-up-bar':
+          return gear.includes(name) || this.holds('hang');
+        case 'weighted-vest':
+          return gear.includes(name);
+        case 'strap': // once he sits with his feet where it can go around them
+          return gear.includes('band') && pose === 'seated' && !travel;
+        case 'dumbbell': // from the moment his hands come together
+          return travel ? travel.far === 'seated-hold' && travel.action.time > 0.78 * travel.action.getClip().duration : pose === 'seated-hold';
+      }
+      const { used, waits } = PLACES[name]!;
+      return (name === 'wall' && !!this.climb) || used.some((p) => this.holds(p)) || (gear.includes(name) && at.every((p) => waits.includes(p)));
     };
     let changing = false;
-    for (const name of Object.keys(want) as GearName[]) changing = this.gear[name].update(want[name], dt) || changing;
+    for (const name of Object.keys(this.gear) as (GearName | 'strap')[]) changing = this.gear[name].update(wanted(name), dt) || changing;
     return changing;
   }
 
@@ -425,8 +503,20 @@ export class Athlete {
     this.placeCamera();
     this.scene.updateMatrixWorld();
     for (const s of this.skeletons) s.update(); // so his shadow is never a frame behind
+    for (const g of Object.values(this.gear)) if (g.group.visible) g.follow?.();
+    this.gather();
     this.floor.update(this.renderer);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  private gather() {
+    if (!this.clothes) return;
+    const [pelvis, ...legs] = this.hips;
+    const down = this.v[0].set(0, -1, 0).transformDirection(pelvis.matrixWorld);
+    const bend = (hip: Object3D, knee: Object3D) =>
+      MathUtils.radToDeg(this.v[1].setFromMatrixPosition(knee.matrixWorld).sub(this.v[2].setFromMatrixPosition(hip.matrixWorld)).angleTo(down));
+    const least = Math.min(bend(legs[0], legs[1]), bend(legs[2], legs[3]));
+    this.clothes.morphTargetInfluences![0] = MathUtils.smoothstep(least, ...TUCK);
   }
 
   private fit() {
@@ -457,12 +547,25 @@ export class Athlete {
     this.sun.target.position.set(0.3, tall ? 0.85 : 0.3, 0);
   }
 
+  /** What the camera should show now. On his way from one position to another that includes his head, also when he stands up in between. */
+  private framing() {
+    const { goal, travel, task } = this;
+    const bound = !task || task.mode === 'rest' ? 'stand' : task.move.from;
+    if (!travel && this.pose === bound) return goal;
+    const upright = travel ? travel.to === 'stand' : this.pose === 'stand';
+    const need = upright ? 1.87 : this.v[0].setFromMatrixPosition(this.skull.matrixWorld).y + 0.22;
+    const low = goal.y - goal.h / 2;
+    if (need <= goal.y + goal.h / 2) return goal;
+    return { ...goal, y: (need + low) / 2, h: need - low };
+  }
+
   /** Glide toward what the camera should show; returns true while it moves. */
   private pan(dt: number): boolean {
     const k = calm() ? 1 : 1 - Math.exp(-dt * 3.6);
+    const goal = this.framing();
     let moving = false;
     for (const key of ['x', 'y', 'w', 'h', 'turn', 'lift'] as const) {
-      const gap = this.goal[key] - this.seen[key];
+      const gap = goal[key] - this.seen[key];
       if (Math.abs(gap) < 0.0005) continue;
       this.seen[key] += gap * k;
       moving = true;

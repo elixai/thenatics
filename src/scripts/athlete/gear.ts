@@ -1,40 +1,54 @@
 import {
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
   Group,
+  Matrix4,
   Mesh,
   MeshStandardMaterial,
   Shape,
   SphereGeometry,
   TorusGeometry,
   Vector2,
-  type BufferGeometry,
+  Vector3,
+  type Object3D,
 } from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 /**
  * His equipment, built from simple shapes and faded in when an exercise needs it.
  * Positions are in meters and match where his hands close and his feet land (BAR, PX, PY, PZ, DX, DY, DZ and WALL in
- * tools/athlete/lib/moves.py).
+ * tools/athlete/lib/moves.py; BX, BH, SH, FX, FAR and BOX in moves2.py).
  */
 export class Gear {
   readonly group = new Group();
+  /** For something that moves with him: called before each picture in which it shows. */
+  follow?: () => void;
   private shown = 0;
-  private materials: MeshStandardMaterial[];
+  private materials = new Set<MeshStandardMaterial>();
 
-  constructor(build: (add: Add) => void) {
-    const materials = new Set<MeshStandardMaterial>();
-    build((geometry, material, x, y, z, along) => {
+  constructor(build?: (add: Add) => void) {
+    build?.((geometry, material, x, y, z, along) => {
       const mesh = new Mesh(geometry, material);
       mesh.position.set(x, y, z);
       if (along === 'z') mesh.rotation.x = Math.PI / 2;
       if (along === 'x') mesh.rotation.z = Math.PI / 2;
-      mesh.castShadow = mesh.receiveShadow = true;
-      materials.add(material);
-      this.group.add(mesh);
+      this.take(mesh);
+      return mesh;
     });
-    this.materials = [...materials];
     this.group.visible = false;
+  }
+
+  /** Add a finished object to it. */
+  take(mesh: Mesh) {
+    const m = mesh.material as MeshStandardMaterial;
+    mesh.castShadow = mesh.receiveShadow = true;
+    m.transparent = this.shown < 1;
+    m.opacity = this.shown;
+    this.materials.add(m);
+    this.group.add(mesh);
   }
 
   /** Fade in or out over about a third of a second; returns true while it changes. */
@@ -56,7 +70,7 @@ export class Gear {
   }
 }
 
-type Add = (g: BufferGeometry, m: MeshStandardMaterial, x: number, y: number, z: number, along?: 'x' | 'z') => void;
+type Add = (g: BufferGeometry, m: MeshStandardMaterial, x: number, y: number, z: number, along?: 'x' | 'z') => Mesh;
 
 const material = (color: string, roughness: number, metalness = 0) =>
   new MeshStandardMaterial({ color, roughness, metalness, transparent: true, opacity: 0 });
@@ -122,3 +136,166 @@ export const wall = () =>
     add(new BoxGeometry(0.1, height, 1.7), material('#8c8c8c', 0.95), 1.453, height / 2, 0);
     add(new BoxGeometry(0.006, height, 1.7), material('#cfcfcf', 0.95), 1.403, height / 2, 0);
   });
+
+/** A flat bench standing across, its middle at x. */
+const benchAt = (x: number) =>
+  new Gear((add) => {
+    const cushion = material('#232323', 0.58);
+    const steel = material('#161616', 0.42, 0.35);
+    add(new RoundedBoxGeometry(0.3, 0.085, 1.12, 4, 0.022), cushion, x, 0.4075, 0);
+    add(new BoxGeometry(0.05, 0.05, 0.86), steel, x, 0.34, 0);
+    for (const s of [-1, 1]) {
+      add(new BoxGeometry(0.055, 0.33, 0.055), steel, x, 0.175, s * 0.37);
+      add(new RoundedBoxGeometry(0.4, 0.045, 0.07, 2, 0.01), steel, x, 0.0215, s * 0.37);
+    }
+  });
+/** Behind him, for his hands. */
+export const bench = () => benchAt(0.87);
+/** In front of him, for his heels. */
+export const footBench = () => benchAt(-0.485);
+/** Further back, for his toes while his hands are on the floor. */
+export const farBench = () => benchAt(1.08);
+
+export const stool = () =>
+  new Gear((add) => {
+    const seat = material('#232323', 0.5);
+    const steel = material('#8a8a8a', 0.35, 0.6);
+    const x = 0.9;
+    add(new RoundedBoxGeometry(0.36, 0.045, 0.46, 4, 0.018), seat, x, 0.5775, 0);
+    for (const p of [-1, 1])
+      for (const s of [-1, 1]) {
+        const leg = add(tube(0.011, 0.565), steel, x + p * 0.165, 0.28, s * 0.21);
+        leg.rotation.set(s * -0.07, 0, p * 0.07);
+      }
+    for (const s of [-1, 1]) add(tube(0.008, 0.34), steel, x, 0.2, s * 0.215, 'x');
+    for (const p of [-1, 1]) add(tube(0.008, 0.43), steel, x + p * 0.17, 0.2, 0, 'z');
+  });
+
+/** A wooden jump box behind him, for his toes. */
+export const box = () =>
+  new Gear((add) => {
+    const wood = material('#8f8f8f', 0.82);
+    const hole = material('#1c1c1c', 0.9);
+    const x = 0.935;
+    add(new RoundedBoxGeometry(0.55, 0.5, 0.76, 2, 0.006), wood, x, 0.25, 0);
+    for (const s of [-1, 1]) add(new RoundedBoxGeometry(0.12, 0.036, 0.004, 3, 0.0018), hole, x, 0.35, s * 0.3795);
+  });
+
+/** Held at his chest. It rides on his left hand; the right one closes on its other side. */
+export const dumbbell = (hand: Object3D) => {
+  const gear = new Gear((add) => {
+    const iron = material('#2b2b2b', 0.5, 0.2);
+    iron.flatShading = true;
+    const steel = material('#9a9a9a', 0.35, 0.7);
+    add(tube(0.015, 0.14), steel, 0, 0, 0);
+    for (const s of [-1, 1]) {
+      add(new CylinderGeometry(0.054, 0.054, 0.05, 6), iron, 0, s * 0.085, 0);
+      add(new CylinderGeometry(0.054, 0.044, 0.012, 6).scale(1, -s, 1), iron, 0, s * 0.116, 0);
+    }
+  });
+  // Where it is in his hand: DB in moves2.py, seen from the wrist.
+  const along = new Vector3(0.6627, -0.7483, -0.0304).normalize();
+  const aside = new Vector3(-0.7484, -0.6632, 0.0078).normalize();
+  gear.group.setRotationFromMatrix(new Matrix4().makeBasis(aside, along, new Vector3().crossVectors(aside, along)));
+  gear.group.position.set(-0.0188, -0.0747, 0.0528);
+  hand.add(gear.group);
+  return gear;
+};
+
+const POST = { x: -0.86, radius: 0.036, tie: 0.085 };
+/** What the band is tied to. */
+export const post = () =>
+  new Gear((add) => {
+    const steel = material('#1b1b1b', 0.42, 0.35);
+    add(tube(POST.radius, 1.3), steel, POST.x, 0.65, 0);
+    add(new SphereGeometry(POST.radius, 20, 10, 0, Math.PI * 2, 0, 1.6), steel, POST.x, 1.3, 0);
+    add(new RoundedBoxGeometry(0.36, 0.03, 0.36, 2, 0.006), steel, POST.x, 0.0145, 0);
+  });
+
+/** Around the post and over both insteps; it stretches as his feet move. */
+export const band = (left: Object3D, right: Object3D) => {
+  // Up one shoe from the outer edge of its sole and across the laces, seen from the ankle: outward, up.
+  const over = [[0.069, -0.08], [0.068, -0.052], [0.06, -0.024], [0.049, 0.004], [0.036, 0.034], [0.016, 0.052], [-0.022, 0.048]];
+  const ahead = 0.052;
+  const half = 0.012;
+  const thick = 0.0022;
+  const strand = 6;
+  const around = 7;
+  const n = 2 * over.length + 2 * strand + around;
+  const spots = Array.from({ length: n }, () => ({ p: new Vector3(), out: new Vector3(), wide: new Vector3() }));
+
+  // Four sides, each with its own corners so its edges stay sharp.
+  const geometry = new BufferGeometry();
+  const position = new BufferAttribute(new Float32Array(n * 8 * 3), 3);
+  const normal = new BufferAttribute(new Float32Array(n * 8 * 3), 3);
+  geometry.setAttribute('position', position);
+  geometry.setAttribute('normal', normal);
+  const index: number[] = [];
+  for (let i = 0; i < n; i++)
+    for (let side = 0; side < 4; side++) {
+      const a = i * 8 + side * 2;
+      const b = ((i + 1) % n) * 8 + side * 2;
+      index.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  geometry.setIndex(index);
+
+  const gear = new Gear((add) => {
+    const rubber = material('#171717', 0.6);
+    rubber.side = 2;
+    add(geometry, rubber, 0, 0, 0).frustumCulled = false;
+  });
+  const v = new Vector3();
+  const up = new Vector3(0, 1, 0);
+  gear.follow = () => {
+    let i = 0;
+    const foot = (bone: Object3D, s: number, reverse: boolean) => {
+      const list = reverse ? [...over].reverse() : over;
+      for (const [x, y] of list) {
+        const spot = spots[i++];
+        bone.localToWorld(spot.p.set(s * x, y, ahead));
+        spot.out.set(s * (x - 0.008), y + 0.03, 0).transformDirection(bone.matrixWorld);
+        spot.wide.set(0, 0, 1).transformDirection(bone.matrixWorld);
+      }
+    };
+    foot(left, 1, false);
+    foot(right, -1, true);
+    const loop = 2 * over.length;
+    const away = (s: number, k: number) => {
+      // s: which side of the post, k: 0 at his foot, 1 at the post
+      const spot = spots[i++];
+      const from = s > 0 ? spots[0] : spots[loop - 1];
+      v.set(POST.x + 0.01, POST.tie, s * (POST.radius + 0.004));
+      spot.p.lerpVectors(from.p, v, k);
+      spot.out.copy(from.out).lerp(v.set(0, 0, s), k).normalize();
+      spot.wide.copy(from.wide).lerp(up, k).normalize();
+    };
+    for (let k = 1; k <= strand; k++) away(-1, k / strand);
+    for (let k = 1; k <= around; k++) {
+      const spot = spots[i++];
+      const a = Math.PI * (k / (around + 1)) + Math.PI / 2;
+      spot.out.set(Math.cos(a), 0, -Math.sin(a));
+      spot.p.set(POST.x, POST.tie, 0).addScaledVector(spot.out, POST.radius + 0.004);
+      spot.wide.copy(up);
+    }
+    for (let k = strand; k >= 1; k--) away(1, k / strand);
+    for (let q = 0; q < n; q++) {
+      const { p, out, wide } = spots[q];
+      const corner = (o: number, w: number) => v.copy(p).addScaledVector(out, o * thick).addScaledVector(wide, w * half);
+      const put = (at: number, o: number, w: number, nx: Vector3, sign: number) => {
+        corner(o, w);
+        position.setXYZ(q * 8 + at, v.x, v.y, v.z);
+        normal.setXYZ(q * 8 + at, nx.x * sign, nx.y * sign, nx.z * sign);
+      };
+      put(0, 1, -1, out, 1);
+      put(1, 1, 1, out, 1);
+      put(2, 1, 1, wide, 1);
+      put(3, -1, 1, wide, 1);
+      put(4, -1, 1, out, -1);
+      put(5, -1, -1, out, -1);
+      put(6, -1, -1, wide, -1);
+      put(7, 1, -1, wide, -1);
+    }
+    position.needsUpdate = normal.needsUpdate = true;
+  };
+  return gear;
+};

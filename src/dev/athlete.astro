@@ -6,11 +6,14 @@ import { parse } from 'yaml';
 import Base from '../layouts/Base.astro';
 import AthleteFiles from '../components/AthleteFiles.astro';
 import { url } from '../lib/paths';
+import { moveSchema } from '../lib/schema';
 
-const all = parse(readFileSync('src/data/moves.yaml', 'utf8')) as { id: string; still?: number }[];
-const moves = all
-  .filter((m) => existsSync(`public/media/athlete/moves/${m.id}.glb`))
-  .map((m) => ({ ...m, file: `${url(`media/athlete/moves/${m.id}.glb`)}?t=${Date.now()}` }));
+const moves = moveSchema
+  .array()
+  .parse(parse(readFileSync('src/data/moves.yaml', 'utf8')))
+  .map((m) => ({ ...m, movement: `media/athlete/moves/${m.like ?? m.id}.glb` }))
+  .filter((m) => existsSync(`public/${m.movement}`))
+  .map((m) => ({ ...m, file: `${url(m.movement)}?t=${Date.now()}` }));
 ---
 
 <Base title="Athlete preview">

@@ -68,7 +68,7 @@ def solve2(p):
         for c in children[n]: rest(c)
     rest('root'); return R,H
 def lerp(a,b,u): return {k:(lerp(a[k],b[k],u) if isinstance(a[k],dict) else np.array(a[k],float)*(1-u)+np.array(b[k],float)*u) for k in a}
-SIDE=dict(wrist=(0,0,0),pole=(1,0,0),turn=14,palm=(0,-1,0),flat=0,grip=0,fist=0,hx=0,hf=(0,0,1),hn=(-1,0,0),ankle=(0,0,0),foot=90,toe=90,yaw=0,knee=(-1,0,0),clav=(0,0),rel=0,wr=(0,0,0))
+SIDE=dict(wrist=(0,0,0),pole=(1,0,0),turn=14,palm=(0,-1,0),flat=0,grip=0,fist=0,hx=0,hf=(0,0,1),hn=(-1,0,0),ankle=(0,0,0),foot=90,toe=90,yaw=0,knee=(-1,0,0),clav=(0,0),rel=0,wr=(0,0,0),hz=0)      # hz: height of the surface a flat hand presses on
 def key(p):
     """turn any pose into plain numbers (feet and hips where they really ended up), so poses can be blended"""
     p=dict(p); R,H=solve2(p); h=(H['upperleg01.L']+H['upperleg01.R'])/2; q=dict(hip=(h[0],h[2]),y=h[1],pelvis=p['pelvis'],chest=p['chest'],head=p['head'],clav=p['clav'],rollc=p.get('rollc',0),rollp=p.get('rollp',0))
@@ -76,11 +76,12 @@ def key(p):
         m={**p,**p.get(s,{})}; an,ft,tt=p['_foot'+s]; q[s]={k:m.get(k,d) for k,d in SIDE.items()}; sh,w=H['upperarm01.'+s],H['wrist.'+s]; o=lambda v:(v[0],-sg*v[1],v[2]); q[s].update(ankle=o(an),foot=ft,toe=tt,wrist=o(w),wr=o(w-sh))
     return q
 # ---------------------------------------------------------------- planted toes for floor work
-def planted(X,toe,up=None,ref=None):
+def planted(X,toe,up=None,ref=None,base=0,wide=.095):
+    """toes stay on the spot X of a surface at height base, whatever the straight legs do"""
     def f(hp,L,s):
-        sg=1 if s=='L' else -1; y=-sg*.095; u=(up or {}).get(s,0)
+        sg=1 if s=='L' else -1; y=-sg*wide; u=(up or {}).get(s,0)
         def at(ft,tt,uu):
-            gz=shoe(ft,tt,s)[1]; zf=-gz-mo.SINK*(1-uu); zu=hp[2]+L*np.sin(np.radians(9.5)); z=zf+(zu-zf)*uu
+            gz=shoe(ft,tt,s)[1]; zf=base-gz-mo.SINK*(1-uu); zu=hp[2]+L*np.sin(np.radians(9.5)); z=zf+(zu-zf)*uu
             return np.array([hp[0]+np.sqrt(max((L*.9992)**2-(z-hp[2])**2-(y-hp[1])**2,0)),y,z])
         if ref is not None: X[s]=at(*ref,0)[0]+tip(*ref,s)
         lo,hi=-45.,55.; g=lambda q:at(q,toe,0)[0]+tip(q,toe,s)-X[s]
@@ -133,7 +134,7 @@ def down(t,D=1.75):
         q=lerp(_K['b'],_K['c'],v); an=np.array(q['ankle']); an[2]+=.115*np.sin(np.pi*v)**1.0; q['ankle']=an
         q['foot']=74+(_K['c']['foot']-74)*seg(t,.86,1.30); q['toe']=88+(4-88)*np.sin(np.pi*v)**2*.55+(_K['c']['toe']-88)*v; q['hip']=np.array(q['hip'])+[0,.03*np.sin(np.pi*v)]
     return q
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'moves.py')).read())
+for f_ in('moves.py','moves2.py'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),f_)).read())
 CLIPS={'stand':(stand,4.0),'squats':(squat,3.6),'push-ups':(pushup,3.0),'90-degree-hold-toe-taps':(toe_taps,5.2),'to-plank':(down,1.75),**MOVES}
 pushup(0,ref=True); solve2(pushup(0,ref=True))
 if __name__=='__main__':

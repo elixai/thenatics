@@ -24,7 +24,7 @@ bash tools/athlete/build.sh setup
 
 ## Teach him an exercise
 
-1. **Write the movement** in `lib/moves.py`: a function that takes the time in seconds and returns a
+1. **Write the movement** in `lib/moves.py` or `lib/moves2.py`: a function that takes the time in seconds and returns a
    pose, plus a line in `MOVES` with the exercise's slug and the loop's length. Look at one that is
    close to the new one first:
 
@@ -38,12 +38,15 @@ bash tools/athlete/build.sh setup
    | On the dip bars | `dips()`; `_sup()` puts him on straight or bent arms |
    | Feet on the wall | `wall_walks()`; `_onwall()` places a shoe on it |
    | A jump | `jump_squats()`; `ball()` rolls the foot over its toes |
+   | Both feet hopping between spots | `_hopping()` with the spots, as in Plank In And Outs |
+   | Sitting on the floor | `_seated()` with the two ends of the movement; `hold_db()` for a weight at his chest |
+   | Hands on a bench or stool behind him | `_bench()`; `edge()` and `backward()` place the hands |
+   | Feet up on a box or bench | `_ep()` and `_far()`; `planted(base=…)` keeps the toes on top of it |
    | Left and right alternating | write one half and `flip()` it, as in `low_high()` |
 
    Sizes are in meters. He faces -x, his left is -y, up is +z, and the floor is z = 0. Angles in a
    pose: 90 is upright, 0 face down. The first and last moment must be the same pose, and it must
-   match the position the exercise starts from (`stand`, `plank`, `forearm-plank`, `pike`,
-   `tuck-hold`, `lying`, `hang`, `support`).
+   match the position the exercise starts from (listed in `src/data/moves.yaml`).
 
 2. **Look at it** without a full build. From `tools/athlete/.work/` (run the build once first):
 
@@ -55,12 +58,14 @@ bash tools/athlete/build.sh setup
    In the numbers, hands and shoes that carry weight should read about -1 to -2 mm (pressed into the
    floor), and "loop gap" should be 0.
 
-3. **Build**: `bash tools/athlete/build.sh`, about 5 minutes. It fits his body and clothes to every
+3. **Build**: `bash tools/athlete/build.sh`, about 10 minutes. It fits his body and clothes to every
    movement again, so list a movement with unusual poses in `COUNT` in `lib/fit.py` with more
-   moments. An exercise that isn't in `src/content/exercises/` yet is built but not published.
+   moments. After small changes to a movement, `bash tools/athlete/build.sh moves` takes about 2
+   minutes and leaves his body and clothes as they are. An exercise that isn't in `src/content/exercises/` yet is built but not published.
 
 4. **Add it to `src/data/moves.yaml`**: starting position, camera and equipment. From then on it
-   replaces the exercise's clip.
+   replaces the exercise's clip. An exercise done exactly like another one, such as a version with
+   the weighted vest, needs no movement of its own: name the other one in `like`.
 
 5. **Check it and make its stills**: `npm run dev`, then open http://localhost:4321/athlete/ (this
    page exists only on the dev server). Stop the server and run:
@@ -71,19 +76,22 @@ bash tools/athlete/build.sh setup
 
 6. Commit `public/media/athlete/`, `src/data/moves.yaml` and `lib/`.
 
-New equipment goes in `src/scripts/athlete/gear.ts`, and its measurements in `lib/moves.py`, so his
-hands close where the bar is. A new starting position needs a movement named `to-<pose>` in `MOVES`,
-and a line in `src/scripts/athlete/poses.ts` and in the `Pose` type.
+New equipment goes in `src/scripts/athlete/gear.ts` and `GEAR_NAMES` in `src/lib/types.ts`, and its
+measurements in `lib/moves.py` or `lib/moves2.py`, so his hands close where the bar is. `PLACES` in
+`viewer.ts` says in which positions it's there. A new starting position needs a movement named
+`to-<pose>` in `MOVES`, a line in `src/scripts/athlete/poses.ts` and its name in `POSE_NAMES`.
 
 ## The scripts
 
 | Script | Does |
 | --- | --- |
 | `lib/mhbody.py`, `lib/assets.py`, `lib/legsplit.py`, `lib/hair.py` | body, clothes, shoes, eyebrows → `.work/assets.pkl` |
-| `lib/rig.py`, `lib/moves.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
+| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
 | `lib/anim.py`, `lib/skin.py`, `lib/scene.py` | the full-quality skin and cloth a phone couldn't run, used as the target |
 | `lib/fit.py`, `lib/simp.mjs` | fits a light model to that target over all movements |
 | `lib/bake.py`, `lib/rast.c` | skin texture, normal map and soft shading |
+| `lib/tuck.py` | how shirt and shorts gather when both knees come up |
+| `lib/vest.py` | the weighted vest, cut from the shirt |
 | `lib/pack.py`, `lib/publish.mjs` | writes and compresses the files the site serves |
 | `lib/quick.py`, `lib/zb.c`, `lib/check.py` | pictures and measurements for checking |
 | `stills.mjs` | still pictures, through the site's own viewer |

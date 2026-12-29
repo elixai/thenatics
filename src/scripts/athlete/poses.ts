@@ -13,6 +13,21 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   lying: { after: 'stand', seconds: 2.6 },
   hang: { after: 'stand', seconds: 1.7 },
   support: { after: 'stand', seconds: 2.1 },
+  // sitting on the floor, hands behind him; then holding a weight, or with his heels on a bench and his hips up
+  seated: { after: 'stand', seconds: 1.55 },
+  'seated-hold': { after: 'seated', seconds: 1 },
+  'lean-hold': { after: 'seated', seconds: 2.3 },
+  // on straight arms in front of a bench or stool
+  bench: { after: 'stand', seconds: 2.1 },
+  'bench-reversed': { after: 'stand', seconds: 2.1 },
+  'two-benches': { after: 'stand', seconds: 2.45 },
+  'one-arm-bench': { after: 'stand', seconds: 2.35 },
+  stool: { after: 'stand', seconds: 2.1 },
+  // hands on the floor, feet up behind him
+  'box-pike': { after: 'stand', seconds: 2.7 },
+  'diamond-pike': { after: 'box-pike', seconds: 0.95 },
+  'wide-pike': { after: 'box-pike', seconds: 0.95 },
+  'bench-plank': { after: 'stand', seconds: 2.7 },
 };
 
 const trail = (pose: Pose): Pose[] => {

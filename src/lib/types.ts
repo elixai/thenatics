@@ -44,11 +44,20 @@ export interface MediaInfo {
   posterWide?: string;
 }
 
-/** Positions an exercise can start from. The athlete gets there by himself. */
-export type Pose = 'stand' | 'plank' | 'forearm-plank' | 'pike' | 'tuck-hold' | 'lying' | 'hang' | 'support';
+/** Positions an exercise can start from. The athlete gets there by himself (scripts/athlete/poses.ts). */
+export const POSE_NAMES = [
+  'stand', 'plank', 'forearm-plank', 'pike', 'tuck-hold', 'lying', 'hang', 'support',
+  'seated', 'seated-hold', 'lean-hold', 'bench', 'bench-reversed', 'two-benches', 'one-arm-bench', 'stool',
+  'box-pike', 'diamond-pike', 'wide-pike', 'bench-plank',
+] as const;
+export type Pose = (typeof POSE_NAMES)[number];
 
-/** Equipment drawn around him. */
-export type GearName = 'pull-up-bar' | 'parallettes' | 'dip-bars' | 'wall';
+/** Equipment around him, in his hands or on him (scripts/athlete/gear.ts). */
+export const GEAR_NAMES = [
+  'pull-up-bar', 'parallettes', 'dip-bars', 'wall',
+  'bench', 'foot-bench', 'far-bench', 'stool', 'box', 'dumbbell', 'band', 'weighted-vest',
+] as const;
+export type GearName = (typeof GEAR_NAMES)[number];
 
 /** One exercise as the 3D athlete performs it (src/data/moves.yaml). */
 export interface MoveInfo {
@@ -59,7 +68,7 @@ export interface MoveInfo {
   from: Pose;
   /** What the camera frames, in meters: center (x, y), width and height. turn: 0 is his side, -90 straight in front. */
   view: { x: number; y: number; w: number; h: number; turn: number };
-  gear?: GearName;
+  gear?: GearName[];
   /** Seconds to blend into the movement. */
   fade?: number;
   /** He can't leave this movement halfway: he first goes back to where it started, the shorter way around. */
@@ -71,6 +80,8 @@ export interface AthleteFiles {
   model: string;
   skin: string;
   skinNormal: string;
+  /** The weighted vest, for the exercises that need it. */
+  vest: string;
   /** How he gets into each position. */
   poses: Record<Pose, string>;
 }

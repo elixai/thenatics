@@ -5,7 +5,7 @@ import { parse } from "yaml";
 import { z } from "astro/zod";
 import { url } from "./paths";
 import { moveSchema } from "./schema";
-import type { AthleteFiles, MediaInfo, MoveInfo, Pose } from "./types";
+import { POSE_NAMES, type AthleteFiles, type MediaInfo, type MoveInfo, type Pose } from "./types";
 
 /**
  * Build-time lookup of an exercise's media:
@@ -33,19 +33,20 @@ export const mediaFiles = (m: MediaInfo | null): string[] => {
   if (!m) return [];
   if (!m.move) return [m.video ?? m.image, m.poster].filter((u): u is string => !!u);
   const a = athleteFiles();
-  return [m.poster, m.posterWide, a.model, a.skin, a.skinNormal, ...Object.values(a.poses), m.move.file].filter(
+  const vest = m.move.gear?.includes("weighted-vest") ? a.vest : undefined;
+  return [m.poster, m.posterWide, a.model, a.skin, a.skinNormal, vest, ...Object.values(a.poses), m.move.file].filter(
     (u): u is string => !!u,
   );
 };
 
 /** The athlete himself: his model, his skin and how he gets into each position. */
 export function athleteFiles(): AthleteFiles {
-  const poses: Pose[] = ["stand", "plank", "forearm-plank", "pike", "tuck-hold", "lying", "hang", "support"];
   return (athlete ??= {
     model: versioned(`${ATHLETE}/athlete.glb`),
     skin: versioned(`${ATHLETE}/skin.jpg`),
     skinNormal: versioned(`${ATHLETE}/skin-normal.jpg`),
-    poses: Object.fromEntries(poses.map((p) => [p, versioned(`${ATHLETE}/poses/${p}.glb`)])) as Record<Pose, string>,
+    vest: versioned(`${ATHLETE}/vest.glb`),
+    poses: Object.fromEntries(POSE_NAMES.map((p) => [p, versioned(`${ATHLETE}/poses/${p}.glb`)])) as Record<Pose, string>,
   });
 }
 let athlete: AthleteFiles | undefined;
@@ -75,14 +76,15 @@ function moves(): Map<string, MediaInfo & { move: MoveInfo }> {
   if (known && import.meta.env.PROD) return known;
   known = new Map();
   const file = "src/data/moves.yaml";
-  for (const { still: _still, ...move } of z.array(moveSchema).parse(parse(readFileSync(join(process.cwd(), file), "utf8")))) {
+  for (const { still: _still, like, ...move } of z.array(moveSchema).parse(parse(readFileSync(join(process.cwd(), file), "utf8")))) {
     // Fail the build early on a typo or a forgotten file.
     if (!existsSync(join(process.cwd(), `src/content/exercises/${move.id}.md`))) throw new Error(`${file}: unknown exercise "${move.id}"`);
-    for (const f of [`moves/${move.id}.glb`, `stills/${move.id}.webp`, `stills/${move.id}-wide.webp`]) {
+    const movement = `moves/${like ?? move.id}.glb`;
+    for (const f of [movement, `stills/${move.id}.webp`, `stills/${move.id}-wide.webp`]) {
       if (!existsSync(join(PUBLIC, ATHLETE, f))) throw new Error(`${file}: ${move.id} has no public/${ATHLETE}/${f} (see tools/athlete/README.md)`);
     }
     known.set(move.id, {
-      move: { ...move, file: versioned(`${ATHLETE}/moves/${move.id}.glb`) },
+      move: { ...move, file: versioned(`${ATHLETE}/${movement}`) },
       poster: versioned(`${ATHLETE}/stills/${move.id}.webp`),
       posterWide: versioned(`${ATHLETE}/stills/${move.id}-wide.webp`),
     });

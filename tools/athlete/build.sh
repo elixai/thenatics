@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Rebuilds the 3D athlete and all his movements into public/media/athlete/. About 5 minutes. See README.md.
-#   bash tools/athlete/build.sh          everything: body, clothes, movements
+# Rebuilds the 3D athlete and all his movements into public/media/athlete/. See README.md.
+#   bash tools/athlete/build.sh          everything: body, clothes, movements. About 10 minutes
+#   bash tools/athlete/build.sh moves    only the movements, when an existing one changed a little. About 2 minutes
 #   bash tools/athlete/build.sh setup    first time only: installs what the tools need
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -11,8 +12,12 @@ quiet() { grep -v -E "CUEW|strands" || true; }
 gcc -O3 -shared -fPIC -o rast.so "$LIB/rast.c" -lm
 gcc -O3 -shared -fPIC -o zb.so "$LIB/zb.c" -lm
 rm -f glb/*.glb
-echo "1/5 body and clothes";            python3 "$LIB/assets.py" 2>&1 | quiet
-echo "2/5 fit him to every movement";   python3 "$LIB/fit.py" 2>&1 | grep -E "fit error|pass 4|Error|error|Killed" | grep -v CUEW
-echo "3/5 skin and shading";            python3 "$LIB/bake.py" 2>&1 | grep -E "total|Error|error"
+if [ "${1:-}" = moves ]; then
+  echo "movements";                       python3 "$LIB/fit.py" moves 2>&1 | quiet
+else
+  echo "1/5 body and clothes";            python3 "$LIB/assets.py" 2>&1 | quiet
+  echo "2/5 fit him to every movement";   python3 "$LIB/fit.py" 2>&1 | grep -E "fit error|pass 4|Error|error|Killed" | grep -v CUEW
+  echo "3/5 skin, shading, vest";         python3 "$LIB/bake.py" 2>&1 | grep -E "total|Error|error"; python3 "$LIB/tuck.py" 2>&1 | quiet; python3 "$LIB/vest.py"
+fi
 echo "4/5 write the files";             python3 "$LIB/pack.py"
 echo "5/5 compress and publish";        node "$LIB/publish.mjs"

@@ -20,6 +20,12 @@ describe('athlete positions', () => {
   it('steps down from the dip bars before he gets on the floor', () => {
     expect(route('support', 'plank')).toEqual(['support', 'stand', 'plank']);
   });
+  it('moves only his hands between the pikes on the box', () => {
+    expect(route('diamond-pike', 'wide-pike')).toEqual(['diamond-pike', 'box-pike', 'wide-pike']);
+  });
+  it('stays on the floor between the seated positions', () => {
+    expect(route('seated-hold', 'lean-hold')).toEqual(['seated-hold', 'seated', 'lean-hold']);
+  });
   it('takes as long as its movements', () => {
     expect(travelSeconds('stand', 'forearm-plank')).toBeCloseTo(3.05);
     expect(travelSeconds('forearm-plank', 'stand')).toBeCloseTo(3.05);

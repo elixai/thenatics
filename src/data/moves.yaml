@@ -1,11 +1,20 @@
 # Exercises the 3D athlete performs. An exercise listed here shows him instead of a clip.
 #
 # id     the exercise's slug; its movement is public/media/athlete/moves/<id>.glb
-# from   position it starts and ends in: stand, plank, forearm-plank, pike, tuck-hold, lying,
-#        hang or support (on straight arms between the dip bars)
+# like   another exercise he does in exactly the same way: that one's movement is used
+# from   position it starts and ends in:
+#          stand, plank, forearm-plank, pike, tuck-hold, lying
+#          hang (from the bar), support (on straight arms between the dip bars)
+#          seated (on the floor, hands behind him), seated-hold (a weight at his chest),
+#          lean-hold (hands on the floor, heels on the foot-bench, hips up)
+#          bench, bench-reversed (fingers pointing back), one-arm-bench, two-benches, stool
+#          (on straight arms in front of it)
+#          box-pike, diamond-pike, wide-pike (toes on the box), bench-plank (toes on the far-bench)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
-# gear   pull-up-bar, parallettes, dip-bars or wall, when he needs it
+# gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, bench (behind him),
+#        foot-bench (in front, for his heels), far-bench (further back, for his toes), stool, box,
+#        dumbbell, band (tied to a post), weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
 # unwind true when he can't leave halfway, as in a handstand: he goes back to the start first.
 #        The movement must be the same forward and backward.
@@ -109,3 +118,102 @@
   gear: wall
   unwind: true
   still: 2.42
+- id: plank-in-and-outs
+  from: plank
+  view: { x: 0.42, y: 0.38, w: 1.95, h: 1.06, turn: -22 }
+  still: 0.64
+- id: plank-in-and-out-and-open-and-closed
+  from: plank
+  view: { x: 0.42, y: 0.38, w: 1.95, h: 1.06, turn: -34 }
+  still: 0.64
+- id: plank-in-and-out-open-and-closed
+  like: plank-in-and-out-and-open-and-closed
+  from: plank
+  view: { x: 0.42, y: 0.38, w: 1.95, h: 1.06, turn: -34 }
+  still: 1.72
+- id: seated-in-and-outs
+  from: seated
+  view: { x: 0.44, y: 0.36, w: 1.75, h: 1.05, turn: -24 }
+  still: 0.02
+- id: seated-in-and-out-dumbbell
+  from: seated-hold
+  view: { x: 0.44, y: 0.38, w: 1.7, h: 1.08, turn: -30 }
+  gear: dumbbell
+  still: 0.04
+- id: seated-in-and-outs-resistance-band
+  from: seated
+  view: { x: 0.16, y: 0.40, w: 2.45, h: 1.2, turn: -24 }
+  gear: band
+  still: 0.04
+- id: seated-in-and-outs-weighted-vest
+  from: seated
+  view: { x: 0.44, y: 0.36, w: 1.75, h: 1.05, turn: -28 }
+  gear: weighted-vest
+  still: 0.75
+- id: beginner-bench-dips
+  from: stool
+  view: { x: 0.36, y: 0.70, w: 1.7, h: 1.62, turn: -26 }
+  gear: stool
+  still: 0.86
+- id: bench-dips
+  from: bench
+  view: { x: 0.34, y: 0.62, w: 1.75, h: 1.46, turn: -26 }
+  gear: bench
+  still: 0.86
+- id: supinated-bench-dips
+  from: bench-reversed
+  view: { x: 0.34, y: 0.62, w: 1.75, h: 1.46, turn: -20 }
+  gear: bench
+  still: 0.86
+- id: elevated-bench-dips
+  from: two-benches
+  view: { x: 0.22, y: 0.55, w: 2.05, h: 1.62, turn: -26 }
+  gear: [bench, foot-bench]
+  still: 0.85
+- id: one-arm-bench-dips
+  from: one-arm-bench
+  view: { x: 0.40, y: 0.62, w: 1.6, h: 1.46, turn: -44 }
+  gear: bench
+  still: 0.9
+- id: elevated-bench-dip-lean-hold
+  from: lean-hold
+  view: { x: 0.36, y: 0.36, w: 2.05, h: 1.1, turn: -20 }
+  gear: foot-bench
+- id: elevated-pike-push-up
+  from: box-pike
+  view: { x: 0.46, y: 0.55, w: 1.8, h: 1.5, turn: -26 }
+  gear: box
+  still: 0.75
+- id: elevated-pike-push-up-weighted-vest
+  like: elevated-pike-push-up
+  from: box-pike
+  view: { x: 0.46, y: 0.55, w: 1.8, h: 1.5, turn: -26 }
+  gear: [box, weighted-vest]
+  still: 0.75
+- id: elevated-diamond-pike-push-up
+  from: diamond-pike
+  view: { x: 0.46, y: 0.55, w: 1.75, h: 1.48, turn: -44 }
+  gear: box
+  still: 0.65
+- id: elevated-diamond-pike-push-up-weighted-vest
+  like: elevated-diamond-pike-push-up
+  from: diamond-pike
+  view: { x: 0.46, y: 0.55, w: 1.75, h: 1.48, turn: -44 }
+  gear: [box, weighted-vest]
+  still: 0.65
+- id: elevated-diamond-pike-push-ups-and-hold
+  from: diamond-pike
+  view: { x: 0.46, y: 0.55, w: 1.75, h: 1.48, turn: -44 }
+  gear: box
+  still: 1.4
+- id: elevated-wide-pike-push-up
+  from: wide-pike
+  view: { x: 0.44, y: 0.53, w: 1.8, h: 1.56, turn: -44 }
+  gear: box
+  still: 0.65
+- id: elevated-pseudo-push-ups-to-pike-press
+  from: bench-plank
+  view: { x: 0.48, y: 0.55, w: 2.2, h: 1.42, turn: -22 }
+  gear: far-bench
+  fade: 0.4
+  still: 2.2

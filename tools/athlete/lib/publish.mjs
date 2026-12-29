@@ -16,15 +16,17 @@ const quiet = new Logger(Logger.Verbosity.ERROR);
 const kb = (f) => `${(fs.statSync(f).size / 1024).toFixed(1)} KB`;
 const keep = prune({ keepLeaves: true, keepAttributes: true });
 
-const body = (await io.read('athlete_raw.glb')).setLogger(quiet);
-await body.transform(
-  reorder({ encoder: MeshoptEncoder }),
-  quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeColor: 8 }),
-  keep,
-  meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeColor: 8 }),
-);
-await io.write(path.join(out, 'athlete.glb'), body);
-console.log('athlete.glb', kb(path.join(out, 'athlete.glb')));
+for (const name of ['athlete', 'vest']) {
+  const doc = (await io.read(`${name}_raw.glb`)).setLogger(quiet);
+  await doc.transform(
+    reorder({ encoder: MeshoptEncoder }),
+    quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeColor: 8 }),
+    keep,
+    meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeColor: 8 }),
+  );
+  await io.write(path.join(out, `${name}.glb`), doc);
+  console.log(`${name}.glb`, kb(path.join(out, `${name}.glb`)));
+}
 fs.copyFileSync('skin_s.jpg', path.join(out, 'skin.jpg'));
 fs.copyFileSync('normal.jpg', path.join(out, 'skin-normal.jpg'));
 
