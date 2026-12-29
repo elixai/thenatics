@@ -12,6 +12,7 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'tuck-hold': { after: 'stand', seconds: 2.6 },
   lying: { after: 'stand', seconds: 2.6 },
   hang: { after: 'stand', seconds: 1.7 },
+  support: { after: 'stand', seconds: 2.1 },
 };
 
 const trail = (pose: Pose): Pose[] => {

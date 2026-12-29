@@ -10,7 +10,9 @@ def cyl(a,b,r,n=14):
     a,b=np.array(a,float),np.array(b,float); d=nz(b-a); u=nz(np.cross(d,[.3,.2,.9])); v=np.cross(d,u); th=np.linspace(0,2*np.pi,n,endpoint=False); c=np.outer(np.cos(th),u)*r+np.outer(np.sin(th),v)*r
     P=np.vstack([a+c,b+c]); F=[[i,(i+1)%n,n+i] for i in range(n)]+[[(i+1)%n,n+(i+1)%n,n+i] for i in range(n)]; return P,np.array(F)
 def gear(name):
-    if name in('jump-pull-ups','hanging-scapula-retractions','to-hang'): return [cyl((rig.BAR[0],-.75,rig.BAR[1]),(rig.BAR[0],.75,rig.BAR[1]),.016)]+[cyl((rig.BAR[0],y,0),(rig.BAR[0],y,rig.BAR[1]+.05),.03) for y in(-.75,.75)]
+    if name in('dips','to-support'): return [cyl((rig.DX-.55,y,rig.DZ),(rig.DX+.55,y,rig.DZ),.019) for y in(-rig.DY,rig.DY)]
+    if name=='wall-walks': return [cyl((rig.WALL+.02,y,0),(rig.WALL+.02,y,2.3),.02) for y in(-.6,0,.6)]
+    if name in('jump-pull-ups','hanging-scapula-retractions','to-hang','pull-ups'): return [cyl((rig.BAR[0],-.75,rig.BAR[1]),(rig.BAR[0],.75,rig.BAR[1]),.016)]+[cyl((rig.BAR[0],y,0),(rig.BAR[0],y,rig.BAR[1]+.05),.03) for y in(-.75,.75)]
     if name in('tuck-l-sit-hold','to-tuck-hold'): return [cyl((rig.PX-.24,y,rig.PZ),(rig.PX+.24,y,rig.PZ),.019) for y in(-rig.PY,rig.PY)]
     return []
 def shot(o,G,az,el,cx,cz,h,W,Hh,cy=0):

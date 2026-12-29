@@ -17,6 +17,9 @@ describe('athlete positions', () => {
     expect(route('lying', 'hang')).toEqual(['lying', 'stand', 'hang']);
     expect(travelSeconds('lying', 'hang')).toBeCloseTo(4.3);
   });
+  it('steps down from the dip bars before he gets on the floor', () => {
+    expect(route('support', 'plank')).toEqual(['support', 'stand', 'plank']);
+  });
   it('takes as long as its movements', () => {
     expect(travelSeconds('stand', 'forearm-plank')).toBeCloseTo(3.05);
     expect(travelSeconds('forearm-plank', 'stand')).toBeCloseTo(3.05);

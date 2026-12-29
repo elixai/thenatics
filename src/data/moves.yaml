@@ -1,11 +1,14 @@
 # Exercises the 3D athlete performs. An exercise listed here shows him instead of a clip.
 #
 # id     the exercise's slug; its movement is public/media/athlete/moves/<id>.glb
-# from   position it starts and ends in: stand, plank, forearm-plank, pike, tuck-hold, lying or hang
+# from   position it starts and ends in: stand, plank, forearm-plank, pike, tuck-hold, lying,
+#        hang or support (on straight arms between the dip bars)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
-# gear   pull-up-bar or parallettes, when he needs it
+# gear   pull-up-bar, parallettes, dip-bars or wall, when he needs it
 # fade   seconds to blend into the movement (0.3 when left out)
+# unwind true when he can't leave halfway, as in a handstand: he goes back to the start first.
+#        The movement must be the same forward and backward.
 # still  second of the movement used for its still picture
 #
 # How to add one: tools/athlete/README.md
@@ -85,3 +88,24 @@
   view: { x: 0.25, y: 1.17, w: 2.2, h: 2.76, turn: -56 }
   gear: pull-up-bar
   still: 1.15
+- id: pull-ups
+  from: hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: pull-up-bar
+  still: 0.85
+- id: dips
+  from: support
+  view: { x: 0.25, y: 1.10, w: 1.9, h: 2.42, turn: -40 }
+  gear: dip-bars
+  still: 0.93
+- id: tricep-extension
+  from: forearm-plank
+  view: { x: 0.33, y: 0.31, w: 2.05, h: 1.0, turn: -24 }
+  fade: 0.35
+  still: 0.95
+- id: wall-walks
+  from: plank
+  view: { x: 0.52, y: 0.98, w: 2.35, h: 2.3, turn: -32 }
+  gear: wall
+  unwind: true
+  still: 2.42

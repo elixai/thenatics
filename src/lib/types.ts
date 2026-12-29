@@ -45,7 +45,10 @@ export interface MediaInfo {
 }
 
 /** Positions an exercise can start from. The athlete gets there by himself. */
-export type Pose = 'stand' | 'plank' | 'forearm-plank' | 'pike' | 'tuck-hold' | 'lying' | 'hang';
+export type Pose = 'stand' | 'plank' | 'forearm-plank' | 'pike' | 'tuck-hold' | 'lying' | 'hang' | 'support';
+
+/** Equipment drawn around him. */
+export type GearName = 'pull-up-bar' | 'parallettes' | 'dip-bars' | 'wall';
 
 /** One exercise as the 3D athlete performs it (src/data/moves.yaml). */
 export interface MoveInfo {
@@ -56,9 +59,11 @@ export interface MoveInfo {
   from: Pose;
   /** What the camera frames, in meters: center (x, y), width and height. turn: 0 is his side, -90 straight in front. */
   view: { x: number; y: number; w: number; h: number; turn: number };
-  gear?: 'pull-up-bar' | 'parallettes';
+  gear?: GearName;
   /** Seconds to blend into the movement. */
   fade?: number;
+  /** He can't leave this movement halfway: he first goes back to where it started, the shorter way around. */
+  unwind?: boolean;
 }
 
 /** The files the athlete himself needs, whatever he performs. */

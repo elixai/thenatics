@@ -40,7 +40,7 @@ export const mediaFiles = (m: MediaInfo | null): string[] => {
 
 /** The athlete himself: his model, his skin and how he gets into each position. */
 export function athleteFiles(): AthleteFiles {
-  const poses: Pose[] = ["stand", "plank", "forearm-plank", "pike", "tuck-hold", "lying", "hang"];
+  const poses: Pose[] = ["stand", "plank", "forearm-plank", "pike", "tuck-hold", "lying", "hang", "support"];
   return (athlete ??= {
     model: versioned(`${ATHLETE}/athlete.glb`),
     skin: versioned(`${ATHLETE}/skin.jpg`),

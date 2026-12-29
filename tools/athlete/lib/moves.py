@@ -161,9 +161,9 @@ def pike_in(t,D=1.0):
     return _L['i'](t)
 # ---------------------------------------------------------------- tuck L-sit on two low bars
 PX,PY,PZ=.215,.270,.150
-def _on(th=48,r=.019):
+def _on(th=48,r=.019,at=None):
     """wrist and hand direction for a hand closed over a bar that runs front to back"""
-    c,s_=np.cos(np.radians(th)),np.sin(np.radians(th)); hf=np.array([0,c,-s_]); hn=np.array([0,-s_,-c]); w=np.array([PX,PY,PZ])-hf*.072-hn*(.016+r); return dict(wrist=tuple(w),hf=tuple(hf),hn=tuple(hn),hx=1,grip=1,flat=0,rel=0)
+    c,s_=np.cos(np.radians(th)),np.sin(np.radians(th)); hf=np.array([0,c,-s_]); hn=np.array([0,-s_,-c]); w=np.array(at or (PX,PY,PZ))-hf*.072-hn*(.016+r); return dict(wrist=tuple(w),hf=tuple(hf),hn=tuple(hn),hx=1,grip=1,flat=0,rel=0)
 def _tuck(br=0,sh=0):
     g=_on(); w=np.array(g['wrist']); sx=PX+.004+sh; z=w[2]+np.sqrt(.5185**2-(w[1]-.207)**2)-.002
     return dict(S=(sx,z+.0015*br),pelvis=94,chest=79+.6*br,head=86,clav=(5,-13),pole=(1,.25,0),palm=(0,-1,0),turn=14,ankle=(-.045+sh,.075,.180+.002*br),foot=84,toe=84,yaw=3,knee=(-1,.06,1.0),**g)
@@ -315,5 +315,104 @@ def to_hang(t,D=1.7):
     if 'g' not in _L:
         k=_jp(); at=lambda x:k(x); hg=key(_dead(0)); so=key(_dead(.35)); _L['g']=Keys([0,.10,.42,.59,.73,.92,1.12,1.6,1.7],[at(0),at(0),at(.44),at(.61),at(.75),at(.92),so,hg,hg])
     return _L['g'](t)
-MOVES={'switching-mountain-climbers':(switch_climb,1.04),'bicycles':(bicycles,2.0),'hanging-scapula-retractions':(scapula,2.8),'to-lying':(recline,2.6),'to-hang':(to_hang,1.7),'burpees':(burpees,3.40),'butt-kicks':(butt_kicks,.92),'high-knee-taps':(high_knees,.94),'jumping-jacks':(jacks,1.2),'mountain-climbers':(climb,1.36),'plank-knees-to-elbow':(knees_elbow,3.2),'half-burpees':(half_burpees,2.70),'low-plank-to-high-plank':(low_high,5.2),'jump-squats':(jump_squats,1.56),
+# ---------------------------------------------------------------- pull ups
+def _hips(p,dx,dz,y=.098):
+    """legs hang from the hips, wherever the arms have taken them"""
+    H=solve2({**p,'ankle':(.3,.1,.3)})[1]; h=(H['upperleg01.L']+H['upperleg01.R'])/2; p['ankle']=(h[0]+dx,y,h[2]-dz); return p
+def _pu():
+    wz=_bar()['wrist'][2]; up=lambda x,z,pel,ch,hd,cl,pole,leg,ft,til=0:_hips(dict(S=(BAR[0]+x,wz-z),pelvis=pel,chest=ch,head=hd,clav=cl,pole=pole,palm=(-1,0,0),turn=14,foot=ft,toe=ft+10,yaw=6,knee=(-1,.10,0),**_bar(til)),*leg)
+    hg=_dead(0); en=up(.075,.455,93,97,103,(-3,9),(-.30,.85,-.40),(.075,.848),60); md=up(.110,.290,96,100,109,(-6,2),(-.32,.85,-.70),(.040,.858),58,2); tp=up(.150,.105,97,101,111,(-7,-7),(-.25,.66,-1),(.020,.860),56,4)
+    return Keys([0,.08,.30,.54,.80,.90,1.16,1.44,1.74],[hg,hg,en,md,tp,tp,md,en,hg],1.90)
+def pull_ups(t):
+    if 'pull' not in _L: _L['pull']=_pu()
+    return _L['pull'](t)
+# ---------------------------------------------------------------- dips between two bars
+DX,DY,DZ=.250,.310,1.200
+def _sup(dx,z,pel,ch,hd,cl,leg,ft,pole=(1,.28,.05)):
+    """on straight or bent arms between the dip bars: shoulders dx in front of the hands and z above the wrists (None: as high as the arms allow)"""
+    g=_on(at=(DX,DY,DZ)); w=g['wrist']; z=np.sqrt(.5236**2-(w[1]-.207)**2-dx*dx) if z is None else z
+    return _hips(dict(S=(DX-dx,w[2]+z),pelvis=pel,chest=ch,head=hd,clav=cl,pole=pole,palm=(0,-1,0),turn=14,foot=ft,toe=ft+8,yaw=5,knee=(-1,.08,0),**g),*leg)
+def _dp():
+    return _sup(.045,None,87,83,85,(4,-13),(.075,.862),62),_sup(.110,.385,81,73,80,(1,-8),(.120,.854),60),_sup(.160,.232,74,62,74,(-5,-1),(.165,.842),57)
+def dips(t,D=1.9):
+    if 'dp' not in _L: a,b,c=_dp(); _L['dp']=Keys([0,.12,.50,.88,.98,1.32,1.66],[a,a,b,c,c,b,a],D)
+    return _L['dp'](t)
+def to_support(t,D=2.1):
+    """hands onto the bars at his sides, a small jump, and he presses himself up"""
+    if 'ds' not in _L:
+        st=STAND0; g=_on(at=(DX,DY,DZ)); a=_dp()[0]; F=ball(90,90); no=dict(flat=0,palm=(0,-1,0),turn=14,rel=0)
+        r1=dict(hip=(AX+.008,.962),pelvis=90,chest=89,head=86,clav=(2,2),wrist=(.050,.262,1.165),pole=(1,.35,-.2),hx=.4,hf=(-.8,.2,.5),hn=(0,-.9,-.4),fist=.1,**no,**F)
+        r2=dict(hip=(AX+.012,.958),pelvis=89,chest=87,head=83,clav=(0,6),wrist=(.120,.262,1.375),pole=(1,.45,.1),hx=.9,hf=(-.5,.6,-.2),hn=(0,-.5,-.85),fist=.1,**no,**F)
+        gr=dict(hip=(AX+.020,.945),pelvis=86,chest=83,head=82,clav=(-3,4),pole=(1,.40,.15),**g,**{k:v for k,v in no.items() if k not in('rel','flat')},**F)
+        dn=dict(hip=(AX+.060,.880),pelvis=78,chest=77,head=81,clav=(-3,7),pole=(1,.40,.15),**g,**{k:v for k,v in no.items() if k not in('rel','flat')},**F)
+        up=_sup(.075,.235,84,77,82,(-2,0),(.050,.840),50); up['ankle']=(.330,.110,up['ankle'][2]+.02)
+        _L['ds']=Keys([0,.08,.36,.60,.86,1.14,1.42,1.86,2.1],[st,st,r1,r2,gr,dn,up,a,a])
+    return _L['ds'](t)
+# ---------------------------------------------------------------- tricep extension: forearm plank to straight arms, hands staying where they are
+HNDX=EX-.262
+def _tx(d):
+    """d=0 forearms on the floor, d=1 arms straight, hands well in front of the shoulders"""
+    z=.297+(.452-.297)*d; x=(EX+.004)+(-.058-(EX+.004))*d; m=lambda a,b:a+(b-a)*d
+    p=dict(S=(x,z),chest=m(4.5,13.0),pelvis=m(4.0,11.0),head=m(17,23),clav=(m(7,12),m(-2,5)),pole=(1,.06,-1.0),wrist=(HNDX,.205,WH),turn=5,**FL); p['ankle']=planted(XP,m(72,79)); return p
+def tricep(t,D=2.3):
+    return _tx(seg(t,.15,.88)-seg(t,1.02,1.95))
+# ---------------------------------------------------------------- wall walks: feet up the wall, hands walking in, to a handstand facing it
+WALL=1.400
+def _onwall(fp,y,zc):
+    """a shoe against the wall: the forefoot stays zc above the floor while the heel tips away"""
+    tp=0 if fp>-42 else fp+42; e,tt=fp+90,tp+90; return np.array([WALL+shoe(e,tt,'L')[1]+mo.SINK,y,zc-tip(e,tt,'L')]),fp,tp
+WW=dict(D=11.0,top=(4.75,6.25))
+WF_L=[(.35,.75),(1.12,1.46),(2.12,2.46),(3.10,3.42),(4.05,4.35)]; WF_R=[(.72,1.10),(1.62,1.96),(2.62,2.94),(3.58,3.88),(4.40,4.65)]        # when each foot moves
+WH_L=[(1.72,2.06,.36),(2.76,3.08,.74),(3.80,4.12,1.08)]; WH_R=[(1.24,1.58,.18),(2.26,2.60,.56),(3.28,3.60,.94),(4.28,4.58,1.08)]      # when each hand moves, and how far in
+def _ease(q,S,z0):
+    """stands still between steps, eases from one spot to the next during them"""
+    v=z0
+    for a,b,z1 in S: v=v+(z1-v)*seg(q,a,b)
+    return v
+_bump=lambda q,S:max([np.sin(np.pi*(q-w[0])/(w[1]-w[0])) for w in S if w[0]<q<w[1]]+[0])
+def _wallfoot(S,zc,y=.100):
+    """a shoe on the wall, tipped to suit the way the leg comes in"""
+    fp=6.
+    for _ in range(3): a,ft,tt=_onwall(fp,y,zc); fp=float(np.clip(6-.95*np.degrees(np.arctan2(a[2]-S[1],a[0]-S[0])),-72,6))
+    return _onwall(fp,y,zc)
+def _wgrid():
+    from scipy.ndimage import gaussian_filter1d as gs
+    dt=.02; T=np.arange(0,WW['top'][0]+dt,dt); k=lambda v,w:gs(np.array(v),w/dt,mode='nearest'); L=.8692; hy=.275
+    hl,hr=[np.array([_ease(q,S,0.) for q in T]) for S in(WH_L,WH_R)]; hm=k((hl+hr)/2,.22); pr=hm/1.08; pr=(pr-pr[0])/(pr[-1]-pr[0]); up=np.array([seg(q,.30,.95) for q in T]); i=pr**.8
+    sx=hm*1.0+(-.075*(1-up)+up*(.050+.060*np.sin(np.pi*np.clip(pr,0,1))-.015*pr)); sx=sx-(sx[0]+.075); rch=k([max([abs(x-h) for h,S in((hl[n],WH_L),(hr[n],WH_R)) if _bump(q,S)==0]) for n,(q,x) in enumerate(zip(T,sx))],.07); hyy=hy-.035*pr
+    sz=WH+np.sqrt(.525**2-rch**2-(hyy-.207)**2)*.9965; hipL=.462+.045*i; at=lambda q,a:float(np.interp(q,T,a))
+    F={}
+    for n,S in(('L',WF_L),('R',WF_R)):       # every step lands where a nearly straight body reaches
+        o=[]
+        for a,b in S:
+            P=(at(b,sx),at(b,sz)); R=(at(b,hipL)+L)*(.986 if b<4 else .9985); lo,hi=.05,2.1
+            for _ in range(30):
+                m=(lo+hi)/2; an=_wallfoot(P,m)[0]; lo,hi=(m,hi) if np.hypot(an[0]-P[0],an[2]-P[1])<R or an[2]<P[1] else (lo,m)
+            z=(lo+hi)/2
+            o.append((a,b,z))
+        F[n]=o
+    F['L'][0]=(*F['L'][0][:2],.34); F['R'][0]=(*F['R'][0][:2],min(F['R'][0][2],.60)); fl0=_L['wf']; X={n:[] for n in 'LR'}; th=[]
+    for n,q in enumerate(T):
+        P=(sx[n],sz[n]); lo,hi,di,be=-9,9,[],[]
+        for s in 'LR':
+            S=F[s]; zc=_ease(q,S,.30); a,ft,tt=_wallfoot(P,zc); air=_bump(q,S); e=seg(q,*S[0][:2]); a=a-np.array([.070*air*(q>S[0][1]),0,0]); g=fl0[s]; b=np.array([g[0][0],.095,g[0][2]]); a=b*(1-e)+a*e+np.array([-.02,0,.05])*np.sin(np.pi*e); ft=g[1]*(1-e)+ft*e+12*air*(q>S[0][1]); tt=g[2]*(1-e)+tt*e+8*air*(q>S[0][1]); X[s].append([*a,ft,tt])
+            d=np.hypot(a[0]-P[0],a[2]-P[1]); h=hipL[n]; Lm=L*.9975; c=(h*h+d*d-Lm*Lm)/(2*h*d); w=float(np.arccos(np.clip(c,-1,1))); r=float(np.arctan2(a[2]-P[1],a[0]-P[0])); di.append(r); be.append(w)
+            if air==0 or q<S[0][1]: lo,hi=max(lo,r-w),min(hi,r+w)
+        w=np.clip(np.mean(di)+.50*np.mean(be),lo,hi) if lo<hi else (lo+hi)/2; th.append(w)
+    p0=pushup(0); R_,H=solve2(p0); h=(H['upperleg01.L']+H['upperleg01.R'])/2; t0=np.arctan2(h[2]-sz[0],h[0]-sx[0]); th=np.array(th); th=th+(t0-th[0])*(1-up); th=k(th,.07)
+    return dict(T=T,sx=sx,sz=sz,hl=hl,hr=hr,pr=pr,i=i,up=up,th=th,L=np.array(X['L']),R=np.array(X['R']),F=F)
+def _ww(t):
+    if 'wg' not in _L: _L['wg']=_wgrid()
+    G=_L['wg']; v=lambda a:float(np.interp(t,G['T'],a)); i,pr,ph=v(G['i']),v(G['pr']),-np.degrees(v(G['th'])); hy=.275-.035*pr
+    p=dict(S=(v(G['sx']),v(G['sz'])),clav=(13-9*i,20*i),pole=(1,.12+.10*i,.02),turn=14-4*i,palm=(0,-1,0),flat=1,yaw=0,wrist=(0,hy,WH),ankle=(1,.1,1),foot=0,toe=0,knee=(0,0,-1))
+    for s,S,h in(('L',WH_L,G['hl']),('R',WH_R,G['hr'])):
+        u=_bump(t,S); A=G[s]; b=[float(np.interp(t,G['T'],A[:,c])) for c in range(5)]; k=np.radians(ph); p[s]=dict(wrist=(v(h),hy,WH+.055*u**1.2),flat=1-.25*u,ankle=tuple(b[:3]),foot=b[3],toe=b[4],knee=(-np.sin(k),.06,-np.cos(k)))
+    c=8.5-4*i
+    for _ in range(3):                       # the trunk is turned until the hips are where the legs need them
+        p.update(chest=ph+c+1.0*(1-i)+2.5*i,pelvis=ph+c-1.0*(1-i)-2.0*i,head=ph+c+8+18*i); H=solve2(p)[1]; h=(H['upperleg01.L']+H['upperleg01.R'])/2; c+=float((ph+np.degrees(np.arctan2(h[2]-p['S'][1],h[0]-p['S'][0]))))
+    return p
+def wall_walks(t):
+    if 'wf' not in _L: q=pushup(0); solve2(q); _L['wf']={s:q['_foot'+s] for s in 'LR'}
+    t=t%WW['D']; a,b=WW['top']; return _ww(t if t<a else a if t<b else max(0,WW['D']-t))
+MOVES={'pull-ups':(pull_ups,1.90),'dips':(dips,1.90),'tricep-extension':(tricep,2.3),'wall-walks':(wall_walks,WW['D']),'to-support':(to_support,2.1),'switching-mountain-climbers':(switch_climb,1.04),'bicycles':(bicycles,2.0),'hanging-scapula-retractions':(scapula,2.8),'to-lying':(recline,2.6),'to-hang':(to_hang,1.7),'burpees':(burpees,3.40),'butt-kicks':(butt_kicks,.92),'high-knee-taps':(high_knees,.94),'jumping-jacks':(jacks,1.2),'mountain-climbers':(climb,1.36),'plank-knees-to-elbow':(knees_elbow,3.2),'half-burpees':(half_burpees,2.70),'low-plank-to-high-plank':(low_high,5.2),'jump-squats':(jump_squats,1.56),
        'jump-pull-ups':(jump_pullups,3.20),'pike-push-up':(pike,3.0),'tuck-l-sit-hold':(tuck,4.0),'to-forearm-plank':(low_in,1.3),'to-pike':(pike_in,1.0),'to-tuck-hold':(mount,2.6)}

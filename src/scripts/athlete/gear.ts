@@ -7,13 +7,15 @@ import {
   MeshStandardMaterial,
   Shape,
   SphereGeometry,
+  TorusGeometry,
   Vector2,
   type BufferGeometry,
 } from 'three';
 
 /**
  * His equipment, built from simple shapes and faded in when an exercise needs it.
- * Positions are in meters and match where his hands close (BAR, PX, PY and PZ in tools/athlete/lib/moves.py).
+ * Positions are in meters and match where his hands close and his feet land (BAR, PX, PY, PZ, DX, DY, DZ and WALL in
+ * tools/athlete/lib/moves.py).
  */
 export class Gear {
   readonly group = new Group();
@@ -92,4 +94,31 @@ export const parallettes = () =>
       add(tube(0.019, 0.44), wood, 0.215, 0.15, s * 0.27, 'x');
       for (const q of [-1, 1]) add(end, rubber, 0.215 + q * 0.222 - depth / 2, -0.001, s * 0.27);
     }
+  });
+
+export const dipBars = () =>
+  new Gear((add) => {
+    const steel = material('#1b1b1b', 0.42, 0.35);
+    const x = 0.25;
+    const top = 1.2;
+    const half = 0.56;
+    const bend = 0.12;
+    const r = 0.019;
+    const corner = () => new TorusGeometry(bend, r, 14, 14, Math.PI / 2);
+    for (const s of [-1, 1]) {
+      const z = s * 0.31;
+      add(tube(r, 2 * (half - bend)), steel, x, top, z, 'x');
+      add(corner(), steel, x + half - bend, top - bend, z);
+      add(corner().rotateZ(Math.PI / 2), steel, x - half + bend, top - bend, z);
+      for (const q of [-1, 1]) add(tube(r, top - bend), steel, x + q * half, (top - bend) / 2, z);
+    }
+    for (const q of [-1, 1]) add(new BoxGeometry(0.06, 0.035, 0.9), steel, x + q * half, 0.017, 0);
+  });
+
+/** A piece of wall behind him, for walking his feet up. */
+export const wall = () =>
+  new Gear((add) => {
+    const height = 2.35;
+    add(new BoxGeometry(0.1, height, 1.7), material('#8c8c8c', 0.95), 1.453, height / 2, 0);
+    add(new BoxGeometry(0.006, height, 1.7), material('#cfcfcf', 0.95), 1.403, height / 2, 0);
   });

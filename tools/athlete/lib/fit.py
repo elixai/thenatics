@@ -14,7 +14,7 @@ print('bones',len(B))
 A=np.zeros((len(names),len(B)))
 for i,n in enumerate(names): A[i,bi[MAP[n]]]=1
 # sample poses
-COUNT={'switching-mountain-climbers':10,'bicycles':16,'hanging-scapula-retractions':5,'to-lying':14,'to-hang':8,'burpees':20,'butt-kicks':10,'high-knee-taps':10,'stand':2,'squats':12,'push-ups':10,'90-degree-hold-toe-taps':12,'to-plank':14,'jumping-jacks':12,'mountain-climbers':12,'plank-knees-to-elbow':12,'half-burpees':16,'low-plank-to-high-plank':12,'jump-squats':9,'jump-pull-ups':15,'pike-push-up':6,'tuck-l-sit-hold':1,'to-forearm-plank':3,'to-pike':4,'to-tuck-hold':10}   # how many moments of each movement the clothes are fitted to; 8 when not listed
+COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8,'switching-mountain-climbers':10,'bicycles':16,'hanging-scapula-retractions':5,'to-lying':14,'to-hang':8,'burpees':20,'butt-kicks':10,'high-knee-taps':10,'stand':2,'squats':12,'push-ups':10,'90-degree-hold-toe-taps':12,'to-plank':14,'jumping-jacks':12,'mountain-climbers':12,'plank-knees-to-elbow':12,'half-burpees':16,'low-plank-to-high-plank':12,'jump-squats':9,'jump-pull-ups':15,'pike-push-up':6,'tuck-l-sit-hold':1,'to-forearm-plank':3,'to-pike':4,'to-tuck-hold':10}   # how many moments of each movement the clothes are fitted to; 8 when not listed
 S=[]
 for n,(f,d) in rig.CLIPS.items():
     for t in np.linspace(0,d,COUNT.get(n,8),endpoint=False):

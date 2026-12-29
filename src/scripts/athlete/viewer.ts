@@ -23,9 +23,9 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import type { AthleteFiles, MoveInfo, Pose } from '../../lib/types';
+import type { AthleteFiles, GearName, MoveInfo, Pose } from '../../lib/types';
 import { Floor } from './floor';
-import { parallettes, pullUpBar } from './gear';
+import { dipBars, parallettes, pullUpBar, wall, type Gear } from './gear';
 import { POSES, route } from './poses';
 
 /**
@@ -50,8 +50,17 @@ interface Travel {
   end: () => void;
 }
 
+interface Climb {
+  action: AnimationAction;
+  leaving: boolean;
+  done: Promise<void>;
+  end: () => void;
+}
+
 const STANDING: MoveInfo['view'] = { x: 0.26, y: 0.88, w: 1, h: 1.95, turn: -46 };
 const FADE = 0.3;
+/** How much faster than usual he goes back to the start of a movement he can't leave halfway. */
+const UNWIND = 2.4;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -65,8 +74,12 @@ export class Athlete {
   private camera = new PerspectiveCamera(26, 1, 0.1, 40);
   private sun = new DirectionalLight('#fff', 3.3);
   private floor = new Floor(this.scene);
-  private bar = pullUpBar();
-  private lowBars = parallettes();
+  private gear: Record<GearName, Gear> = {
+    'pull-up-bar': pullUpBar(),
+    parallettes: parallettes(),
+    'dip-bars': dipBars(),
+    wall: wall(),
+  };
   private skeletons = new Set<Skeleton>();
   private mixer!: AnimationMixer;
   private actions = new Map<string, Promise<AnimationAction>>();
@@ -80,8 +93,10 @@ export class Athlete {
 
   private seen = { ...STANDING, lift: 9 };
   private goal = { ...STANDING, lift: 9 };
-  /** What to show once he has let go of the bar; until then the camera stays on him up there. */
-  private afterBar: MoveInfo['view'] | null = null;
+  /** A movement he can't leave halfway, and whether he is on his way back to its start. */
+  private climb: Climb | null = null;
+  /** What to show once he has let go of the bar or come down the wall; until then the camera stays on him up there. */
+  private afterwards: MoveInfo['view'] | null = null;
   /** Degrees the viewer has turned him. */
   private turned = 0;
 
@@ -116,7 +131,7 @@ export class Athlete {
     Object.assign(this.sun.shadow.camera, { near: 0.5, far: 8 });
     const rim = new DirectionalLight('#fff', 0.95);
     rim.position.set(2.4, 2.2, -2.6);
-    this.scene.add(this.sun, this.sun.target, rim, this.bar.group, this.lowBars.group);
+    this.scene.add(this.sun, this.sun.target, rim, ...Object.values(this.gear).map((g) => g.group));
     this.surroundings();
     this.aimSun(false);
     this.turnByDragging();
@@ -190,9 +205,10 @@ export class Athlete {
 
     const to: Pose = mode === 'rest' ? 'stand' : move.from;
     const view = mode === 'rest' ? STANDING : move.view;
-    const letsGo = !cut && this.holds('hang') && to !== 'hang';
-    this.afterBar = letsGo ? view : null;
-    if (!letsGo) this.aim(view, cut);
+    if (!cut && next && this.climb?.action === next) return this.climbOn(view);
+    const comesDown = !cut && (!!this.climb || (this.holds('hang') && to !== 'hang'));
+    this.afterwards = comesDown ? view : null;
+    if (!comesDown) this.aim(view, cut);
     if (cut) {
       const hold = to === 'stand' ? idle : await this.action(this.files.poses[to]);
       if (mine !== this.ticket) return;
@@ -200,8 +216,10 @@ export class Athlete {
       this.now = null;
       this.travel?.end();
       this.travel = null;
+      this.climb?.end();
+      this.climb = null;
       this.pose = to;
-      if (next) this.play(next, 0);
+      if (next) this.perform(move, next, 0);
       else if (to === 'stand') this.play(idle, 0);
       else this.play(hold, 0, { at: hold.getClip().duration, rate: 0 });
       this.equip(9);
@@ -212,14 +230,46 @@ export class Athlete {
       return;
     }
 
+    if (this.climb) await this.comeDown(this.climb);
     if (!(await this.getTo(to, mine))) return;
-    if (next) this.play(next, move.fade ?? FADE);
+    if (next) this.perform(move, next, move.fade ?? FADE);
     else if (to === 'stand') this.play(idle, 0.45);
     else {
       // Already there, or just arrived: wait in the last frame of the movement that led here.
       const hold = await this.action(this.files.poses[to]);
       if (mine === this.ticket) this.play(hold, FADE, { at: hold.getClip().duration, rate: 0 });
     }
+  }
+
+  private perform(move: MoveInfo, action: AnimationAction, fade: number) {
+    this.play(action, fade);
+    if (!move.unwind) return;
+    let end = () => {};
+    const done = new Promise<void>((resolve) => (end = resolve));
+    this.climb = { action, leaving: false, done, end };
+  }
+
+  /** Back to the start of the movement, forward or backward, whichever is shorter. */
+  private comeDown(climb: Climb): Promise<void> {
+    const { action } = climb;
+    if (!climb.leaving) {
+      climb.leaving = true;
+      action.setLoop(LoopOnce, 1);
+      action.clampWhenFinished = true;
+      action.setEffectiveTimeScale(action.time < action.getClip().duration / 2 ? -UNWIND : UNWIND);
+    }
+    return climb.done;
+  }
+
+  /** He was coming down, or about to, but is asked to carry on. */
+  private climbOn(view: MoveInfo['view']) {
+    const { action } = this.climb!;
+    this.climb!.leaving = false;
+    this.afterwards = null;
+    this.aim(view, false);
+    action.setLoop(LoopRepeat, Infinity);
+    action.clampWhenFinished = false;
+    action.setEffectiveTimeScale(1);
   }
 
   /** Fetch an exercise's movement before it's needed. */
@@ -294,15 +344,24 @@ export class Athlete {
   }
 
   private arrive(action: AnimationAction) {
+    if (this.climb?.action === action) {
+      const { end } = this.climb;
+      this.climb = null;
+      this.lookAhead();
+      end();
+      return;
+    }
     const t = this.travel;
     if (!t || t.action !== action) return;
     this.pose = t.to;
     this.travel = null;
-    if (this.afterBar && this.pose !== 'hang') {
-      this.aim(this.afterBar, false);
-      this.afterBar = null;
-    }
+    if (this.pose !== 'hang') this.lookAhead();
     t.end();
+  }
+
+  private lookAhead() {
+    if (this.afterwards) this.aim(this.afterwards, false);
+    this.afterwards = null;
   }
 
   /** True while he is in a position, or on his way into or out of it. */
@@ -310,12 +369,22 @@ export class Athlete {
     return this.pose === pose || this.travel?.far === pose;
   }
 
-  /** Fade his equipment in and out. A bar stays until he has let go of it. */
+  /**
+   * Fade his equipment in and out. It stays until he has let go of it, and what stands on the floor
+   * where he may be lying waits until he is out of the way.
+   */
   private equip(dt: number): boolean {
     const gear = this.task && this.task.mode !== 'rest' ? this.task.move.gear : undefined;
-    const bar = this.bar.update(gear === 'pull-up-bar' || this.holds('hang'), dt);
-    const low = this.lowBars.update(this.holds('tuck-hold') || (gear === 'parallettes' && this.pose === 'stand' && !this.travel), dt);
-    return bar || low;
+    const upright = this.pose === 'stand' && !this.travel;
+    const want: Record<GearName, boolean> = {
+      'pull-up-bar': gear === 'pull-up-bar' || this.holds('hang'),
+      parallettes: (gear === 'parallettes' && upright) || this.holds('tuck-hold'),
+      'dip-bars': (gear === 'dip-bars' && upright) || this.holds('support'),
+      wall: !!this.climb || (gear === 'wall' && (upright || (this.pose === 'plank' && !this.travel) || this.travel?.far === 'plank')),
+    };
+    let changing = false;
+    for (const name of Object.keys(want) as GearName[]) changing = this.gear[name].update(want[name], dt) || changing;
+    return changing;
   }
 
   // ---------- drawing ----------
