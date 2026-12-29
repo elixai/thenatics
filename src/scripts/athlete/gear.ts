@@ -20,7 +20,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 /**
  * His equipment, built from simple shapes and faded in when an exercise needs it.
  * Positions are in meters and match where his hands close and his feet land (BAR, PX, PY, PZ, DX, DY, DZ and WALL in
- * tools/athlete/lib/moves.py; BX, BH, SH, FX, FAR and BOX in moves2.py).
+ * tools/athlete/lib/moves.py; BX, BH, SH, FX, FAR and BOX in moves2.py; LB, RB and BOXX in moves3.py).
  */
 export class Gear {
   readonly group = new Group();
@@ -90,6 +90,26 @@ export const pullUpBar = () =>
       add(new BoxGeometry(0.86, 0.045, 0.075), steel, x, 0.021, s * half);
     }
   });
+
+/** A bar at the height of his waist, for leaning back from. */
+const lowBarAt = (x: number) =>
+  new Gear((add) => {
+    const steel = material('#1b1b1b', 0.42, 0.35);
+    const y = 1.1;
+    const half = 0.86;
+    const top = y + 0.13;
+    add(tube(0.016, half * 2), steel, x, y, 0, 'z');
+    for (const s of [-1, 1]) {
+      add(tube(0.034, top), steel, x, top / 2, s * half);
+      add(new SphereGeometry(0.034, 20, 10, 0, Math.PI * 2, 0, 1.6), steel, x, top, s * half);
+      add(tube(0.027, 0.05), steel, x, y, s * (half - 0.045), 'z');
+      add(new BoxGeometry(0.62, 0.04, 0.075), steel, x, 0.019, s * half);
+    }
+  });
+/** In front of him. */
+export const lowBar = () => lowBarAt(-0.1);
+/** Behind his back. */
+export const backBar = () => lowBarAt(0.5);
 
 export const parallettes = () =>
   new Gear((add) => {
@@ -171,15 +191,19 @@ export const stool = () =>
     for (const p of [-1, 1]) add(tube(0.008, 0.43), steel, x + p * 0.17, 0.2, 0, 'z');
   });
 
-/** A wooden jump box behind him, for his toes. */
-export const box = () =>
+/** A wooden jump box, its middle at x. */
+const boxAt = (x: number) =>
   new Gear((add) => {
     const wood = material('#8f8f8f', 0.82);
     const hole = material('#1c1c1c', 0.9);
-    const x = 0.935;
     add(new RoundedBoxGeometry(0.55, 0.5, 0.76, 2, 0.006), wood, x, 0.25, 0);
     for (const s of [-1, 1]) add(new RoundedBoxGeometry(0.12, 0.036, 0.004, 3, 0.0018), hole, x, 0.35, s * 0.3795);
   });
+
+/** Behind him, for his toes. */
+export const box = () => boxAt(0.935);
+/** In front of him, for his heels while he hangs from the low bar. */
+export const footBox = () => boxAt(-1.345);
 
 /** Held at his chest. It rides on his left hand; the right one closes on its other side. */
 export const dumbbell = (hand: Object3D) => {

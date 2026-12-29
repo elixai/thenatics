@@ -24,7 +24,7 @@ bash tools/athlete/build.sh setup
 
 ## Teach him an exercise
 
-1. **Write the movement** in `lib/moves.py` or `lib/moves2.py`: a function that takes the time in seconds and returns a
+1. **Write the movement** in `lib/moves.py`, `lib/moves2.py` or `lib/moves3.py`: a function that takes the time in seconds and returns a
    pose, plus a line in `MOVES` with the exercise's slug and the loop's length. Look at one that is
    close to the new one first:
 
@@ -42,6 +42,8 @@ bash tools/athlete/build.sh setup
    | Sitting on the floor | `_seated()` with the two ends of the movement; `hold_db()` for a weight at his chest |
    | Hands on a bench or stool behind him | `_bench()`; `edge()` and `backward()` place the hands |
    | Feet up on a box or bench | `_ep()` and `_far()`; `planted(base=…)` keeps the toes on top of it |
+   | Leaning back from a low bar | `_pull()` with how his hands hold the bar (`hold()`) and how far he comes up; `_alt()` for one arm after the other |
+   | Leaning forward from a bar behind him | `_rev()` |
    | Left and right alternating | write one half and `flip()` it, as in `low_high()` |
 
    Sizes are in meters. He faces -x, his left is -y, up is +z, and the floor is z = 0. Angles in a
@@ -77,7 +79,7 @@ bash tools/athlete/build.sh setup
 6. Commit `public/media/athlete/`, `src/data/moves.yaml` and `lib/`.
 
 New equipment goes in `src/scripts/athlete/gear.ts` and `GEAR_NAMES` in `src/lib/types.ts`, and its
-measurements in `lib/moves.py` or `lib/moves2.py`, so his hands close where the bar is. `PLACES` in
+measurements in the `lib/moves*.py` file that uses it, so his hands close where the bar is. `PLACES` in
 `viewer.ts` says in which positions it's there. A new starting position needs a movement named
 `to-<pose>` in `MOVES`, a line in `src/scripts/athlete/poses.ts` and its name in `POSE_NAMES`.
 
@@ -86,7 +88,7 @@ measurements in `lib/moves.py` or `lib/moves2.py`, so his hands close where the 
 | Script | Does |
 | --- | --- |
 | `lib/mhbody.py`, `lib/assets.py`, `lib/legsplit.py`, `lib/hair.py` | body, clothes, shoes, eyebrows → `.work/assets.pkl` |
-| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
+| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
 | `lib/anim.py`, `lib/skin.py`, `lib/scene.py` | the full-quality skin and cloth a phone couldn't run, used as the target |
 | `lib/fit.py`, `lib/simp.mjs` | fits a light model to that target over all movements |
 | `lib/bake.py`, `lib/rast.c` | skin texture, normal map and soft shading |

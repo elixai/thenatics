@@ -10,9 +10,13 @@
 #          bench, bench-reversed (fingers pointing back), one-arm-bench, two-benches, stool
 #          (on straight arms in front of it)
 #          box-pike, diamond-pike, wide-pike (toes on the box), bench-plank (toes on the far-bench)
+#          low-bar, and the same with another grip: -wide, -close, -mixed, -one-arm; pulled up: -top,
+#          -wide-top, -close-top; heels on the foot-box: low-bar-box; feet further out: face-pull
+#          reverse-bar (the bar behind his back)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
-# gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, bench (behind him),
+# gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, low-bar (in front of
+#        him), back-bar (the same behind him), foot-box (in front, for his heels), bench (behind him),
 #        foot-bench (in front, for his heels), far-bench (further back, for his toes), stool, box,
 #        dumbbell, band (tied to a post), weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
@@ -217,3 +221,123 @@
   gear: far-bench
   fade: 0.4
   still: 2.2
+- id: australian-pull-ups
+  from: low-bar
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.45
+- id: australian-pull-ups-close-grip
+  from: low-bar-close
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.45
+- id: wide-australian-pull-ups
+  from: low-bar-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.4
+- id: australian-pull-ups-weighted-vest
+  from: low-bar
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: [low-bar, weighted-vest]
+  still: 0.6
+- id: australian-pull-up-close-grip-weighted-vest
+  from: low-bar-close
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: [low-bar, weighted-vest]
+  still: 0.6
+- id: australian-pull-up-wide-and-shoulder-and-close-grip
+  from: low-bar-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 1.75
+- id: australian-pull-ups-wide-and-shoulder-and-closed-grip-weighted-vest
+  from: low-bar-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: [low-bar, weighted-vest]
+  still: 0.7
+- id: archer-australian-pull-ups
+  from: low-bar-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -62 }
+  gear: low-bar
+  still: 0.85
+- id: australian-pull-ups-archer-weighted-vest
+  from: low-bar-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -62 }
+  gear: [low-bar, weighted-vest]
+  still: 0.85
+- id: commando-australian-pull-ups
+  from: low-bar-mixed
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.5
+- id: explosive-australian-pull-ups
+  from: low-bar
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.63
+- id: explosive-australian-pull-ups-open-and-closed
+  from: low-bar-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.66
+- id: half-australian-pull-ups-bottom-half
+  from: low-bar
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.3
+- id: half-australian-pull-up-top-half
+  from: low-bar-top
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.35
+- id: typewriter-australian-pull-up
+  from: low-bar-wide-top
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -66 }
+  gear: low-bar
+  still: 0.95
+- id: side-to-side-australian-pull-up-negative
+  from: low-bar-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -62 }
+  gear: low-bar
+  still: 2.4
+- id: australian-one-arm-pull-up
+  from: low-bar-one-arm
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.45
+- id: one-arm-australian-pull-up-negative
+  from: low-bar-one-arm
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 1.75
+- id: one-arm-australian-pull-up-hold
+  from: low-bar-close
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 2.5
+- id: one-arm-australian-pull-up-hold-alternating
+  from: low-bar-close-top
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.9
+- id: elevated-australian-pull-ups
+  from: low-bar-box
+  view: { x: -0.38, y: 0.68, w: 2.45, h: 1.6, turn: -46 }
+  gear: [low-bar, foot-box]
+  still: 0.55
+- id: elevated-australian-one-arm-pull-up-negative
+  from: low-bar-box
+  view: { x: -0.38, y: 0.68, w: 2.45, h: 1.6, turn: -46 }
+  gear: [low-bar, foot-box]
+  still: 2.3
+- id: australian-face-pulls
+  from: face-pull
+  view: { x: -0.38, y: 0.66, w: 2.3, h: 1.6, turn: -48 }
+  gear: low-bar
+  still: 0.62
+- id: reverse-australian-pull-ups
+  from: reverse-bar
+  view: { x: 0.46, y: 0.71, w: 1.86, h: 1.86, turn: -42 }
+  gear: back-bar
+  still: 0.45

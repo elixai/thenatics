@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { parse } from "yaml";
 import { z } from "astro/zod";
 import { url } from "./paths";
+import { trail } from "../scripts/athlete/poses";
 import { moveSchema } from "./schema";
 import { POSE_NAMES, type AthleteFiles, type MediaInfo, type MoveInfo, type Pose } from "./types";
 
@@ -34,7 +35,9 @@ export const mediaFiles = (m: MediaInfo | null): string[] => {
   if (!m.move) return [m.video ?? m.image, m.poster].filter((u): u is string => !!u);
   const a = athleteFiles();
   const vest = m.move.gear?.includes("weighted-vest") ? a.vest : undefined;
-  return [m.poster, m.posterWide, a.model, a.skin, a.skinNormal, vest, ...Object.values(a.poses), m.move.file].filter(
+  // How he gets into its starting position. Between two exercises he only passes positions on the way to either.
+  const ways = trail(m.move.from).map((p) => a.poses[p]);
+  return [m.poster, m.posterWide, a.model, a.skin, a.skinNormal, vest, ...ways, m.move.file].filter(
     (u): u is string => !!u,
   );
 };

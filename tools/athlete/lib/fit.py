@@ -21,7 +21,7 @@ def bonepose(name,p,R,H):
     return R,H
 def tracks():
 # ---- bone tracks of every clip
-    FAST={'plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
+    FAST={'explosive-australian-pull-ups','explosive-australian-pull-ups-open-and-closed','plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
     CL={}
     for n,(f,d) in rig.CLIPS.items():
         N=int(round(d*(30 if n in FAST else 24))); fr=[]
@@ -34,6 +34,9 @@ if sys.argv[1:]==['moves']: tracks(); sys.exit()          # his body and clothes
 COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8,'switching-mountain-climbers':10,'bicycles':16,'hanging-scapula-retractions':5,'to-lying':14,'to-hang':8,'burpees':20,'butt-kicks':10,'high-knee-taps':10,'stand':2,'squats':12,'push-ups':10,'90-degree-hold-toe-taps':12,'to-plank':14,'jumping-jacks':12,'mountain-climbers':12,'plank-knees-to-elbow':12,'half-burpees':16,'low-plank-to-high-plank':12,'jump-squats':9,'jump-pull-ups':15,'pike-push-up':6,'tuck-l-sit-hold':1,'to-forearm-plank':3,'to-pike':4,'to-tuck-hold':10,
        'plank-in-and-outs':8,'plank-in-and-out-and-open-and-closed':8,'seated-in-and-outs':6,'seated-in-and-out-dumbbell':3,'seated-in-and-outs-resistance-band':3,'seated-in-and-outs-weighted-vest':0,'beginner-bench-dips':2,'bench-dips':4,'supinated-bench-dips':4,'elevated-bench-dips':4,'one-arm-bench-dips':4,'elevated-bench-dip-lean-hold':1,
        'elevated-pike-push-up':4,'elevated-diamond-pike-push-up':4,'elevated-diamond-pike-push-ups-and-hold':0,'elevated-wide-pike-push-up':4,'elevated-pseudo-push-ups-to-pike-press':8,
+       'australian-pull-ups':4,'australian-pull-ups-close-grip':2,'australian-pull-ups-weighted-vest':0,'australian-pull-up-close-grip-weighted-vest':0,'australian-pull-ups-archer-weighted-vest':0,'australian-pull-ups-wide-and-shoulder-and-closed-grip-weighted-vest':0,'wide-australian-pull-ups':3,'half-australian-pull-ups-bottom-half':0,'half-australian-pull-up-top-half':0,'archer-australian-pull-ups':4,'explosive-australian-pull-ups':2,'explosive-australian-pull-ups-open-and-closed':0,'commando-australian-pull-ups':2,'australian-pull-up-wide-and-shoulder-and-close-grip':0,
+       'australian-one-arm-pull-up':4,'one-arm-australian-pull-up-negative':3,'one-arm-australian-pull-up-hold':2,'one-arm-australian-pull-up-hold-alternating':2,'typewriter-australian-pull-up':3,'side-to-side-australian-pull-up-negative':0,'australian-face-pulls':5,'reverse-australian-pull-ups':6,'elevated-australian-pull-ups':4,'elevated-australian-one-arm-pull-up-negative':3,
+       'to-low-bar':5,'to-low-bar-wide':0,'to-low-bar-close':0,'to-low-bar-mixed':0,'to-low-bar-one-arm':3,'to-low-bar-top':0,'to-low-bar-wide-top':0,'to-low-bar-close-top':0,'to-low-bar-box':4,'to-face-pull':2,'to-reverse-bar':4,
        'to-seated':2,'to-seated-hold':4,'to-stool':2,'to-bench':5,'to-bench-reversed':3,'to-two-benches':8,'to-one-arm-bench':6,'to-lean-hold':8,'to-box-pike':8,'to-diamond-pike':2,'to-wide-pike':2,'to-bench-plank':6}   # how many moments of each movement the clothes are fitted to; 8 when not listed
 S=[]
 for n,(f,d) in rig.CLIPS.items():

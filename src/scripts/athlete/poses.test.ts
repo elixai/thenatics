@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { route, travelSeconds } from './poses';
+import { POSE_NAMES } from '../../lib/types';
+import { route, trail, travelSeconds } from './poses';
 
 describe('athlete positions', () => {
   it('stays put when he is already there', () => {
@@ -25,6 +26,12 @@ describe('athlete positions', () => {
   });
   it('stays on the floor between the seated positions', () => {
     expect(route('seated-hold', 'lean-hold')).toEqual(['seated-hold', 'seated', 'lean-hold']);
+  });
+  it('keeps hold of the low bar when only his grip changes', () => {
+    expect(route('low-bar-wide-top', 'low-bar-one-arm')).toEqual(['low-bar-wide-top', 'low-bar-wide', 'low-bar', 'low-bar-close', 'low-bar-one-arm']);
+  });
+  it('knows every position between two exercises from their own ways up', () => {
+    for (const a of POSE_NAMES) for (const b of POSE_NAMES) for (const p of route(a, b)) expect([...trail(a), ...trail(b)]).toContain(p);
   });
   it('takes as long as its movements', () => {
     expect(travelSeconds('stand', 'forearm-plank')).toBeCloseTo(3.05);

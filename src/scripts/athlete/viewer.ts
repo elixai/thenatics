@@ -27,7 +27,24 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { AthleteFiles, GearName, MoveInfo, Pose } from '../../lib/types';
 import { Floor } from './floor';
-import { band, bench, box, dipBars, dumbbell, farBench, footBench, Gear, parallettes, post, pullUpBar, stool, wall } from './gear';
+import {
+  backBar,
+  band,
+  bench,
+  box,
+  dipBars,
+  dumbbell,
+  farBench,
+  footBench,
+  footBox,
+  Gear,
+  lowBar,
+  parallettes,
+  post,
+  pullUpBar,
+  stool,
+  wall,
+} from './gear';
 import { POSES, route } from './poses';
 
 /**
@@ -67,6 +84,15 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   parallettes: { used: ['tuck-hold'], waits: ['stand'] },
   'dip-bars': { used: ['support'], waits: ['stand'] },
   wall: { used: [], waits: ['stand', 'plank'] },
+  'low-bar': {
+    used: [
+      'low-bar', 'low-bar-wide', 'low-bar-close', 'low-bar-mixed', 'low-bar-one-arm', 'low-bar-box',
+      'low-bar-top', 'low-bar-wide-top', 'low-bar-close-top', 'face-pull',
+    ],
+    waits: ['stand'],
+  },
+  'back-bar': { used: ['reverse-bar'], waits: ['stand'] },
+  'foot-box': { used: ['low-bar-box'], waits: ['stand', 'low-bar'] },
   bench: { used: ['bench', 'bench-reversed', 'two-benches', 'one-arm-bench'], waits: ['stand'] },
   'foot-bench': { used: ['two-benches', 'lean-hold'], waits: ['stand', 'seated'] },
   'far-bench': { used: ['bench-plank'], waits: ['stand'] },
@@ -100,11 +126,14 @@ export class Athlete {
     parallettes: parallettes(),
     'dip-bars': dipBars(),
     wall: wall(),
+    'low-bar': lowBar(),
+    'back-bar': backBar(),
     bench: bench(),
     'foot-bench': footBench(),
     'far-bench': farBench(),
     stool: stool(),
     box: box(),
+    'foot-box': footBox(),
     band: post(),
     // these need him, so create() makes them
     strap: new Gear(),
@@ -115,6 +144,7 @@ export class Athlete {
   private skull!: Object3D;
   /** Pelvis, then hip and knee on each side. */
   private hips!: Object3D[];
+  private ends!: Object3D[]; // head and feet
   private clothes: Mesh | null = null;
   private v = [new Vector3(), new Vector3(), new Vector3()];
   private vest: Promise<void> | null = null;
@@ -207,6 +237,7 @@ export class Athlete {
     athlete.gear.strap = band(bone('foot_L'), bone('foot_R'));
     athlete.man = man;
     athlete.skull = bone('head');
+    athlete.ends = [athlete.skull, bone('foot_L'), bone('foot_R')];
     athlete.hips = [bone('root'), ...['L', 'R'].flatMap((s) => [bone(`upperleg01_${s}`), bone(`lowerleg01_${s}`)])];
     athlete.scene.add(man, athlete.gear.strap.group);
     athlete.mixer = new AnimationMixer(man);
@@ -547,7 +578,7 @@ export class Athlete {
     this.sun.target.position.set(0.3, tall ? 0.85 : 0.3, 0);
   }
 
-  /** What the camera should show now. On his way from one position to another that includes his head, also when he stands up in between. */
+  /** What the camera should show now. On his way from one position to another that includes his head and feet, also when he stands up in between. */
   private framing() {
     const { goal, travel, task } = this;
     const bound = !task || task.mode === 'rest' ? 'stand' : task.move.from;
@@ -555,8 +586,13 @@ export class Athlete {
     const upright = travel ? travel.to === 'stand' : this.pose === 'stand';
     const need = upright ? 1.87 : this.v[0].setFromMatrixPosition(this.skull.matrixWorld).y + 0.22;
     const low = goal.y - goal.h / 2;
-    if (need <= goal.y + goal.h / 2) return goal;
-    return { ...goal, y: (need + low) / 2, h: need - low };
+    const top = Math.max(need, goal.y + goal.h / 2);
+    const along = this.ends.map((b) => this.v[0].setFromMatrixPosition(b.matrixWorld).x);
+    const [first, last] = [Math.min(...along) - 0.2, Math.max(...along) + 0.2];
+    // Aside only as far as needed; toward the middle of him when he is longer than the picture is wide.
+    const [least, most] = [last - goal.w / 2, first + goal.w / 2];
+    const x = least > most ? (first + last) / 2 : MathUtils.clamp(goal.x, least, most);
+    return { ...goal, x, y: (top + low) / 2, h: top - low };
   }
 
   /** Glide toward what the camera should show; returns true while it moves. */

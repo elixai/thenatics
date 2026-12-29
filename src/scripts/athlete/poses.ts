@@ -28,9 +28,23 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'diamond-pike': { after: 'box-pike', seconds: 0.95 },
   'wide-pike': { after: 'box-pike', seconds: 0.95 },
   'bench-plank': { after: 'stand', seconds: 2.7 },
+  // leaning back from a low bar on straight arms, by how his hands hold it; -top: chest at the bar
+  'low-bar': { after: 'stand', seconds: 2.1 },
+  'low-bar-wide': { after: 'low-bar', seconds: 0.9 },
+  'low-bar-close': { after: 'low-bar', seconds: 0.9 },
+  'low-bar-mixed': { after: 'low-bar', seconds: 0.9 },
+  'low-bar-one-arm': { after: 'low-bar-close', seconds: 1.15 },
+  'low-bar-top': { after: 'low-bar', seconds: 0.95 },
+  'low-bar-wide-top': { after: 'low-bar-wide', seconds: 0.95 },
+  'low-bar-close-top': { after: 'low-bar-close', seconds: 0.95 },
+  // heels on a box; feet further out for face pulls; the bar behind his back
+  'low-bar-box': { after: 'low-bar', seconds: 1.8 },
+  'face-pull': { after: 'low-bar-close', seconds: 1.4 },
+  'reverse-bar': { after: 'stand', seconds: 2.1 },
 };
 
-const trail = (pose: Pose): Pose[] => {
+/** A position and all those he passes on the way to it from standing. */
+export const trail = (pose: Pose): Pose[] => {
   const t = [pose];
   for (let p = POSES[pose].after; p; p = POSES[p].after) t.push(p);
   return t;
