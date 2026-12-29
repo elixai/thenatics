@@ -46,6 +46,7 @@ bash tools/athlete/build.sh setup
    | Leaning forward from a bar behind him | `_rev()` |
    | Turning at the waist | `_tap()` or `_ends()` with one of the settings above them, as in Russian Twist; `twc` turns his chest, `twh` his head |
    | Back against a wall | `_wsit()`; `up` is how high his heels are (90: flat) |
+   | One foot behind him on a bench or box | `_split()` with a line in `SPLIT` (lean, depth, back foot) and one in `HOLD` (what his hands do) |
    | Left and right alternating | write one half and `flip()` it, as in `low_high()` |
 
    Sizes are in meters. He faces -x, his left is -y, up is +z, and the floor is z = 0. Angles in a
@@ -90,7 +91,7 @@ measurements in the `lib/moves*.py` file that uses it, so his hands close where 
 | Script | Does |
 | --- | --- |
 | `lib/mhbody.py`, `lib/assets.py`, `lib/legsplit.py`, `lib/hair.py` | body, clothes, shoes, eyebrows → `.work/assets.pkl` |
-| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
+| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/moves6.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
 | `lib/anim.py`, `lib/skin.py`, `lib/scene.py` | the full-quality skin and cloth a phone couldn't run, used as the target |
 | `lib/fit.py`, `lib/simp.mjs` | fits a light model to that target over all movements |
 | `lib/bake.py`, `lib/rast.c` | skin texture, normal map and soft shading |

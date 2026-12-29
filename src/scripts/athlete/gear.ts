@@ -5,6 +5,7 @@ import {
   CylinderGeometry,
   ExtrudeGeometry,
   Group,
+  LatheGeometry,
   Matrix4,
   Mesh,
   MeshStandardMaterial,
@@ -20,7 +21,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 /**
  * His equipment, built from simple shapes and faded in when an exercise needs it.
  * Positions are in meters and match where his hands close and his feet land (BAR, PX, PY, PZ, DX, DY, DZ and WALL in
- * tools/athlete/lib/moves.py; BX, BH, SH, FX, FAR and BOX in moves2.py; LB, RB and BOXX in moves3.py; WX in moves5.py).
+ * tools/athlete/lib/moves.py; BX, BH, SH, FX, FAR and BOX in moves2.py; LB, RB and BOXX in moves3.py; WX in moves5.py;
+ * the split squats in moves6.py stand at the same bench and box).
  */
 export class Gear {
   readonly group = new Group();
@@ -208,8 +210,19 @@ export const box = () => boxAt(0.935);
 /** In front of him, for his heels while he hangs from the low bar. */
 export const footBox = () => boxAt(-1.345);
 
-/** Held at his chest. It rides on his left hand; the right one closes on its other side. */
-export const dumbbell = (hand: Object3D, held: 'chest' | 'ends' = 'chest') => {
+type Triple = readonly [number, number, number];
+/** Where a dumbbell is in his hand, seen from the wrist: its middle, which way it points, and a direction across it. */
+const HELD: Record<'chest' | 'ends' | 'left' | 'right', { at: Triple; along: Triple; aside: Triple }> = {
+  /** Upright at his chest, on his left hand; the right one closes on its other side (DB in tools/athlete/lib/moves2.py). */
+  chest: { at: [-0.0188, -0.0747, 0.0528], along: [0.6627, -0.7483, -0.0304], aside: [-0.7484, -0.6632, 0.0078] },
+  /** Crosswise in front of him, his left hand on one end and the right one on the other (END in moves4.py). */
+  ends: { at: [-0.0664, -0.1204, 0.0564], along: [0.7484, 0.6632, -0.0078], aside: [0.6627, -0.7483, -0.0304] },
+  /** Hanging from a closed hand at his side (_hanging in moves6.py). */
+  left: { at: [0.0086, -0.0573, 0.0587], along: [0.5062, -0.5788, -0.6393], aside: [0.7527, 0.6584, 0] },
+  right: { at: [-0.0086, -0.0573, 0.0587], along: [0.5062, 0.5788, 0.6393], aside: [0.7527, -0.6584, 0] },
+};
+
+export const dumbbell = (hand: Object3D, held: keyof typeof HELD = 'chest') => {
   const gear = new Gear((add) => {
     const iron = material('#2b2b2b', 0.5, 0.2);
     iron.flatShading = true;
@@ -220,14 +233,52 @@ export const dumbbell = (hand: Object3D, held: 'chest' | 'ends' = 'chest') => {
       add(new CylinderGeometry(0.054, 0.044, 0.012, 6).scale(1, -s, 1), iron, 0, s * 0.116, 0);
     }
   });
-  // Where it is in his hand, seen from the wrist: DB in moves2.py; END in moves4.py, with that hand on one end and the other opposite.
-  const ends = held === 'ends';
-  const along = (ends ? new Vector3(0.7484, 0.6632, -0.0078) : new Vector3(0.6627, -0.7483, -0.0304)).normalize();
-  const aside = (ends ? new Vector3(0.6627, -0.7483, -0.0304) : new Vector3(-0.7484, -0.6632, 0.0078)).normalize();
-  gear.group.setRotationFromMatrix(new Matrix4().makeBasis(aside, along, new Vector3().crossVectors(aside, along)));
-  if (ends) gear.group.position.set(-0.0664, -0.1204, 0.0564);
-  else gear.group.position.set(-0.0188, -0.0747, 0.0528);
+  const { at, along, aside } = HELD[held];
+  const x = new Vector3(...aside).normalize();
+  const y = new Vector3(...along).normalize();
+  gear.group.setRotationFromMatrix(new Matrix4().makeBasis(x, y, new Vector3().crossVectors(x, y)));
+  gear.group.position.set(...at);
   hand.add(gear.group);
+  return gear;
+};
+
+/** Two things that come and go together. */
+class Pair extends Gear {
+  constructor(private one: Gear, private other: Gear) {
+    super();
+  }
+  override update(want: boolean, dt: number): boolean {
+    const changed = this.one.update(want, dt);
+    this.other.update(want, dt);
+    this.group.visible = this.one.group.visible;
+    return changed;
+  }
+}
+
+/** One in each hand. */
+export const dumbbells = (left: Object3D, right: Object3D): Gear => new Pair(dumbbell(left, 'left'), dumbbell(right, 'right'));
+
+/** Across the top of his back, seen from the upper spine: BARB in moves6.py. */
+export const barbell = (back: Object3D) => {
+  const gear = new Gear((add) => {
+    const steel = material('#8f8f8f', 0.32, 0.75);
+    const rubber = material('#1d1d1d', 0.72);
+    const hub = material('#6d6d6d', 0.4, 0.6);
+    add(tube(0.014, 1.12), steel, 0, 0, 0, 'x');
+    const profile = [
+      [0.026, -0.024], [0.185, -0.018], [0.192, -0.027], [0.216, -0.027], [0.225, -0.018],
+      [0.225, 0.018], [0.216, 0.027], [0.192, 0.027], [0.185, 0.018], [0.026, 0.024],
+    ].map(([r, y]) => new Vector2(r, y));
+    for (const s of [-1, 1]) {
+      add(tube(0.025, 0.36), steel, s * 0.73, 0, 0, 'x');
+      add(tube(0.036, 0.022), steel, s * 0.558, 0, 0, 'x');
+      add(new LatheGeometry(profile, 48), rubber, s * 0.6, 0, 0, 'x');
+      add(tube(0.05, 0.052), hub, s * 0.6, 0, 0, 'x');
+      add(tube(0.034, 0.03), rubber, s * 0.645, 0, 0, 'x');
+    }
+  });
+  gear.group.position.set(0, 0.1626, -0.0283);
+  back.add(gear.group);
   return gear;
 };
 

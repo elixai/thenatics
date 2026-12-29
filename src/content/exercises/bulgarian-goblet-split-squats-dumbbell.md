@@ -1,6 +1,6 @@
 ---
 name: Bulgarian Goblet Split Squats Dumbbell
 muscles: [quads, glutes, hamstrings]
-equipment: [dumbbells]
+equipment: [dumbbells, box]
 sided: true
 ---

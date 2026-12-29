@@ -52,13 +52,14 @@ export const POSE_NAMES = [
   'low-bar', 'low-bar-wide', 'low-bar-close', 'low-bar-mixed', 'low-bar-one-arm', 'low-bar-box',
   'low-bar-top', 'low-bar-wide-top', 'low-bar-close-top', 'face-pull', 'reverse-bar',
   'twist', 'twist-bent', 'twist-hold', 'wall-sit',
+  'split', 'split-box', 'split-goblet', 'split-barbell', 'split-dumbbells',
 ] as const;
 export type Pose = (typeof POSE_NAMES)[number];
 
 /** Equipment around him, in his hands or on him (scripts/athlete/gear.ts). */
 export const GEAR_NAMES = [
   'pull-up-bar', 'parallettes', 'dip-bars', 'wall', 'back-wall',
-  'low-bar', 'back-bar', 'bench', 'foot-bench', 'far-bench', 'stool', 'box', 'foot-box', 'dumbbell', 'dumbbell-ends', 'band', 'weighted-vest',
+  'low-bar', 'back-bar', 'bench', 'foot-bench', 'far-bench', 'stool', 'box', 'foot-box', 'dumbbell', 'dumbbell-ends', 'dumbbells', 'barbell', 'band', 'weighted-vest',
 ] as const;
 export type GearName = (typeof GEAR_NAMES)[number];
 

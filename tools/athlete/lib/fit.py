@@ -39,6 +39,7 @@ COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8
        'to-low-bar':5,'to-low-bar-wide':0,'to-low-bar-close':0,'to-low-bar-mixed':0,'to-low-bar-one-arm':3,'to-low-bar-top':0,'to-low-bar-wide-top':0,'to-low-bar-close-top':0,'to-low-bar-box':4,'to-face-pull':2,'to-reverse-bar':4,
        'russian-twist':8,'russian-twists-weighted-vest':0,'russian-twists-resistance-band':5,'russian-twist-dumbbell':6,'russian-twist-dumbbell-upright':0,'to-twist':4,'to-twist-bent':0,'to-twist-hold':0,
        'tip-toe-wall-sit':2,'tip-toe-wall-sit-weighted-vest':0,'to-wall-sit':5,
+       'bulgarian-split-squat':6,'bulgarian-goblet-split-squats-dumbbell':4,'bulgarian-split-squats-barbell':5,'bulgarian-split-squats-weighted-vest':0,'bulgarian-split-squats-dumbbell':3,'to-split':4,'to-split-box':0,'to-split-goblet':0,'to-split-barbell':4,'to-split-dumbbells':0,
        'to-seated':2,'to-seated-hold':4,'to-stool':2,'to-bench':5,'to-bench-reversed':3,'to-two-benches':8,'to-one-arm-bench':6,'to-lean-hold':8,'to-box-pike':8,'to-diamond-pike':2,'to-wide-pike':2,'to-bench-plank':6}   # how many moments of each movement the clothes are fitted to; 8 when not listed
 S=[]
 for n,(f,d) in rig.CLIPS.items():

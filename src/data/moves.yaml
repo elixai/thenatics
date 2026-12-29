@@ -15,13 +15,15 @@
 #          reverse-bar (the bar behind his back)
 #          twist (leaning back, legs long, feet up), twist-bent (knees bent), twist-hold (with a dumbbell)
 #          wall-sit (back against the back-wall, on his toes)
+#          split, split-barbell, split-dumbbells (one foot behind him on the bench), split-box,
+#          split-goblet (the same on the box)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
 # gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, back-wall (close behind
 #        him), low-bar (in front of him), back-bar (the same behind him), foot-box (in front, for his
 #        heels), bench (behind him), foot-bench (in front, for his heels), far-bench (further back, for
 #        his toes), stool, box, dumbbell (upright at his chest), dumbbell-ends (held by its ends),
-#        band (tied to a post), weighted-vest
+#        dumbbells (one in each hand), barbell (on his back), band (tied to a post), weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
 # unwind true when he can't leave halfway, as in a handstand: he goes back to the start first.
 #        The movement must be the same forward and backward.
@@ -383,3 +385,28 @@
   view: { x: 0.32, y: 0.76, w: 1.5, h: 1.62, turn: -52 }
   gear: [back-wall, weighted-vest]
   still: 0
+- id: bulgarian-split-squat
+  from: split
+  view: { x: 0.38, y: 0.86, w: 1.55, h: 1.86, turn: -30 }
+  gear: bench
+  still: 1.28
+- id: bulgarian-goblet-split-squats-dumbbell
+  from: split-goblet
+  view: { x: 0.38, y: 0.86, w: 1.55, h: 1.86, turn: -30 }
+  gear: [box, dumbbell-ends]
+  still: 1.1
+- id: bulgarian-split-squats-barbell
+  from: split-barbell
+  view: { x: 0.34, y: 0.92, w: 1.9, h: 1.98, turn: -42 }
+  gear: [bench, barbell]
+  still: 1.17
+- id: bulgarian-split-squats-weighted-vest
+  from: split-box
+  view: { x: 0.38, y: 0.86, w: 1.55, h: 1.86, turn: -30 }
+  gear: [box, weighted-vest]
+  still: 0.97
+- id: bulgarian-split-squats-dumbbell
+  from: split-dumbbells
+  view: { x: 0.38, y: 0.86, w: 1.55, h: 1.86, turn: -30 }
+  gear: [bench, dumbbells]
+  still: 1.24

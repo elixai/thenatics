@@ -47,6 +47,13 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'twist-hold': { after: 'seated', seconds: 1.25 },
   // back against the wall, thighs level, on his toes
   'wall-sit': { after: 'stand', seconds: 2.3 },
+  // one foot behind him, on the bench: hands folded, a barbell on his back, a dumbbell in each hand
+  split: { after: 'stand', seconds: 2.0 },
+  'split-barbell': { after: 'stand', seconds: 2.0 },
+  'split-dumbbells': { after: 'stand', seconds: 2.0 },
+  // the same on the box: hands folded, a dumbbell under his chin
+  'split-box': { after: 'stand', seconds: 2.0 },
+  'split-goblet': { after: 'stand', seconds: 2.0 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

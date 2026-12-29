@@ -31,10 +31,12 @@ import {
   backBar,
   backWall,
   band,
+  barbell,
   bench,
   box,
   dipBars,
   dumbbell,
+  dumbbells,
   farBench,
   footBench,
   footBox,
@@ -95,11 +97,11 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   },
   'back-bar': { used: ['reverse-bar'], waits: ['stand'] },
   'foot-box': { used: ['low-bar-box'], waits: ['stand', 'low-bar'] },
-  bench: { used: ['bench', 'bench-reversed', 'two-benches', 'one-arm-bench'], waits: ['stand'] },
+  bench: { used: ['bench', 'bench-reversed', 'two-benches', 'one-arm-bench', 'split', 'split-barbell', 'split-dumbbells'], waits: ['stand'] },
   'foot-bench': { used: ['two-benches', 'lean-hold'], waits: ['stand', 'seated'] },
   'far-bench': { used: ['bench-plank'], waits: ['stand'] },
   stool: { used: ['stool'], waits: ['stand'] },
-  box: { used: ['box-pike', 'diamond-pike', 'wide-pike'], waits: ['stand'] },
+  box: { used: ['box-pike', 'diamond-pike', 'wide-pike', 'split-box', 'split-goblet'], waits: ['stand'] },
   band: { used: [], waits: ['stand', 'seated', 'twist-bent'] },
 };
 
@@ -142,6 +144,8 @@ export class Athlete {
     strap: new Gear(),
     dumbbell: new Gear(),
     'dumbbell-ends': new Gear(),
+    dumbbells: new Gear(),
+    barbell: new Gear(),
     'weighted-vest': new Gear(),
   };
   private man!: Object3D;
@@ -239,6 +243,8 @@ export class Athlete {
     const bone = (name: string) => man.getObjectByName(name)!;
     athlete.gear.dumbbell = dumbbell(bone('wrist_L')); // he carries it
     athlete.gear['dumbbell-ends'] = dumbbell(bone('wrist_L'), 'ends');
+    athlete.gear.dumbbells = dumbbells(bone('wrist_L'), bone('wrist_R'));
+    athlete.gear.barbell = barbell(bone('spine01'));
     athlete.gear.strap = band(bone('foot_L'), bone('foot_R'));
     athlete.man = man;
     athlete.skull = bone('head');
@@ -493,7 +499,11 @@ export class Athlete {
         case 'dumbbell': // from the moment his hands come together
           return this.inHand('seated-hold', 0.78);
         case 'dumbbell-ends':
-          return this.inHand('twist-hold', 0.74);
+          return this.inHand('twist-hold', 0.74) || this.inHand('split-goblet', 0.4);
+        case 'dumbbells':
+          return this.inHand('split-dumbbells', 0.1);
+        case 'barbell':
+          return this.inHand('split-barbell', 0.39);
       }
       const { used, waits } = PLACES[name]!;
       return (name === 'wall' && !!this.climb) || used.some((p) => this.holds(p)) || (gear.includes(name) && at.every((p) => waits.includes(p)));

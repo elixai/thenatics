@@ -18,6 +18,18 @@ def gear(name):
     if name in('elevated-bench-dip-lean-hold','to-lean-hold'): return [box(rig.FX-.32,rig.FX,rig.FH,.55,.08)]
     if name in('elevated-pseudo-push-ups-to-pike-press','to-bench-plank'): return [box(rig.FAR['x'],rig.FAR['x']+.32,rig.FAR['h'],.55,.08)]
     if (name.startswith('elevated-') and 'australian' not in name) or name in('to-box-pike','to-diamond-pike','to-wide-pike'): return [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)]
+    if 'split' in name:
+        g=[box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)] if any(k in name for k in('goblet','vest','box')) else [box(rig.BX,rig.BX+.32,rig.BH,.55,.08)]
+        def held(R,H,p):
+            if '_db' in p: return rig.dumbbell_ends(p,cyl)
+            if '_bar' in p: c=p['_bar']; y=np.array([0,1.,0]); return [cyl(c-y*.85,c+y*.85,.014)]+[cyl(c+y*(k*.60),c+y*(k*.65),.225,20) for k in(-1,1)]
+            if 'dumbbell' in name:
+                o=[]
+                for s,sd in(('L',-1),('R',1)):
+                    B=R['wrist.'+s]; q=p[s]; w=H['wrist.'+s]; hf=np.array([q['hf'][0],sd*q['hf'][1],q['hf'][2]]); hn=np.array([q['hn'][0],sd*q['hn'][1],q['hn'][2]]); m=w+hf*.076+hn*.032; ax=np.cross(hf,hn); o+=[cyl(m-ax*.075,m+ax*.075,.016),cyl(m-ax*.115,m-ax*.055,.046,6),cyl(m+ax*.055,m+ax*.115,.046,6)]
+                return o
+            return []
+        return g+[held]
     if name.startswith('russian-twist-dumbbell'): return [lambda R,H,p: rig.dumbbell_ends(p,cyl)]
     if name in('seated-in-and-out-dumbbell','to-seated-hold'): return [lambda R,H,p: rig.dumbbell(p,cyl)]
     rail=lambda b,h=.85:[cyl((b[0],-h,b[1]),(b[0],h,b[1]),.016)]+[cyl((b[0],y,0),(b[0],y,b[1]+.12),.034) for y in(-h,h)]
