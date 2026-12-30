@@ -114,7 +114,7 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   'far-bench': { used: ['bench-plank'], waits: ['stand'] },
   stool: { used: ['stool'], waits: ['stand'] },
   box: { used: ['box-pike', 'diamond-pike', 'wide-pike', 'box-plank', 'box-diamond', 'split-box', 'split-goblet'], waits: ['stand'] },
-  'hand-box': { used: ['incline-diamond'], waits: ['stand'] },
+  'hand-box': { used: ['incline-diamond', 'incline-plank'], waits: ['stand'] },
   'sit-bench': { used: [], waits: ['stand', 'stand-guard'] },
   'sit-box': { used: [], waits: ['stand', 'pistol'] },
   pole: { used: ['pistol-post'], waits: ['stand'] },

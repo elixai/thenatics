@@ -87,6 +87,9 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'inverted-hang': { after: 'chin-hang', seconds: 1.7 },
   // the same grip, his chin over the bar
   'chin-top': { after: 'chin-hang', seconds: 0.95 },
+  // on his left forearm, his other arm up; a high plank with his hands on the box
+  'side-plank': { after: 'seated', seconds: 2.4 },
+  'incline-plank': { after: 'stand', seconds: 2.3 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

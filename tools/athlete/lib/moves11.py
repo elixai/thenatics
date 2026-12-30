@@ -112,14 +112,19 @@ def to_gem_low(t,D=.95): return _press('floor',seg(t,.03,.92)*.955)
 def to_gem_knees(t,D=1.1):
     if 'gk' not in _L: a=key(_press('floor',0)); _L['gk']=(a,key(_kneel(0,_flat(),1)))
     a,m=_L['gk']; return lerp(a,m,seg(t,.04,.60)) if t<.54 else _kneel(0,_flat()+(62-_flat())*seg(t,.52,1.09),1-seg(t,.50,.92))
-def to_gem_incline(t,D=2.3):
-    if 'gi' not in _L:
-        T=key(_press('incline',0)); hx,hb=SPOT['incline']['hand']; H=dict(wrist=(hx,GEM['y'],hb+WH),turn=GEM['turn'],flat=1,hz=hb,palm=(0,-1,0),pole=(1,.3,.05)); on={k:T['L'][k] for k in('ankle','foot','toe','yaw','knee')}; f0=ball(90,90); f1=dict(ankle=(AX,AY-.02,ANK+.018),foot=78,toe=90,yaw=14,knee=(-1,.30,0)); up=dict(ankle=(.52,.120,.215),foot=40,toe=58,yaw=5,knee=(-1,.12,-.2))
-        body=lambda S,c,pe,hd,f,**k:key(dict(S=S,chest=c,pelvis=pe,head=hd,clav=(13,2),**H,**f)); st=STAND0
-        w=both(key(dict(hip=(.410,.905),pelvis=62,chest=52,head=60,clav=(9,0),wrist=(-.200,.190,.760),turn=0,flat=.35,palm=(0,-1,0),pole=(1,.35,0),**f0)))
-        a=body((-.068,.868),6,14,24,f0); b=body((-.120,.925),16,20,32,f1); c=body((-.215,.985),27,28,38,f1); S=lambda q,l,r:_step(_step(q,'L',**l),'R',**r)
-        _L['gi']=Keys([0,.05,.42,.78,.88,1.12,1.34,1.44,1.68,1.92,2.24,2.3],[st,st,w,a,a,S(b,f1,up),S(c,f1,on),S(c,f1,on),S(lerp(c,T,.45),up,on),S(lerp(c,T,.8),on,on),T,T])
-    return _L['gi'](t)
+def _toincline(n,h,y):
+    """from standing he puts his hands on the box and walks his feet back; h: how his hands stand, y: how far apart they are on the way down"""
+    def f(t):
+        if n not in _L: _L[n]=_walkback(h,y)
+        return _L[n](t)
+    return f
+def _walkback(h,y):
+    T=key(_press('incline',0,h)); hx,hb=SPOT['incline']['hand']; H=dict(wrist=(hx,h['y'],hb+WH),turn=h['turn'],flat=1,hz=hb,palm=(0,-1,0),pole=(1,.3,.05)); on={k:T['L'][k] for k in('ankle','foot','toe','yaw','knee')}; f0=ball(90,90); f1=dict(ankle=(AX,AY-.02,ANK+.018),foot=78,toe=90,yaw=14,knee=(-1,.30,0)); up=dict(ankle=(.52,.120,.215),foot=40,toe=58,yaw=5,knee=(-1,.12,-.2))
+    body=lambda S,c,pe,hd,f,**k:key(dict(S=S,chest=c,pelvis=pe,head=hd,clav=(13,2),**H,**f)); st=STAND0
+    w=both(key(dict(hip=(.410,.905),pelvis=62,chest=52,head=60,clav=(9,0),wrist=(-.200,y,.760),turn=0,flat=.35,palm=(0,-1,0),pole=(1,.35,0),**f0)))
+    a=body((-.068,.868),6,14,24,f0); b=body((-.120,.925),16,20,32,f1); c=body((-.215,.985),27,28,38,f1); S=lambda q,l,r:_step(_step(q,'L',**l),'R',**r)
+    return Keys([0,.05,.42,.78,.88,1.12,1.34,1.44,1.68,1.92,2.24,2.3],[st,st,w,a,a,S(b,f1,up),S(c,f1,on),S(c,f1,on),S(lerp(c,T,.45),up,on),S(lerp(c,T,.8),on,on),T,T])
+to_gem_incline=_toincline('gi',GEM,.190)
 MOVES.update({'to-diamond-plank':(to_gem,.95),'to-diamond-low':(to_gem_low,.95),'to-diamond-knees':(to_gem_knees,1.1),'to-box-diamond':(to_gem_box,.95),'to-incline-diamond':(to_gem_incline,2.3),
        'diamond-push-ups':(_dreps('floor',2.05,(.12,.96,1.08,1.92)),2.05),'diamond-push-ups-weighted-vest':(_dreps('floor',1.55,(.10,.73,.80,1.43),deep=.95),1.55),'diamond-push-ups-resistance-band':(_dreps('floor',1.95,(.10,.92,1.02,1.80)),1.95),
        'diamond-push-up-top-hold':(dia_top,4.0),'diamond-push-up-low-hold':(dia_low,4.0),'diamond-push-ups-feet-raised':(_oneleg('floor'),2*_perside(LEGUP['floor'])),'diamond-knee-push-ups-weighted-vest':(_knees(2.03,(.08,.88,1.10,1.90)),2.03),

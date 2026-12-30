@@ -45,6 +45,7 @@ bash tools/athlete/build.sh setup
    | Leaning back from a low bar | `_pull()` with how his hands hold the bar (`hold()`) and how far he comes up; `_alt()` for one arm after the other |
    | Leaning forward from a bar behind him | `_rev()` |
    | The same with his palms from below, or hanging from the high bar that way | `_cpull()`; `_chin()` with a line in `CHIN` (where his shoulders go, how he leans, his elbows) |
+   | On his side | `_sideup()`; turning about his own length is `twp`, `twc`, `twh` and `twf` (hips, chest, head, feet), 90 is his left side down |
    | Jumping up to the bar and letting himself down | `_jumpset()` with the eight moments of one round |
    | Turning at the waist | `_tap()` or `_ends()` with one of the settings above them, as in Russian Twist; `twc` turns his chest, `twh` his head |
    | Back against a wall | `_wsit()`; `up` is how high his heels are (90: flat) |
@@ -97,7 +98,7 @@ measurements in the `lib/moves*.py` file that uses it, so his hands close where 
 | Script | Does |
 | --- | --- |
 | `lib/mhbody.py`, `lib/assets.py`, `lib/legsplit.py`, `lib/hair.py` | body, clothes, shoes, eyebrows → `.work/assets.pkl` |
-| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/moves6.py`, `lib/moves7.py`, `lib/moves8.py`, `lib/moves9.py`, `lib/moves10.py`, `lib/moves11.py`, `lib/moves12.py`, `lib/moves13.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
+| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/moves6.py`, `lib/moves7.py`, `lib/moves8.py`, `lib/moves9.py`, `lib/moves10.py`, `lib/moves11.py`, `lib/moves12.py`, `lib/moves13.py`, `lib/moves14.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
 | `lib/anim.py`, `lib/skin.py`, `lib/scene.py` | the full-quality skin and cloth a phone couldn't run, used as the target |
 | `lib/fit.py`, `lib/simp.mjs` | fits a light model to that target over all movements |
 | `lib/bake.py`, `lib/rast.c` | skin texture, normal map and soft shading |

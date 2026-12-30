@@ -7,8 +7,8 @@ FPS=30; WH=.0265; YAX=[0,1,0]; ZAX=[0,0,1]
 mir=lambda v,sg:np.array([v[0],-sg*v[1],v[2]],float)          # y given as "outward"
 CURL=dict(g={1:42,2:112,3:165},gt={1:26,2:44,3:70},f={1:72,2:160,3:225},ft={1:38,2:62,3:92})   # degrees from straight, per finger bone
 def solve2(p):
-    R={};H={}; XA=[1,0,0]; tw=lambda k:rx([-1,0,0],p.get(k,0))@BASE          # turned at the waist, about his own spine: + is to his left
-    Rc=rx(XA,p.get('rollc',0))@rx(YAX,p['chest'])@tw('twc'); Rp=rx(ZAX,p.get('yawp',0))@rx(XA,p.get('rollp',0))@rx(YAX,p['pelvis'])@BASE; Rh=rx(XA,p.get('rollh',p.get('rollc',0)*.5))@rx(YAX,p['head'])@tw('twh')
+    R={};H={}; XA=[1,0,0]; tn=lambda k:rx([-1,0,0],p.get(k,0))@BASE          # turned about his own spine, + is to his left: twc his chest, twh his head, twp his hips
+    Rc=rx(XA,p.get('rollc',0))@rx(YAX,p['chest'])@tn('twc'); Rp=rx(ZAX,p.get('yawp',0))@rx(XA,p.get('rollp',0))@rx(YAX,p['pelvis'])@tn('twp'); Rh=rx(XA,p.get('rollh',p.get('rollc',0)*.5))@rx(YAX,p['head'])@tn('twh')
     R['root']=Rp; H['root']=np.zeros(3)
     def put(n): q=par[n]; H[n]=R[q]@(head[n]-head[q])+H[q]
     for k,n in enumerate(SP): put(n); R[n]=slerp(Rp,Rc,[.12,.35,.6,.85,1][k])
@@ -60,19 +60,19 @@ def solve2(p):
         yaw=p.get('yaw',0)*sg; Y=rx(ZAX,yaw)
         d=an-hp; L=min(np.linalg.norm(d),(l1+l2)*.9995); dn=nz(d); an=hp+dn*L
         kp=mir(p['knee'],sg); kp=nz(kp-dn*(kp@dn)); ca=(l1*l1+L*L-l2*l2)/(2*l1*L); kn=hp+dn*l1*ca+kp*l1*np.sqrt(max(0,1-ca*ca))
-        latr=np.array([1.,0,0]); latp=nz(np.cross(dn,kp)); latp=latp if latp[1]<0 else -latp
+        latr=np.array([1.,0,0]); latp=nz(np.cross(dn,kp)); latp=latp if (latp@Rp@latr>0 if p.get('twp',0) else latp[1]<0) else -latp          # lying on his side: by his pelvis
         RU=frame(kn-hp,latp)@frame(k0-a0,latr).T; RL=frame(an-kn,latp)@frame(an0-k0,latr).T
         R['upperleg01.'+s]=slerp(align(Rp@(k0-a0),kn-hp)@Rp,RU,.5); put('upperleg02.'+s); R['upperleg02.'+s]=RU; H['lowerleg01.'+s]=kn; R['lowerleg01.'+s]=RL; put('lowerleg02.'+s); R['lowerleg02.'+s]=RL
-        H['foot.'+s]=an; R['foot.'+s]=Y@rx(YAX,fp)@BASE; n='toe2-1.'+s; put(n); R[n]=Y@rx(YAX,tp)@BASE; P_['_foot'+s]=(an,fp,tp); p=P_
+        H['foot.'+s]=an; R['foot.'+s]=Y@rx(YAX,fp)@tn('twf'); n='toe2-1.'+s; put(n); R[n]=Y@rx(YAX,tp)@tn('twf'); P_['_foot'+s]=(an,fp,tp); p=P_
     def rest(n):
         if n not in R: q=par[n]; R[n]=R[q]; H[n]=R[q]@(head[n]-head[q])+H[q]
         for c in children[n]: rest(c)
     rest('root'); return R,H
 def lerp(a,b,u): return {k:(lerp(a[k],b[k],u) if isinstance(a[k],dict) else np.array(a[k],float)*(1-u)+np.array(b[k],float)*u) for k in a}
-SIDE=dict(wrist=(0,0,0),pole=(1,0,0),turn=14,palm=(0,-1,0),flat=0,grip=0,fist=0,hx=0,hf=(0,0,1),hn=(-1,0,0),ankle=(0,0,0),foot=90,toe=90,yaw=0,knee=(-1,0,0),clav=(0,0),rel=0,wr=(0,0,0),hz=0,thumb=0)      # hz: height of the surface a flat hand presses on; thumb: degrees it is held away from the palm
+SIDE=dict(wrist=(0,0,0),pole=(1,0,0),turn=14,palm=(0,-1,0),flat=0,grip=0,fist=0,hx=0,hf=(0,0,1),hn=(-1,0,0),ankle=(0,0,0),foot=90,toe=90,yaw=0,knee=(-1,0,0),clav=(0,0),rel=0,wr=(0,0,0),hz=0,thumb=0,twf=0)      # twf: how far the foot is turned with a body that is turned about its own length; hz: height of the surface a flat hand presses on; thumb: degrees it is held away from the palm
 def key(p):
     """turn any pose into plain numbers (feet and hips where they really ended up), so poses can be blended"""
-    p=dict(p); R,H=solve2(p); h=(H['upperleg01.L']+H['upperleg01.R'])/2; q=dict(hip=(h[0],h[2]),y=h[1],pelvis=p['pelvis'],chest=p['chest'],head=p['head'],clav=p['clav'],rollc=p.get('rollc',0),rollp=p.get('rollp',0),twc=p.get('twc',0),twh=p.get('twh',0),yawp=p.get('yawp',0))
+    p=dict(p); R,H=solve2(p); h=(H['upperleg01.L']+H['upperleg01.R'])/2; q=dict(hip=(h[0],h[2]),y=h[1],pelvis=p['pelvis'],chest=p['chest'],head=p['head'],clav=p['clav'],rollc=p.get('rollc',0),rollp=p.get('rollp',0),twc=p.get('twc',0),twh=p.get('twh',0),yawp=p.get('yawp',0),twp=p.get('twp',0))
     for s,sg in (('L',1),('R',-1)):
         m={**p,**p.get(s,{})}; an,ft,tt=p['_foot'+s]; q[s]={k:m.get(k,d) for k,d in SIDE.items()}; sh,w=H['upperarm01.'+s],H['wrist.'+s]; o=lambda v:(v[0],-sg*v[1],v[2]); q[s].update(ankle=o(an),foot=ft,toe=tt,wrist=o(w),wr=o(w-sh))
     return q
@@ -135,7 +135,7 @@ def down(t,D=1.75):
         q=lerp(_K['b'],_K['c'],v); an=np.array(q['ankle']); an[2]+=.115*np.sin(np.pi*v)**1.0; q['ankle']=an
         q['foot']=74+(_K['c']['foot']-74)*seg(t,.86,1.30); q['toe']=88+(4-88)*np.sin(np.pi*v)**2*.55+(_K['c']['toe']-88)*v; q['hip']=np.array(q['hip'])+[0,.03*np.sin(np.pi*v)]
     return q
-for f_ in('moves.py','moves2.py','moves3.py','moves4.py','moves5.py','moves6.py','moves7.py','moves8.py','moves9.py','moves10.py','moves11.py','moves12.py','moves13.py'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),f_)).read())
+for f_ in('moves.py','moves2.py','moves3.py','moves4.py','moves5.py','moves6.py','moves7.py','moves8.py','moves9.py','moves10.py','moves11.py','moves12.py','moves13.py','moves14.py'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),f_)).read())
 CLIPS={'stand':(stand,4.0),'squats':(squat,3.6),'push-ups':(pushup,3.0),'90-degree-hold-toe-taps':(toe_taps,5.2),'to-plank':(down,1.75),**MOVES}
 pushup(0,ref=True); solve2(pushup(0,ref=True))
 if __name__=='__main__':

@@ -25,6 +25,7 @@
 #          low-bar-chin, and -wide, -close, -box: the low bar with his palms from below
 #          chin-hang, and -wide, -close, -one-arm: from the high bar with his palms toward him;
 #          inverted-hang (the same upside down, legs straight up); chin-top (his chin over the bar)
+#          side-plank: on his left forearm; incline-plank: his hands on the box
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
@@ -815,3 +816,12 @@
   view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
   gear: pull-up-bar
   still: 0
+- id: plank-side-hold
+  from: side-plank
+  view: { x: 0.46, y: 0.63, w: 1.95, h: 1.62, turn: -18 }
+  still: 0
+- id: incline-push-ups
+  from: incline-plank
+  view: { x: -0.04, y: 0.57, w: 2.1, h: 1.62, turn: -30 }
+  gear: hand-box
+  still: 0.66
