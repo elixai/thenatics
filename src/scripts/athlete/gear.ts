@@ -215,6 +215,8 @@ export const footBox = () => boxAt(-1.345);
 export const handBox = () => boxAt(-0.62);
 /** Close behind him, for sitting down on. */
 export const sitBox = () => boxAt(0.775);
+/** Right in front of his feet, for stepping up. */
+export const stepBox = () => boxAt(-0.33);
 
 type Triple = readonly [number, number, number];
 /** Where a dumbbell is in his hand, seen from the wrist: its middle, which way it points, and a direction across it. */

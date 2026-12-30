@@ -50,6 +50,7 @@ import {
   pullUpBar,
   sitBench,
   sitBox,
+  stepBox,
   stool,
   wall,
 } from './gear';
@@ -117,6 +118,7 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   'hand-box': { used: ['incline-diamond', 'incline-plank'], waits: ['stand'] },
   'sit-bench': { used: [], waits: ['stand', 'stand-guard'] },
   'sit-box': { used: [], waits: ['stand', 'pistol'] },
+  'step-box': { used: [], waits: ['stand'] },
   pole: { used: ['pistol-post'], waits: ['stand'] },
   band: { used: [], waits: ['stand', 'seated', 'twist-bent'] },
 };
@@ -168,6 +170,7 @@ export class Athlete {
     'hand-box': handBox(),
     'sit-bench': sitBench(),
     'sit-box': sitBox(),
+    'step-box': stepBox(),
     pole: pole(),
     band: post(),
     // these need him, so create() makes them

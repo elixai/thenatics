@@ -20,6 +20,7 @@ def gear(name):
     if name in('assisted-pistol-squat','assisted-pistol-squats-weighted-vest','to-pistol-post'): return [cyl((rig.PO['x'],rig.PO['y'],0),(rig.PO['x'],rig.PO['y'],2),rig.PO['r'],20)]
     if name=='box-pistol-squat-weighted-vest': return [box(rig.SAT['x'],rig.SAT['x']+.55,rig.SAT['box'],.38)]
     if name=='assisted-pistol-squats-elevated': return [box(rig.SAT['x'],rig.SAT['x']+.30,rig.SAT['bench'],.55,.08)]
+    if name=='box-step-up': return [box(rig.SB['x']-.55,rig.SB['x'],rig.SB['h'],.38)]
     if 'incline' in name or name=='elevated-diamond-push-ups-feet-raised': return [box(rig.HB['x']-.55,rig.HB['x'],rig.HB['h'],.38)]
     if (name.startswith('elevated-') and 'australian' not in name) or name in('to-box-pike','to-box-plank','to-box-diamond','to-diamond-pike','to-wide-pike'): return [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)]
     if 'split' in name or name in('switching-lunges-dumbbells','to-stand-dumbbells','dumbbell-squats-and-lunge'):

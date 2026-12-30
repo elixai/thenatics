@@ -45,6 +45,7 @@ bash tools/athlete/build.sh setup
    | Leaning back from a low bar | `_pull()` with how his hands hold the bar (`hold()`) and how far he comes up; `_alt()` for one arm after the other |
    | Leaning forward from a bar behind him | `_rev()` |
    | The same with his palms from below, or hanging from the high bar that way | `_cpull()`; `_chin()` with a line in `CHIN` (where his shoulders go, how he leans, his elbows) |
+   | Stepping onto something | `_stepup_keys()`: a list of moments, each foot on the floor, on the box or in the air |
    | On his side | `_sideup()`; turning about his own length is `twp`, `twc`, `twh` and `twf` (hips, chest, head, feet), 90 is his left side down |
    | Jumping up to the bar and letting himself down | `_jumpset()` with the eight moments of one round |
    | Turning at the waist | `_tap()` or `_ends()` with one of the settings above them, as in Russian Twist; `twc` turns his chest, `twh` his head |

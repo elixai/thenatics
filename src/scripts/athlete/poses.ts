@@ -90,6 +90,8 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   // on his left forearm, his other arm up; a high plank with his hands on the box
   'side-plank': { after: 'seated', seconds: 2.4 },
   'incline-plank': { after: 'stand', seconds: 2.3 },
+  // on his back, legs and arms straight up
+  'legs-up': { after: 'lying', seconds: 1.2 },
 };
 
 /** A position and all those he passes on the way to it from standing. */
