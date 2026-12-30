@@ -19,6 +19,7 @@
 #          split-goblet (the same on the box)
 #          stand-head (hands behind his head), stand-guard (hands folded in front of his chin),
 #          stand-dumbbells (one in each hand)
+#          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
 # gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, back-wall (close behind
@@ -424,9 +425,42 @@
   gear: dumbbells
   unwind: 2
   still: 0.65
-- id: switching-lunges-weight-vest
+- id: switching-lunges-weighted-vest
   from: stand-guard
   view: { x: 0.36, y: 0.92, w: 1.6, h: 2.0, turn: -34 }
   gear: weighted-vest
   unwind: 2
   still: 0.6
+- id: shoulder-taps
+  from: plank
+  view: { x: 0.36, y: 0.31, w: 1.95, h: 1.1, turn: -34 }
+  still: 1.6
+- id: pike-shoulder-taps
+  from: pike
+  view: { x: 0.40, y: 0.42, w: 1.62, h: 1.24, turn: -10 }
+  still: 2.03
+- id: elevated-pike-shoulder-taps
+  from: box-pike
+  view: { x: 0.48, y: 0.58, w: 1.8, h: 1.46, turn: -14 }
+  gear: box
+  still: 2.08
+- id: elevated-pike-shoulder-taps-weighted-vest
+  from: box-pike
+  view: { x: 0.48, y: 0.58, w: 1.8, h: 1.46, turn: -14 }
+  gear: [box, weighted-vest]
+  still: 1.58
+- id: elevated-shoulder-taps
+  from: box-plank
+  view: { x: 0.20, y: 0.41, w: 2.1, h: 1.32, turn: -34 }
+  gear: box
+  still: 2.08
+- id: handstand-shoulder-tap
+  from: handstand
+  view: { x: 1.06, y: 1.0, w: 1.5, h: 2.3, turn: -14 }
+  gear: wall
+  still: 1.6
+- id: handstand-shoulder-taps-weighted-vest
+  from: handstand
+  view: { x: 1.06, y: 1.0, w: 1.5, h: 2.3, turn: -14 }
+  gear: [wall, weighted-vest]
+  still: 1.5

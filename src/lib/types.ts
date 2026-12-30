@@ -54,6 +54,7 @@ export const POSE_NAMES = [
   'twist', 'twist-bent', 'twist-hold', 'wall-sit',
   'split', 'split-box', 'split-goblet', 'split-barbell', 'split-dumbbells',
   'stand-head', 'stand-guard', 'stand-dumbbells',
+  'box-plank', 'handstand',
 ] as const;
 export type Pose = (typeof POSE_NAMES)[number];
 

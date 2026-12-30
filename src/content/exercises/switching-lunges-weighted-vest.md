@@ -1,5 +1,5 @@
 ---
-name: Switching Lunges - Weight Vest
+name: Switching Lunges - Weighted Vest
 muscles: [quads, glutes, hamstrings, calves]
 equipment: [weighted-vest]
 ---

@@ -44,7 +44,7 @@ def solve2(p):
             else:
                 # relaxed: fingers come together and curl a little
                 lat=nz(np.cross(f0,pn0)); pn=nz(np.cross(lat,f0)); pn=pn if pn@pn0>0 else -pn; th='finger1' in n; k=int(n.split('-')[1][0])
-                a,b,c=d0@f0,d0@pn,(d0@lat)*(.62 if th else .22); cu=np.radians({1:3,2:9,3:12}[k] if not th else 4); r_=np.hypot(a,b); an_=np.arctan2(b,a)+cu
+                a,b,c=d0@f0,d0@pn,(d0@lat)*(.62 if th else .22); cu=np.radians({1:3,2:9,3:12}[k] if not th else 4-p.get('thumb',0)*(k==1)); r_=np.hypot(a,b); an_=np.arctan2(b,a)+cu
                 if gr>0 or fi>0:      # curl round a bar (grip) or into a fist
                     G=(CURL['gt'] if th else CURL['g'])[k]*gr+(CURL['ft'] if th else CURL['f'])[k]*fi; w_=min(1,gr+fi); an_=an_*(1-w_)+np.radians(G); c*=1-.5*w_*th
                 RC=RW@align(d0,f0*r_*np.cos(an_)+pn*r_*np.sin(an_)+lat*c)
@@ -69,7 +69,7 @@ def solve2(p):
         for c in children[n]: rest(c)
     rest('root'); return R,H
 def lerp(a,b,u): return {k:(lerp(a[k],b[k],u) if isinstance(a[k],dict) else np.array(a[k],float)*(1-u)+np.array(b[k],float)*u) for k in a}
-SIDE=dict(wrist=(0,0,0),pole=(1,0,0),turn=14,palm=(0,-1,0),flat=0,grip=0,fist=0,hx=0,hf=(0,0,1),hn=(-1,0,0),ankle=(0,0,0),foot=90,toe=90,yaw=0,knee=(-1,0,0),clav=(0,0),rel=0,wr=(0,0,0),hz=0)      # hz: height of the surface a flat hand presses on
+SIDE=dict(wrist=(0,0,0),pole=(1,0,0),turn=14,palm=(0,-1,0),flat=0,grip=0,fist=0,hx=0,hf=(0,0,1),hn=(-1,0,0),ankle=(0,0,0),foot=90,toe=90,yaw=0,knee=(-1,0,0),clav=(0,0),rel=0,wr=(0,0,0),hz=0,thumb=0)      # hz: height of the surface a flat hand presses on; thumb: degrees it is held away from the palm
 def key(p):
     """turn any pose into plain numbers (feet and hips where they really ended up), so poses can be blended"""
     p=dict(p); R,H=solve2(p); h=(H['upperleg01.L']+H['upperleg01.R'])/2; q=dict(hip=(h[0],h[2]),y=h[1],pelvis=p['pelvis'],chest=p['chest'],head=p['head'],clav=p['clav'],rollc=p.get('rollc',0),rollp=p.get('rollp',0),twc=p.get('twc',0),twh=p.get('twh',0),yawp=p.get('yawp',0))
@@ -135,7 +135,7 @@ def down(t,D=1.75):
         q=lerp(_K['b'],_K['c'],v); an=np.array(q['ankle']); an[2]+=.115*np.sin(np.pi*v)**1.0; q['ankle']=an
         q['foot']=74+(_K['c']['foot']-74)*seg(t,.86,1.30); q['toe']=88+(4-88)*np.sin(np.pi*v)**2*.55+(_K['c']['toe']-88)*v; q['hip']=np.array(q['hip'])+[0,.03*np.sin(np.pi*v)]
     return q
-for f_ in('moves.py','moves2.py','moves3.py','moves4.py','moves5.py','moves6.py','moves7.py'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),f_)).read())
+for f_ in('moves.py','moves2.py','moves3.py','moves4.py','moves5.py','moves6.py','moves7.py','moves8.py'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),f_)).read())
 CLIPS={'stand':(stand,4.0),'squats':(squat,3.6),'push-ups':(pushup,3.0),'90-degree-hold-toe-taps':(toe_taps,5.2),'to-plank':(down,1.75),**MOVES}
 pushup(0,ref=True); solve2(pushup(0,ref=True))
 if __name__=='__main__':

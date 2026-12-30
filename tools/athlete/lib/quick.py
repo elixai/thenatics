@@ -17,7 +17,7 @@ def gear(name):
     if name in('elevated-bench-dips','to-two-benches'): return [box(rig.BX,rig.BX+.32,rig.BH,.55,.08),box(rig.FX-.32,rig.FX,rig.FH,.55,.08)]
     if name in('elevated-bench-dip-lean-hold','to-lean-hold'): return [box(rig.FX-.32,rig.FX,rig.FH,.55,.08)]
     if name in('elevated-pseudo-push-ups-to-pike-press','to-bench-plank'): return [box(rig.FAR['x'],rig.FAR['x']+.32,rig.FAR['h'],.55,.08)]
-    if (name.startswith('elevated-') and 'australian' not in name) or name in('to-box-pike','to-diamond-pike','to-wide-pike'): return [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)]
+    if (name.startswith('elevated-') and 'australian' not in name) or name in('to-box-pike','to-box-plank','to-diamond-pike','to-wide-pike'): return [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)]
     if 'split' in name or name in('switching-lunges-dumbbells','to-stand-dumbbells'):
         g=[] if 'split' not in name else [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)] if any(k in name for k in('goblet','vest','box')) else [box(rig.BX,rig.BX+.32,rig.BH,.55,.08)]
         def held(R,H,p):
@@ -36,7 +36,7 @@ def gear(name):
     if name in('reverse-australian-pull-ups','to-reverse-bar'): return rail(rig.RB)
     if 'australian' in name or name.startswith(('to-low-bar','to-face')): return rail(rig.LB)+([box(rig.BOXX-.42,rig.BOXX+.13,rig.BOXH,.38)] if 'elevated' in name or name=='to-low-bar-box' else [])
     if 'wall-sit' in name: return [cyl((rig.WX+.02,y,0),(rig.WX+.02,y,1.9),.02) for y in(-.7,-.35,0,.35,.7)]
-    if name=='wall-walks': return [cyl((rig.WALL+.02,y,0),(rig.WALL+.02,y,2.3),.02) for y in(-.6,0,.6)]
+    if name=='wall-walks' or 'handstand' in name: return [cyl((rig.WALL+.02,y,0),(rig.WALL+.02,y,2.3),.02) for y in(-.6,0,.6)]
     if name in('jump-pull-ups','hanging-scapula-retractions','to-hang','pull-ups'): return [cyl((rig.BAR[0],-.75,rig.BAR[1]),(rig.BAR[0],.75,rig.BAR[1]),.016)]+[cyl((rig.BAR[0],y,0),(rig.BAR[0],y,rig.BAR[1]+.05),.03) for y in(-.75,.75)]
     if name in('tuck-l-sit-hold','to-tuck-hold'): return [cyl((rig.PX-.24,y,rig.PZ),(rig.PX+.24,y,rig.PZ),.019) for y in(-rig.PY,rig.PY)]
     return []

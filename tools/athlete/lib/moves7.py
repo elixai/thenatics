@@ -37,7 +37,7 @@ def _switch(kind):
         p['L']=_switch_leg(S,t); p['R']=_switch_leg(S,t+H); return ARMS[kind](p,d)
     return f
 ARMS=dict(plain=_arms_up,dumbbells=_hanging,vest=_clasp((-.262,0,.135),(-.262,0,.135),1.15))
-MOVES.update({'switching-lunges':(_switch('plain'),2*SWITCH['plain']['H']),'switching-lunges-dumbbells':(_switch('dumbbells'),2*SWITCH['dumbbells']['H']),'switching-lunges-weight-vest':(_switch('vest'),2*SWITCH['vest']['H'])})
+MOVES.update({'switching-lunges':(_switch('plain'),2*SWITCH['plain']['H']),'switching-lunges-dumbbells':(_switch('dumbbells'),2*SWITCH['dumbbells']['H']),'switching-lunges-weighted-vest':(_switch('vest'),2*SWITCH['vest']['H'])})
 # ------- the positions they start from: standing, with the hands behind his head, up in front of him, or with a dumbbell in each
 def _ready(kind):
     st=both(STAND0,hf=(0,0,-1),hn=(0,-1,0)); b=both(STAND0); D=READY[kind]

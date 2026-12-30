@@ -92,7 +92,7 @@ interface Climb {
 const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   parallettes: { used: ['tuck-hold'], waits: ['stand'] },
   'dip-bars': { used: ['support'], waits: ['stand'] },
-  wall: { used: [], waits: ['stand', 'plank'] },
+  wall: { used: ['handstand'], waits: ['stand', 'plank'] },
   'back-wall': { used: ['wall-sit'], waits: ['stand'] },
   'low-bar': {
     used: [
@@ -107,7 +107,7 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   'foot-bench': { used: ['two-benches', 'lean-hold'], waits: ['stand', 'seated'] },
   'far-bench': { used: ['bench-plank'], waits: ['stand'] },
   stool: { used: ['stool'], waits: ['stand'] },
-  box: { used: ['box-pike', 'diamond-pike', 'wide-pike', 'split-box', 'split-goblet'], waits: ['stand'] },
+  box: { used: ['box-pike', 'diamond-pike', 'wide-pike', 'box-plank', 'split-box', 'split-goblet'], waits: ['stand'] },
   band: { used: [], waits: ['stand', 'seated', 'twist-bent'] },
 };
 
@@ -119,6 +119,8 @@ const TUCK = [112, 130] as const;
 const UNWIND = 2.4;
 /** The same for a movement that is never far from it, such as a lunge: there he keeps closer to his own pace. */
 const UNWIND_NEAR = 1.5;
+/** Positions high up: the camera waits until he is down again before it turns to what comes next. */
+const UP_THERE: Pose[] = ['hang', 'handstand'];
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -302,7 +304,8 @@ export class Athlete {
     const to: Pose = mode === 'rest' ? 'stand' : move.from;
     const view = mode === 'rest' ? STANDING : move.view;
     if (!cut && next && this.climb?.action === next) return this.climbOn(view);
-    const comesDown = !cut && (!!this.climb || (this.holds('hang') && to !== 'hang'));
+    const up = UP_THERE.find((p) => this.holds(p));
+    const comesDown = !cut && (!!this.climb || (!!up && to !== up));
     this.afterwards = comesDown ? view : null;
     if (!comesDown) this.aim(view, cut);
     if (cut) {
@@ -487,7 +490,7 @@ export class Athlete {
     if (!t || t.action !== action) return;
     this.pose = t.to;
     this.travel = null;
-    if (this.pose !== 'hang') this.lookAhead();
+    if (!UP_THERE.includes(this.pose)) this.lookAhead();
     t.end();
   }
 
