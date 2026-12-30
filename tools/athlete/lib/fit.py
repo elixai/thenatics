@@ -1,5 +1,5 @@
 """Fit a standard 4-influence skin to the full-quality deformation over all exercises."""
-from skin import *; import json,subprocess,pickle,time,os,sys
+from skin import *; import json,multiprocessing,subprocess,pickle,time,os,sys
 from scipy.optimize import nnls
 import scene
 reset(64,64,1); athlete(); prep()
@@ -22,12 +22,13 @@ def bonepose(name,p,R,H):
 def tracks():
 # ---- bone tracks of every clip
     FAST={'diamond-to-regular-push-ups','diamond-to-regular-push-up-weighted-vest','diamond-to-regular-push-ups-across','diamond-to-regular-push-up-across-weighted-vest','squat-lunge','squat-lunge-dumbbells','squat-lunge-weighted-vest','elevated-pike-shoulder-taps','elevated-pike-shoulder-taps-weighted-vest','handstand-shoulder-tap','handstand-shoulder-taps-weighted-vest','shoulder-taps','pike-shoulder-taps','switching-lunges','switching-lunges-dumbbells','switching-lunges-weighted-vest','russian-twist','russian-twists-weighted-vest','russian-twists-resistance-band','explosive-australian-pull-ups','explosive-australian-pull-ups-open-and-closed','plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
-    CL={}
-    for n,(f,d) in rig.CLIPS.items():
-        N=int(round(d*(30 if n in FAST else 24))); fr=[]
+    global track
+    def track(n):
+        f,d=rig.CLIPS[n]; N=int(round(d*(30 if n in FAST else 24))); fr=[]
         for i in range(N+1):
             t=min(i*d/N,d-1e-6) if n.startswith('to-') else (i%N)*d/N; p=f(t); R,H=bonepose(n,p,*rig.solve2(p)); fr.append((np.stack([R[b] for b in B]),np.stack([H[b] for b in B])))
-        CL[n]=dict(d=d,R=np.stack([x[0] for x in fr]),H=np.stack([x[1] for x in fr]))
+        return dict(d=d,R=np.stack([x[0] for x in fr]),H=np.stack([x[1] for x in fr]))
+    with multiprocessing.get_context('fork').Pool() as pool: CL=dict(zip(rig.CLIPS,pool.map(track,rig.CLIPS,chunksize=1)))          # one movement per processor
     pickle.dump(CL,open('clips.pkl','wb')); print({k:v['R'].shape for k,v in CL.items()})
 if sys.argv[1:]==['moves']: tracks(); sys.exit()          # his body and clothes stay as they are
 # sample poses
@@ -47,6 +48,7 @@ COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8
        'diamond-push-ups':5,'diamond-push-ups-weighted-vest':0,'diamond-push-ups-resistance-band':0,'diamond-push-up-top-hold':0,'diamond-push-up-low-hold':0,'diamond-push-ups-feet-raised':9,'diamond-knee-push-ups-weighted-vest':5,
        'diamond-to-regular-push-ups':0,'diamond-to-regular-push-up-weighted-vest':0,'diamond-to-regular-push-ups-across':4,'diamond-to-regular-push-up-across-weighted-vest':0,'incline-diamond-push-ups':3,'incline-diamond-push-up-resistance-band':0,'incline-diamond-push-ups-weighted-vest':0,
        'elevated-diamond-push-ups-feet-raised':5,'elevated-diamond-push-ups-weighted-vest':3,'elevated-diamond-to-regular-push-ups':5,'to-diamond-plank':0,'to-diamond-low':0,'to-diamond-knees':4,'to-box-diamond':0,'to-incline-diamond':6,
+       'elevated-diamond-push-up':0,'pistol-squats':6,'pistol-squats-weighted-vest':5,'assisted-pistol-squat':4,'assisted-pistol-squats-weighted-vest':0,'box-pistol-squat-weighted-vest':4,'assisted-pistol-squats-elevated':4,'to-pistol':3,'to-pistol-post':3,
        'to-seated':2,'to-seated-hold':4,'to-stool':2,'to-bench':5,'to-bench-reversed':3,'to-two-benches':8,'to-one-arm-bench':6,'to-lean-hold':8,'to-box-pike':8,'to-diamond-pike':2,'to-wide-pike':2,'to-bench-plank':6}   # how many moments of each movement the clothes are fitted to; 8 when not listed
 S=[]
 for n,(f,d) in rig.CLIPS.items():

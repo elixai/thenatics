@@ -45,8 +45,11 @@ import {
   handBox,
   lowBar,
   parallettes,
+  pole,
   post,
   pullUpBar,
+  sitBench,
+  sitBox,
   stool,
   wall,
 } from './gear';
@@ -81,8 +84,8 @@ interface Climb {
   exits: number[];
   /** Where in the movement he gets out, once he is leaving. */
   exit: number;
-  /** He holds on to the wall. */
-  wall: boolean;
+  /** What he uses in it: it stays until he is out. */
+  gear: GearName[];
   done: Promise<void>;
   end: () => void;
 }
@@ -111,6 +114,9 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   stool: { used: ['stool'], waits: ['stand'] },
   box: { used: ['box-pike', 'diamond-pike', 'wide-pike', 'box-plank', 'box-diamond', 'split-box', 'split-goblet'], waits: ['stand'] },
   'hand-box': { used: ['incline-diamond'], waits: ['stand'] },
+  'sit-bench': { used: [], waits: ['stand', 'stand-guard'] },
+  'sit-box': { used: [], waits: ['stand', 'pistol'] },
+  pole: { used: ['pistol-post'], waits: ['stand'] },
   band: { used: [], waits: ['stand', 'seated', 'twist-bent'] },
 };
 
@@ -156,6 +162,9 @@ export class Athlete {
     box: box(),
     'foot-box': footBox(),
     'hand-box': handBox(),
+    'sit-bench': sitBench(),
+    'sit-box': sitBox(),
+    pole: pole(),
     band: post(),
     // these need him, so create() makes them
     strap: new Gear(),
@@ -356,7 +365,7 @@ export class Athlete {
     if (!move.unwind) return;
     let end = () => {};
     const done = new Promise<void>((resolve) => (end = resolve));
-    this.climb = { action, leaving: false, exits: exits(move.unwind, action.getClip().duration), exit: 0, wall: !!move.gear?.includes('wall'), done, end };
+    this.climb = { action, leaving: false, exits: exits(move.unwind, action.getClip().duration), exit: 0, gear: move.gear ?? [], done, end };
   }
 
   /** Back to where he started, forward or backward, whichever is shorter. */
@@ -545,7 +554,7 @@ export class Athlete {
           return this.inHand('split-barbell', 0.39);
       }
       const { used, waits } = PLACES[name]!;
-      return (name === 'wall' && !!this.climb?.wall) || used.some((p) => this.holds(p)) || (gear.includes(name) && at.every((p) => waits.includes(p)));
+      return !!this.climb?.gear.includes(name as GearName) || used.some((p) => this.holds(p)) || (gear.includes(name) && at.every((p) => waits.includes(p)));
     };
     let changing = false;
     for (const name of Object.keys(this.gear) as (GearName | 'strap')[]) changing = this.gear[name].update(wanted(name), dt) || changing;

@@ -56,13 +56,14 @@ export const POSE_NAMES = [
   'stand-head', 'stand-guard', 'stand-dumbbells',
   'box-plank', 'handstand', 'stand-goblet',
   'diamond-plank', 'diamond-low', 'diamond-knees', 'box-diamond', 'incline-diamond',
+  'pistol', 'pistol-post',
 ] as const;
 export type Pose = (typeof POSE_NAMES)[number];
 
 /** Equipment around him, in his hands or on him (scripts/athlete/gear.ts). */
 export const GEAR_NAMES = [
   'pull-up-bar', 'parallettes', 'dip-bars', 'wall', 'back-wall',
-  'low-bar', 'back-bar', 'bench', 'foot-bench', 'far-bench', 'stool', 'box', 'foot-box', 'hand-box', 'dumbbell', 'dumbbell-ends', 'dumbbell-upright', 'dumbbells', 'barbell', 'band', 'back-band', 'weighted-vest',
+  'low-bar', 'back-bar', 'bench', 'foot-bench', 'far-bench', 'stool', 'box', 'foot-box', 'hand-box', 'sit-bench', 'sit-box', 'pole', 'dumbbell', 'dumbbell-ends', 'dumbbell-upright', 'dumbbells', 'barbell', 'band', 'back-band', 'weighted-vest',
 ] as const;
 export type GearName = (typeof GEAR_NAMES)[number];
 

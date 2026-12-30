@@ -71,6 +71,9 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   // the same with his toes on the box behind him, or his hands on one in front of him
   'box-diamond': { after: 'box-plank', seconds: 0.95 },
   'incline-diamond': { after: 'stand', seconds: 2.3 },
+  // on one leg, the other out in front of him: both arms out as well, or one hand on the pole
+  pistol: { after: 'stand', seconds: 1.15 },
+  'pistol-post': { after: 'stand', seconds: 1.25 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

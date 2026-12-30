@@ -22,7 +22,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
  * His equipment, built from simple shapes and faded in when an exercise needs it.
  * Positions are in meters and match where his hands close and his feet land (BAR, PX, PY, PZ, DX, DY, DZ and WALL in
  * tools/athlete/lib/moves.py; BX, BH, SH, FX, FAR and BOX in moves2.py; LB, RB and BOXX in moves3.py; WX in moves5.py;
- * the split squats in moves6.py stand at the same bench and box; HB in moves11.py).
+ * the split squats in moves6.py stand at the same bench and box; HB in moves11.py; SAT and PO in moves12.py).
  */
 export class Gear {
   readonly group = new Group();
@@ -180,6 +180,8 @@ export const bench = () => benchAt(0.87);
 export const footBench = () => benchAt(-0.485);
 /** Further back, for his toes while his hands are on the floor. */
 export const farBench = () => benchAt(1.08);
+/** Close behind him, for sitting down on. */
+export const sitBench = () => benchAt(0.65);
 
 export const stool = () =>
   new Gear((add) => {
@@ -211,6 +213,8 @@ export const box = () => boxAt(0.935);
 export const footBox = () => boxAt(-1.345);
 /** In front of him, for his hands. */
 export const handBox = () => boxAt(-0.62);
+/** Close behind him, for sitting down on. */
+export const sitBox = () => boxAt(0.775);
 
 type Triple = readonly [number, number, number];
 /** Where a dumbbell is in his hand, seen from the wrist: its middle, which way it points, and a direction across it. */
@@ -294,6 +298,16 @@ export const post = () =>
     add(tube(POST.radius, 1.3), steel, POST.x, 0.65, 0);
     add(new SphereGeometry(POST.radius, 20, 10, 0, Math.PI * 2, 0, 1.6), steel, POST.x, 1.3, 0);
     add(new RoundedBoxGeometry(0.36, 0.03, 0.36, 2, 0.006), steel, POST.x, 0.0145, 0);
+  });
+
+/** A tall steel post in front of him to his right, for one hand. */
+export const pole = () =>
+  new Gear((add) => {
+    const steel = material('#1b1b1b', 0.42, 0.35);
+    const [x, z, height] = [-0.14, -0.25, 1.86];
+    add(tube(0.034, height), steel, x, height / 2, z);
+    add(new SphereGeometry(0.034, 20, 10, 0, Math.PI * 2, 0, 1.6), steel, x, height, z);
+    add(new RoundedBoxGeometry(0.34, 0.03, 0.34, 2, 0.006), steel, x, 0.0145, z);
   });
 
 /** A rubber strap through a row of spots, which move with him. closed: its end is its beginning. */

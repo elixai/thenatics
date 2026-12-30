@@ -20,13 +20,16 @@
 #          stand-head (hands behind his head), stand-guard (hands folded in front of his chin),
 #          stand-dumbbells (one in each hand)
 #          stand-goblet (one dumbbell upright in front of his chest)
+#          pistol (on his left leg, the other one and his arms out in front), pistol-post (one hand on
+#          the pole)
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
 # gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, back-wall (close behind
 #        him), low-bar (in front of him), back-bar (the same behind him), foot-box (in front, for his
 #        heels), bench (behind him), foot-bench (in front, for his heels), far-bench (further back, for
-#        his toes), stool, box, dumbbell (upright at his chest), dumbbell-ends (held by its ends),
+#        his toes), stool, box, sit-bench and sit-box (close behind him, to sit down on), pole (in front
+#        of him, for one hand), dumbbell (upright at his chest), dumbbell-ends (held by its ends),
 #        dumbbell-upright (in front of his chest, both hands around its upper end),
 #        dumbbells (one in each hand), barbell (on his back), band (tied to a post), weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
@@ -590,3 +593,43 @@
   gear: box
   unwind: true
   still: 2.7
+- id: elevated-diamond-push-up
+  from: box-diamond
+  view: { x: 0.20, y: 0.41, w: 2.1, h: 1.32, turn: -34 }
+  gear: box
+  still: 0.5
+- id: pistol-squats
+  from: pistol
+  view: { x: 0.10, y: 0.86, w: 1.6, h: 2.0, turn: -36 }
+  unwind: true
+  still: 1.32
+- id: pistol-squats-weighted-vest
+  from: stand-guard
+  view: { x: 0.10, y: 0.86, w: 1.6, h: 2.0, turn: -36 }
+  gear: weighted-vest
+  unwind: 2
+  still: 1.97
+- id: assisted-pistol-squat
+  from: pistol-post
+  view: { x: 0.08, y: 0.92, w: 1.6, h: 2.12, turn: -36 }
+  gear: pole
+  unwind: true
+  still: 1.52
+- id: assisted-pistol-squats-weighted-vest
+  from: pistol-post
+  view: { x: 0.08, y: 0.92, w: 1.6, h: 2.12, turn: -36 }
+  gear: [pole, weighted-vest]
+  unwind: true
+  still: 1.12
+- id: assisted-pistol-squats-elevated
+  from: stand-guard
+  view: { x: 0.24, y: 0.86, w: 1.75, h: 2.0, turn: -40 }
+  gear: sit-bench
+  unwind: true
+  still: 1.43
+- id: box-pistol-squat-weighted-vest
+  from: pistol
+  view: { x: 0.28, y: 0.86, w: 1.9, h: 2.0, turn: -36 }
+  gear: [sit-box, weighted-vest]
+  unwind: true
+  still: 1.49
