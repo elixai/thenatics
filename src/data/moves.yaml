@@ -464,3 +464,19 @@
   view: { x: 1.06, y: 1.0, w: 1.5, h: 2.3, turn: -14 }
   gear: [wall, weighted-vest]
   still: 1.5
+- id: alternating-side-lunges
+  from: stand-head
+  view: { x: 0.36, y: 0.93, w: 3.7, h: 2.1, turn: -76 }
+  unwind: 2
+  still: 1.52
+- id: side-lunges
+  from: stand-head
+  view: { x: 0.36, y: 0.93, w: 3.7, h: 2.1, turn: -76 }
+  unwind: 4
+  still: 1.52
+- id: side-lunge-weighted-vest
+  from: stand-guard
+  view: { x: 0.36, y: 0.93, w: 3.7, h: 2.1, turn: -76 }
+  gear: weighted-vest
+  unwind: 4
+  still: 1.05

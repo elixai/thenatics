@@ -42,6 +42,7 @@ COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8
        'bulgarian-split-squat':6,'bulgarian-goblet-split-squats-dumbbell':4,'bulgarian-split-squats-barbell':5,'bulgarian-split-squats-weighted-vest':0,'bulgarian-split-squats-dumbbell':3,'to-split':4,'to-split-box':0,'to-split-goblet':0,'to-split-barbell':4,'to-split-dumbbells':0,
        'switching-lunges':10,'switching-lunges-dumbbells':4,'switching-lunges-weighted-vest':0,'to-stand-head':4,'to-stand-guard':0,'to-stand-dumbbells':0,
        'shoulder-taps':8,'pike-shoulder-taps':6,'elevated-pike-shoulder-taps':6,'elevated-pike-shoulder-taps-weighted-vest':0,'elevated-shoulder-taps':4,'handstand-shoulder-tap':6,'handstand-shoulder-taps-weighted-vest':0,'to-box-plank':3,'to-handstand':0,
+       'alternating-side-lunges':10,'side-lunges':0,'side-lunge-weighted-vest':6,
        'to-seated':2,'to-seated-hold':4,'to-stool':2,'to-bench':5,'to-bench-reversed':3,'to-two-benches':8,'to-one-arm-bench':6,'to-lean-hold':8,'to-box-pike':8,'to-diamond-pike':2,'to-wide-pike':2,'to-bench-plank':6}   # how many moments of each movement the clothes are fitted to; 8 when not listed
 S=[]
 for n,(f,d) in rig.CLIPS.items():

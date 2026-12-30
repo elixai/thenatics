@@ -49,6 +49,7 @@ bash tools/athlete/build.sh setup
    | One foot behind him on a bench or box | `_split()` with a line in `SPLIT` (lean, depth, back foot) and one in `HOLD` (what his hands do) |
    | Jumping from one lunge into the other | `_switch()` with a line in `SWITCH` (tempo, lean, depth) and one in `ARMS` |
    | Touching a shoulder with one hand while the other holds him | `_tapping()` with a line in `TAPS` (tempo, lean, where the palm lands) and one in `BASES` |
+   | Stepping out to one side and sitting down over that foot | `_sides()` with a line in `SIDE_` (tempo, how far, how deep) and the order of the sides |
    | Left and right alternating | write one half and `flip()` it, as in `low_high()` |
 
    Sizes are in meters. He faces -x, his left is -y, up is +z, and the floor is z = 0. Angles in a
@@ -93,7 +94,7 @@ measurements in the `lib/moves*.py` file that uses it, so his hands close where 
 | Script | Does |
 | --- | --- |
 | `lib/mhbody.py`, `lib/assets.py`, `lib/legsplit.py`, `lib/hair.py` | body, clothes, shoes, eyebrows → `.work/assets.pkl` |
-| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/moves6.py`, `lib/moves7.py`, `lib/moves8.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
+| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/moves6.py`, `lib/moves7.py`, `lib/moves8.py`, `lib/moves9.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
 | `lib/anim.py`, `lib/skin.py`, `lib/scene.py` | the full-quality skin and cloth a phone couldn't run, used as the target |
 | `lib/fit.py`, `lib/simp.mjs` | fits a light model to that target over all movements |
 | `lib/bake.py`, `lib/rast.c` | skin texture, normal map and soft shading |
