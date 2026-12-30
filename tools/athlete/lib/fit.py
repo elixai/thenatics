@@ -21,7 +21,7 @@ def bonepose(name,p,R,H):
     return R,H
 def tracks():
 # ---- bone tracks of every clip
-    FAST={'squat-lunge','squat-lunge-dumbbells','squat-lunge-weighted-vest','elevated-pike-shoulder-taps','elevated-pike-shoulder-taps-weighted-vest','handstand-shoulder-tap','handstand-shoulder-taps-weighted-vest','shoulder-taps','pike-shoulder-taps','switching-lunges','switching-lunges-dumbbells','switching-lunges-weighted-vest','russian-twist','russian-twists-weighted-vest','russian-twists-resistance-band','explosive-australian-pull-ups','explosive-australian-pull-ups-open-and-closed','plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
+    FAST={'diamond-to-regular-push-ups','diamond-to-regular-push-up-weighted-vest','diamond-to-regular-push-ups-across','diamond-to-regular-push-up-across-weighted-vest','squat-lunge','squat-lunge-dumbbells','squat-lunge-weighted-vest','elevated-pike-shoulder-taps','elevated-pike-shoulder-taps-weighted-vest','handstand-shoulder-tap','handstand-shoulder-taps-weighted-vest','shoulder-taps','pike-shoulder-taps','switching-lunges','switching-lunges-dumbbells','switching-lunges-weighted-vest','russian-twist','russian-twists-weighted-vest','russian-twists-resistance-band','explosive-australian-pull-ups','explosive-australian-pull-ups-open-and-closed','plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
     CL={}
     for n,(f,d) in rig.CLIPS.items():
         N=int(round(d*(30 if n in FAST else 24))); fr=[]
@@ -44,6 +44,9 @@ COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8
        'shoulder-taps':8,'pike-shoulder-taps':6,'elevated-pike-shoulder-taps':6,'elevated-pike-shoulder-taps-weighted-vest':0,'elevated-shoulder-taps':4,'handstand-shoulder-tap':6,'handstand-shoulder-taps-weighted-vest':0,'to-box-plank':3,'to-handstand':0,
        'alternating-side-lunges':10,'side-lunges':0,'side-lunge-weighted-vest':6,
        'squat-lunge':12,'squat-lunge-dumbbells':4,'squat-lunge-weighted-vest':2,'dumbbell-squats-and-lunge':8,'to-stand-goblet':3,
+       'diamond-push-ups':5,'diamond-push-ups-weighted-vest':0,'diamond-push-ups-resistance-band':0,'diamond-push-up-top-hold':0,'diamond-push-up-low-hold':0,'diamond-push-ups-feet-raised':9,'diamond-knee-push-ups-weighted-vest':5,
+       'diamond-to-regular-push-ups':0,'diamond-to-regular-push-up-weighted-vest':0,'diamond-to-regular-push-ups-across':4,'diamond-to-regular-push-up-across-weighted-vest':0,'incline-diamond-push-ups':3,'incline-diamond-push-up-resistance-band':0,'incline-diamond-push-ups-weighted-vest':0,
+       'elevated-diamond-push-ups-feet-raised':5,'elevated-diamond-push-ups-weighted-vest':3,'elevated-diamond-to-regular-push-ups':5,'to-diamond-plank':0,'to-diamond-low':0,'to-diamond-knees':4,'to-box-diamond':0,'to-incline-diamond':6,
        'to-seated':2,'to-seated-hold':4,'to-stool':2,'to-bench':5,'to-bench-reversed':3,'to-two-benches':8,'to-one-arm-bench':6,'to-lean-hold':8,'to-box-pike':8,'to-diamond-pike':2,'to-wide-pike':2,'to-bench-plank':6}   # how many moments of each movement the clothes are fitted to; 8 when not listed
 S=[]
 for n,(f,d) in rig.CLIPS.items():

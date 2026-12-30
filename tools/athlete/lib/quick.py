@@ -17,7 +17,8 @@ def gear(name):
     if name in('elevated-bench-dips','to-two-benches'): return [box(rig.BX,rig.BX+.32,rig.BH,.55,.08),box(rig.FX-.32,rig.FX,rig.FH,.55,.08)]
     if name in('elevated-bench-dip-lean-hold','to-lean-hold'): return [box(rig.FX-.32,rig.FX,rig.FH,.55,.08)]
     if name in('elevated-pseudo-push-ups-to-pike-press','to-bench-plank'): return [box(rig.FAR['x'],rig.FAR['x']+.32,rig.FAR['h'],.55,.08)]
-    if (name.startswith('elevated-') and 'australian' not in name) or name in('to-box-pike','to-box-plank','to-diamond-pike','to-wide-pike'): return [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)]
+    if 'incline' in name or name=='elevated-diamond-push-ups-feet-raised': return [box(rig.HB['x']-.55,rig.HB['x'],rig.HB['h'],.38)]
+    if (name.startswith('elevated-') and 'australian' not in name) or name in('to-box-pike','to-box-plank','to-box-diamond','to-diamond-pike','to-wide-pike'): return [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)]
     if 'split' in name or name in('switching-lunges-dumbbells','to-stand-dumbbells','dumbbell-squats-and-lunge'):
         g=[] if 'split' not in name else [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)] if any(k in name for k in('goblet','vest','box')) else [box(rig.BX,rig.BX+.32,rig.BH,.55,.08)]
         def held(R,H,p):

@@ -64,6 +64,13 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'box-plank': { after: 'box-pike', seconds: 1.5 },
   // facing the wall, after walking up it
   handstand: { after: 'plank', seconds: 3.8 },
+  // a high plank with thumbs and forefingers together; then with his chest at his hands, or on his knees
+  'diamond-plank': { after: 'plank', seconds: 0.95 },
+  'diamond-low': { after: 'diamond-plank', seconds: 0.95 },
+  'diamond-knees': { after: 'diamond-plank', seconds: 1.1 },
+  // the same with his toes on the box behind him, or his hands on one in front of him
+  'box-diamond': { after: 'box-plank', seconds: 0.95 },
+  'incline-diamond': { after: 'stand', seconds: 2.3 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

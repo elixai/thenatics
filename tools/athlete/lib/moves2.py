@@ -172,7 +172,7 @@ def _ep(d,g):
     """d=0 arms straight, d=1 head just above the floor; g: how the hands are placed"""
     m=lambda a,b:np.array(a,float)*(1-d)+np.array(b,float)*d; y=g['y']; sx=float(m(g.get('sx',(.030,-.030))[0],g.get('sx',(.030,-.030))[1])); top=WH+np.sqrt((.5251*.997)**2-(y-.197)**2-.030**2); z=top+(g['low']-top)*d
     p=dict(S=(sx,z),chest=float(m(-76,-84)),pelvis=float(m(-73,-78)),head=float(m(-88,-74)),clav=tuple(m((9,17),(3,8))),pole=tuple(m(*g['pole'])),wrist=(0,y,WH),turn=g['turn'],palm=(0,-1,0),flat=1,knee=(-1,.04,0),yaw=0); p['ankle']=planted(TOE,86,base=BOX['h'],wide=.100); return p
-PIKES=dict(regular=dict(y=.262,turn=14,low=.350,pole=((1,.25,.1),(1,.72,.25))),diamond=dict(y=.092,turn=-32,low=.352,pole=((1,.45,.1),(1,.80,.25)),sx=(.035,-.006)),wide=dict(y=.400,turn=24,low=.345,pole=((.8,.6,.1),(.55,1,.25))))
+PIKES=dict(regular=dict(y=.262,turn=14,low=.350,pole=((1,.25,.1),(1,.72,.25))),diamond=dict(y=.147,turn=-32,low=.352,pole=((1,.45,.1),(1,.80,.25)),sx=(.035,-.006)),wide=dict(y=.400,turn=24,low=.345,pole=((.8,.6,.1),(.55,1,.25))))
 def _pikes(kind,D,ks):
     g=PIKES[kind]
     def f(t): return _ep(seg(t,ks[0],ks[1])-seg(t,ks[2],ks[3]),g)

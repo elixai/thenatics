@@ -506,3 +506,87 @@
   gear: dumbbells
   unwind: [1.52, 4.3, 5.9, 8.68]
   still: 2.7
+- id: diamond-push-ups
+  from: diamond-plank
+  view: { x: 0.38, y: 0.34, w: 1.85, h: 1.04, turn: -34 }
+  still: 0.95
+- id: diamond-push-ups-weighted-vest
+  from: diamond-plank
+  view: { x: 0.38, y: 0.34, w: 1.85, h: 1.04, turn: -34 }
+  gear: weighted-vest
+  still: 0.76
+- id: diamond-push-ups-resistance-band
+  from: diamond-plank
+  view: { x: 0.38, y: 0.36, w: 1.8, h: 1.1, turn: -44 }
+  gear: back-band
+  still: 0.5
+- id: diamond-push-up-top-hold
+  from: diamond-plank
+  view: { x: 0.38, y: 0.34, w: 1.85, h: 1.04, turn: -34 }
+  still: 0
+- id: diamond-push-up-low-hold
+  from: diamond-low
+  view: { x: 0.38, y: 0.34, w: 1.85, h: 1.04, turn: -34 }
+  still: 0
+- id: diamond-push-ups-feet-raised
+  from: diamond-plank
+  view: { x: 0.42, y: 0.40, w: 1.9, h: 1.2, turn: -26 }
+  still: 1.55
+- id: diamond-knee-push-ups-weighted-vest
+  from: diamond-knees
+  view: { x: 0.36, y: 0.38, w: 1.7, h: 1.12, turn: -30 }
+  gear: weighted-vest
+  still: 0.55
+- id: diamond-to-regular-push-ups
+  from: diamond-plank
+  view: { x: 0.38, y: 0.36, w: 1.9, h: 1.1, turn: -38 }
+  unwind: true
+  still: 0.97
+- id: diamond-to-regular-push-up-weighted-vest
+  from: diamond-plank
+  view: { x: 0.38, y: 0.36, w: 1.9, h: 1.1, turn: -38 }
+  gear: weighted-vest
+  unwind: true
+  still: 1.09
+- id: diamond-to-regular-push-ups-across
+  from: diamond-plank
+  view: { x: 0.12, y: 0.36, w: 2.55, h: 1.16, turn: -20 }
+  unwind: true
+  still: 1.3
+- id: diamond-to-regular-push-up-across-weighted-vest
+  from: diamond-plank
+  view: { x: 0.12, y: 0.36, w: 2.55, h: 1.16, turn: -20 }
+  gear: weighted-vest
+  unwind: true
+  still: 1.37
+- id: incline-diamond-push-ups
+  from: incline-diamond
+  view: { x: -0.04, y: 0.57, w: 2.1, h: 1.62, turn: -30 }
+  gear: hand-box
+  still: 0.6
+- id: incline-diamond-push-ups-weighted-vest
+  from: incline-diamond
+  view: { x: -0.04, y: 0.57, w: 2.1, h: 1.62, turn: -30 }
+  gear: [hand-box, weighted-vest]
+  still: 0.75
+- id: incline-diamond-push-up-resistance-band
+  from: incline-diamond
+  view: { x: -0.04, y: 0.57, w: 2.1, h: 1.66, turn: -36 }
+  gear: [hand-box, back-band]
+  still: 0.75
+- id: elevated-diamond-push-ups-feet-raised
+  from: incline-diamond
+  view: { x: 0.02, y: 0.57, w: 2.2, h: 1.62, turn: -26 }
+  gear: hand-box
+  still: 1.75
+- id: elevated-diamond-push-ups-weighted-vest
+  from: box-diamond
+  view: { x: 0.20, y: 0.41, w: 2.1, h: 1.32, turn: -34 }
+  gear: [box, weighted-vest]
+  still: 0.5
+- id: elevated-diamond-to-regular-push-ups
+  from: box-diamond
+  view: { x: 0.20, y: 0.43, w: 2.1, h: 1.36, turn: -46 }
+  gear: box
+  unwind: true
+  still: 2.7

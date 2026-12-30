@@ -28,6 +28,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { AthleteFiles, GearName, MoveInfo, Pose } from '../../lib/types';
 import { Floor } from './floor';
 import {
+  backBand,
   backBar,
   backWall,
   band,
@@ -41,6 +42,7 @@ import {
   footBench,
   footBox,
   Gear,
+  handBox,
   lowBar,
   parallettes,
   post,
@@ -107,7 +109,8 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   'foot-bench': { used: ['two-benches', 'lean-hold'], waits: ['stand', 'seated'] },
   'far-bench': { used: ['bench-plank'], waits: ['stand'] },
   stool: { used: ['stool'], waits: ['stand'] },
-  box: { used: ['box-pike', 'diamond-pike', 'wide-pike', 'box-plank', 'split-box', 'split-goblet'], waits: ['stand'] },
+  box: { used: ['box-pike', 'diamond-pike', 'wide-pike', 'box-plank', 'box-diamond', 'split-box', 'split-goblet'], waits: ['stand'] },
+  'hand-box': { used: ['incline-diamond'], waits: ['stand'] },
   band: { used: [], waits: ['stand', 'seated', 'twist-bent'] },
 };
 
@@ -152,9 +155,11 @@ export class Athlete {
     stool: stool(),
     box: box(),
     'foot-box': footBox(),
+    'hand-box': handBox(),
     band: post(),
     // these need him, so create() makes them
     strap: new Gear(),
+    'back-band': new Gear(),
     dumbbell: new Gear(),
     'dumbbell-ends': new Gear(),
     'dumbbell-upright': new Gear(),
@@ -261,11 +266,12 @@ export class Athlete {
     athlete.gear.dumbbells = dumbbells(bone('wrist_L'), bone('wrist_R'));
     athlete.gear.barbell = barbell(bone('spine01'));
     athlete.gear.strap = band(bone('foot_L'), bone('foot_R'));
+    athlete.gear['back-band'] = backBand(bone);
     athlete.man = man;
     athlete.skull = bone('head');
     athlete.ends = [athlete.skull, bone('foot_L'), bone('foot_R')];
     athlete.hips = [bone('root'), ...['L', 'R'].flatMap((s) => [bone(`upperleg01_${s}`), bone(`lowerleg01_${s}`)])];
-    athlete.scene.add(man, athlete.gear.strap.group);
+    athlete.scene.add(man, athlete.gear.strap.group, athlete.gear['back-band'].group);
     athlete.mixer = new AnimationMixer(man);
     athlete.mixer.addEventListener('finished', ({ action }) => athlete.arrive(action));
     return athlete;
@@ -525,6 +531,8 @@ export class Athlete {
           return gear.includes(name);
         case 'strap': // once he sits with his feet where it can go around them
           return gear.includes('band') && at.every((p) => p === 'seated' || p === 'twist-bent');
+        case 'back-band': // once his hands are down, to hold its ends
+          return gear.includes(name) && at.every((p) => p === 'diamond-plank' || p === 'incline-diamond');
         case 'dumbbell': // from the moment his hands come together
           return this.inHand('seated-hold', 0.78);
         case 'dumbbell-ends':

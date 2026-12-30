@@ -22,7 +22,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
  * His equipment, built from simple shapes and faded in when an exercise needs it.
  * Positions are in meters and match where his hands close and his feet land (BAR, PX, PY, PZ, DX, DY, DZ and WALL in
  * tools/athlete/lib/moves.py; BX, BH, SH, FX, FAR and BOX in moves2.py; LB, RB and BOXX in moves3.py; WX in moves5.py;
- * the split squats in moves6.py stand at the same bench and box).
+ * the split squats in moves6.py stand at the same bench and box; HB in moves11.py).
  */
 export class Gear {
   readonly group = new Group();
@@ -209,6 +209,8 @@ const boxAt = (x: number) =>
 export const box = () => boxAt(0.935);
 /** In front of him, for his heels while he hangs from the low bar. */
 export const footBox = () => boxAt(-1.345);
+/** In front of him, for his hands. */
+export const handBox = () => boxAt(-0.62);
 
 type Triple = readonly [number, number, number];
 /** Where a dumbbell is in his hand, seen from the wrist: its middle, which way it points, and a direction across it. */
@@ -294,18 +296,9 @@ export const post = () =>
     add(new RoundedBoxGeometry(0.36, 0.03, 0.36, 2, 0.006), steel, POST.x, 0.0145, 0);
   });
 
-/** Around the post and over both insteps; it stretches as his feet move. */
-export const band = (left: Object3D, right: Object3D) => {
-  // Up one shoe from the outer edge of its sole and across the laces, seen from the ankle: outward, up.
-  const over = [[0.069, -0.08], [0.068, -0.052], [0.06, -0.024], [0.049, 0.004], [0.036, 0.034], [0.016, 0.052], [-0.022, 0.048]];
-  const ahead = 0.052;
-  const half = 0.012;
-  const thick = 0.0022;
-  const strand = 6;
-  const around = 7;
-  const n = 2 * over.length + 2 * strand + around;
+/** A rubber strap through a row of spots, which move with him. closed: its end is its beginning. */
+const strap = (n: number, closed: boolean, half: number, color = '#171717', thick = 0.0022) => {
   const spots = Array.from({ length: n }, () => ({ p: new Vector3(), out: new Vector3(), wide: new Vector3() }));
-
   // Four sides, each with its own corners so its edges stay sharp.
   const geometry = new BufferGeometry();
   const position = new BufferAttribute(new Float32Array(n * 8 * 3), 3);
@@ -313,19 +306,51 @@ export const band = (left: Object3D, right: Object3D) => {
   geometry.setAttribute('position', position);
   geometry.setAttribute('normal', normal);
   const index: number[] = [];
-  for (let i = 0; i < n; i++)
+  for (let i = 0; i < (closed ? n : n - 1); i++)
     for (let side = 0; side < 4; side++) {
       const a = i * 8 + side * 2;
       const b = ((i + 1) % n) * 8 + side * 2;
       index.push(a, a + 1, b, b, a + 1, b + 1);
     }
   geometry.setIndex(index);
-
   const gear = new Gear((add) => {
-    const rubber = material('#171717', 0.6);
+    const rubber = material(color, 0.6);
     rubber.side = 2;
     add(geometry, rubber, 0, 0, 0).frustumCulled = false;
   });
+  const v = new Vector3();
+  /** Lay it through the spots where they are now. */
+  const lay = () => {
+    for (let q = 0; q < n; q++) {
+      const { p, out, wide } = spots[q];
+      const corner = (o: number, w: number) => v.copy(p).addScaledVector(out, o * thick).addScaledVector(wide, w * half);
+      const put = (at: number, o: number, w: number, nx: Vector3, sign: number) => {
+        corner(o, w);
+        position.setXYZ(q * 8 + at, v.x, v.y, v.z);
+        normal.setXYZ(q * 8 + at, nx.x * sign, nx.y * sign, nx.z * sign);
+      };
+      put(0, 1, -1, out, 1);
+      put(1, 1, 1, out, 1);
+      put(2, 1, 1, wide, 1);
+      put(3, -1, 1, wide, 1);
+      put(4, -1, 1, out, -1);
+      put(5, -1, -1, out, -1);
+      put(6, -1, -1, wide, -1);
+      put(7, 1, -1, wide, -1);
+    }
+    position.needsUpdate = normal.needsUpdate = true;
+  };
+  return { gear, spots, lay };
+};
+
+/** Around the post and over both insteps; it stretches as his feet move. */
+export const band = (left: Object3D, right: Object3D) => {
+  // Up one shoe from the outer edge of its sole and across the laces, seen from the ankle: outward, up.
+  const over = [[0.069, -0.08], [0.068, -0.052], [0.06, -0.024], [0.049, 0.004], [0.036, 0.034], [0.016, 0.052], [-0.022, 0.048]];
+  const ahead = 0.052;
+  const strand = 6;
+  const around = 7;
+  const { gear, spots, lay } = strap(2 * over.length + 2 * strand + around, true, 0.012);
   const v = new Vector3();
   const up = new Vector3(0, 1, 0);
   gear.follow = () => {
@@ -360,24 +385,135 @@ export const band = (left: Object3D, right: Object3D) => {
       spot.wide.copy(up);
     }
     for (let k = strand; k >= 1; k--) away(1, k / strand);
-    for (let q = 0; q < n; q++) {
-      const { p, out, wide } = spots[q];
-      const corner = (o: number, w: number) => v.copy(p).addScaledVector(out, o * thick).addScaledVector(wide, w * half);
-      const put = (at: number, o: number, w: number, nx: Vector3, sign: number) => {
-        corner(o, w);
-        position.setXYZ(q * 8 + at, v.x, v.y, v.z);
-        normal.setXYZ(q * 8 + at, nx.x * sign, nx.y * sign, nx.z * sign);
-      };
-      put(0, 1, -1, out, 1);
-      put(1, 1, 1, out, 1);
-      put(2, 1, 1, wide, 1);
-      put(3, -1, 1, wide, 1);
-      put(4, -1, 1, out, -1);
-      put(5, -1, -1, out, -1);
-      put(6, -1, -1, wide, -1);
-      put(7, 1, -1, wide, -1);
+    lay();
+  };
+  return gear;
+};
+
+/**
+ * Where the band lies on the left half of his back and his left arm, from his spine to the front of his upper arm.
+ * by: the bones that carry this spot, how much each does, and where it is seen from them;
+ * arm: whether it faces away from his back (0) or from the middle of his arm (1).
+ */
+type Bone = 'spine01' | 'clavicle' | 'upperarm01' | 'upperarm02';
+const ON_BACK: { arm: number; by: [bone: Bone, share: number, x: number, y: number, z: number][] }[] = [
+  { arm: 0, by: [['spine01', 1, 0, 0.0452, -0.0471]] },
+  { arm: 0, by: [['spine01', 0.9, 0.0265, 0.0408, -0.0715], ['upperarm01', 0.1, -0.0338, 0.0213, -0.0112]] },
+  { arm: 0.05, by: [['spine01', 0.9, 0.0808, 0.0424, -0.0695], ['upperarm01', 0.1, -0.0511, -0.0041, -0.0659]] },
+  { arm: 0.35, by: [['spine01', 0.9, 0.1597, 0.0618, -0.0285], ['upperarm01', 0.1, -0.0319, -0.1375, -0.2652]] },
+  { arm: 0.75, by: [['spine01', 0.6, 0.1931, 0.0833, -0.0295], ['upperarm01', 0.4, 0.0087, -0.0247, -0.1211]] },
+  { arm: 1, by: [['spine01', 0.2, 0.2373, 0.0601, -0.0365], ['upperarm01', 0.2, 0.0305, 0.031, -0.2306], ['upperarm02', 0.6, -0.0048, -0.0003, -0.0469]] },
+  { arm: 1, by: [['clavicle', 0.2, 0.2248, -0.0401, -0.0526], ['upperarm01', 0.2, 0.1032, 0.0797, -0.1632], ['upperarm02', 0.6, 0.0508, 0.003, -0.0548]] },
+  { arm: 1, by: [['upperarm01', 0.9, 0.0964, -0.0369, -0.02], ['upperarm02', 0.1, 0.3065, 0.2612, -0.109]] },
+  { arm: 1, by: [['upperarm01', 0.9, 0.1031, -0.068, 0.0038], ['upperarm02', 0.1, 0.3724, 0.3133, 0.1234]] },
+];
+/** From there it runs straight to his thumb and under his palm, both seen from his left wrist. */
+const THUMB = [-0.0026, -0.021, 0.0795] as const;
+const PALM = [0.0081, -0.0441, 0.0463] as const;
+/** How far it stays from the middle of his arm, by the distance from his shoulder. */
+const ARM = [[0, 0.062], [0.12, 0.056], [0.26, 0.052], [0.33, 0.05], [0.42, 0.04], [0.52, 0.034]];
+const thickness = (d: number) => {
+  const i = ARM.findIndex(([at]) => at >= d);
+  if (i < 1) return ARM[i ? ARM.length - 1 : 0][1];
+  const [[a, r], [b, q]] = [ARM[i - 1], ARM[i]];
+  return r + ((q - r) * (d - a)) / (b - a);
+};
+
+/** Across his back and over his arms, its ends under his hands; it stretches as he pushes up. */
+export const backBand = (bone: (name: string) => Object3D) => {
+  const fine = 3; // steps between two spots on his back
+  const free = 9; // and from his arm to his thumb
+  const half = (ON_BACK.length - 1) * fine + free + 1; // spots on each side of his spine
+  const { gear, spots, lay } = strap(2 * half + 1, false, 0.013, '#777'); // lighter than his shirt, darker than his arms
+  const sides = (['L', 'R'] as const).map((s) => ({
+    m: s === 'L' ? 1 : -1,
+    bones: Object.fromEntries((['spine01', 'clavicle', 'upperarm01', 'upperarm02'] as const).map((b) => [b, bone(b === 'spine01' ? b : `${b}_${s}`)])) as Record<Bone, Object3D>,
+    joints: ['upperarm01', 'lowerarm01', 'wrist'].map((b) => ({ bone: bone(`${b}_${s}`), at: new Vector3() })),
+  }));
+  const knots = ON_BACK.map(() => ({ p: new Vector3(), out: new Vector3() }));
+  const back = new Vector3();
+  const v = new Vector3();
+  const near = new Vector3();
+  const c = new Vector3();
+  const thumb = new Vector3();
+  type Joints = (typeof sides)[number]['joints'];
+  /** The closest point in the middle of his arm goes into `near`; returns how far that is from his shoulder. */
+  const middle = (p: Vector3, joints: Joints) => {
+    let best = Infinity;
+    let along = 0;
+    let before = 0;
+    for (let i = 0; i < 2; i++) {
+      const a = joints[i].at;
+      const d = v.subVectors(joints[i + 1].at, a);
+      const length = d.length();
+      const u = Math.min(1, Math.max(0, c.subVectors(p, a).dot(d) / (length * length)));
+      c.copy(a).addScaledVector(d, u);
+      const far = c.distanceTo(p);
+      if (far < best) {
+        best = far;
+        near.copy(c);
+        along = before + u * length;
+      }
+      before += length;
     }
-    position.needsUpdate = normal.needsUpdate = true;
+    return along;
+  };
+  const curve = (to: Vector3, key: 'p' | 'out', i: number, u: number) => {
+    // through the knots without corners (Catmull-Rom)
+    const at = (k: number) => knots[Math.min(knots.length - 1, Math.max(0, k))][key];
+    const [a, b, d, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const f = (o: 'x' | 'y' | 'z') => 0.5 * (2 * b[o] + (d[o] - a[o]) * u + (2 * a[o] - 5 * b[o] + 4 * d[o] - e[o]) * u * u + (3 * b[o] - a[o] - 3 * d[o] + e[o]) * u ** 3);
+    return to.set(f('x'), f('y'), f('z'));
+  };
+  gear.follow = () => {
+    for (const { m, bones, joints } of sides) {
+      const spot = (k: number) => spots[half + m * k];
+      for (const j of joints) j.bone.getWorldPosition(j.at);
+      back.set(0, 0, -1).transformDirection(bones.spine01.matrixWorld);
+      ON_BACK.forEach(({ arm, by }, k) => {
+        const { p, out } = knots[k];
+        p.set(0, 0, 0);
+        for (const [b, share, x, y, z] of by) p.addScaledVector(bones[b].localToWorld(v.set(m * x, y, z)), share);
+        middle(p, joints);
+        out.subVectors(p, near).normalize().multiplyScalar(arm).addScaledVector(back, 1 - arm).normalize();
+      });
+      const last = (knots.length - 1) * fine;
+      for (let k = 0; k <= last; k++) {
+        const i = Math.min(Math.floor(k / fine), knots.length - 2);
+        curve(spot(k).p, 'p', i, k / fine - i);
+        curve(spot(k).out, 'out', i, k / fine - i).normalize();
+      }
+      // his forearm may be in the way of the straight line to his thumb
+      const wrist = joints[2].bone;
+      wrist.localToWorld(thumb.set(m * THUMB[0], THUMB[1], THUMB[2]));
+      for (let k = 1; k <= free; k++) {
+        const { p, out } = spot(last + k);
+        const u = k / free;
+        p.lerpVectors(spot(last).p, thumb, u);
+        const r = thickness(middle(p, joints));
+        out.subVectors(p, near);
+        const d = out.length();
+        out.normalize();
+        if (d < r) p.addScaledVector(out, (r - d) * Math.min(1, (1 - u) / 0.3));
+      }
+      for (let round = 0; round < 2; round++)
+        for (let k = 1; k < free; k++)
+          for (const key of ['p', 'out'] as const) {
+            const [a, b, d] = [spot(last + k - 1)[key], spot(last + k)[key], spot(last + k + 1)[key]];
+            b.multiplyScalar(0.5).addScaledVector(a, 0.25).addScaledVector(d, 0.25);
+            if (key === 'out') b.normalize();
+          }
+      const end = spot(last + free + 1);
+      wrist.localToWorld(end.p.set(m * PALM[0], PALM[1], PALM[2]));
+      end.out.set(0, 1, 0);
+    }
+    for (let i = 0; i < spots.length; i++) {
+      const { out, wide } = spots[i];
+      v.subVectors(spots[Math.min(i + 1, spots.length - 1)].p, spots[Math.max(i - 1, 0)].p);
+      wide.crossVectors(v, out).normalize();
+      out.crossVectors(wide, v).normalize();
+    }
+    lay();
   };
   return gear;
 };
