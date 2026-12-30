@@ -75,8 +75,8 @@ interface Travel {
 interface Climb {
   action: AnimationAction;
   leaving: boolean;
-  /** How often he passes the position he started from in one round. */
-  times: number;
+  /** The moments, in seconds, at which he stands as he did at the start. */
+  exits: number[];
   /** Where in the movement he gets out, once he is leaving. */
   exit: number;
   /** He holds on to the wall. */
@@ -119,6 +119,9 @@ const TUCK = [112, 130] as const;
 const UNWIND = 2.4;
 /** The same for a movement that is never far from it, such as a lunge: there he keeps closer to his own pace. */
 const UNWIND_NEAR = 1.5;
+/** The moments at which he can leave a movement he can't leave halfway, its start and end included. */
+const exits = (unwind: NonNullable<MoveInfo['unwind']>, duration: number) =>
+  Array.isArray(unwind) ? [0, ...unwind, duration] : Array.from({ length: Number(unwind) + 1 }, (_, i) => (i * duration) / Number(unwind));
 /** Positions high up: the camera waits until he is down again before it turns to what comes next. */
 const UP_THERE: Pose[] = ['hang', 'handstand'];
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -154,6 +157,7 @@ export class Athlete {
     strap: new Gear(),
     dumbbell: new Gear(),
     'dumbbell-ends': new Gear(),
+    'dumbbell-upright': new Gear(),
     dumbbells: new Gear(),
     barbell: new Gear(),
     'weighted-vest': new Gear(),
@@ -253,6 +257,7 @@ export class Athlete {
     const bone = (name: string) => man.getObjectByName(name)!;
     athlete.gear.dumbbell = dumbbell(bone('wrist_L')); // he carries it
     athlete.gear['dumbbell-ends'] = dumbbell(bone('wrist_L'), 'ends');
+    athlete.gear['dumbbell-upright'] = dumbbell(bone('wrist_L'), 'upright');
     athlete.gear.dumbbells = dumbbells(bone('wrist_L'), bone('wrist_R'));
     athlete.gear.barbell = barbell(bone('spine01'));
     athlete.gear.strap = band(bone('foot_L'), bone('foot_R'));
@@ -345,19 +350,19 @@ export class Athlete {
     if (!move.unwind) return;
     let end = () => {};
     const done = new Promise<void>((resolve) => (end = resolve));
-    this.climb = { action, leaving: false, times: Number(move.unwind), exit: 0, wall: !!move.gear?.includes('wall'), done, end };
+    this.climb = { action, leaving: false, exits: exits(move.unwind, action.getClip().duration), exit: 0, wall: !!move.gear?.includes('wall'), done, end };
   }
 
   /** Back to where he started, forward or backward, whichever is shorter. */
   private comeDown(climb: Climb): Promise<void> {
-    const { action, times } = climb;
+    const { action, exits } = climb;
     if (!climb.leaving) {
       climb.leaving = true;
-      const part = action.getClip().duration / times;
-      climb.exit = Math.round(action.time / part) * part;
+      const away = (t: number) => Math.abs(t - action.time);
+      climb.exit = exits.reduce((a, b) => (away(b) < away(a) ? b : a));
       action.setLoop(LoopOnce, 1);
       action.clampWhenFinished = true;
-      action.setEffectiveTimeScale((climb.exit > action.time ? 1 : -1) * (times > 1 ? UNWIND_NEAR : UNWIND));
+      action.setEffectiveTimeScale((climb.exit > action.time ? 1 : -1) * (exits.length > 2 ? UNWIND_NEAR : UNWIND));
     }
     return climb.done;
   }
@@ -524,6 +529,8 @@ export class Athlete {
           return this.inHand('seated-hold', 0.78);
         case 'dumbbell-ends':
           return this.inHand('twist-hold', 0.74) || this.inHand('split-goblet', 0.4);
+        case 'dumbbell-upright':
+          return this.inHand('stand-goblet', 0.55);
         case 'dumbbells':
           return this.inHand('split-dumbbells', 0.1) || this.inHand('stand-dumbbells', 0.3);
         case 'barbell':

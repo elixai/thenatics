@@ -58,6 +58,8 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'stand-head': { after: 'stand', seconds: 1.1 },
   'stand-guard': { after: 'stand', seconds: 0.85 },
   'stand-dumbbells': { after: 'stand', seconds: 0.6 },
+  // the same with one dumbbell upright in front of his chest
+  'stand-goblet': { after: 'stand', seconds: 0.95 },
   // a high plank with his toes on the box: from the pike he walks his hands forward
   'box-plank': { after: 'box-pike', seconds: 1.5 },
   // facing the wall, after walking up it

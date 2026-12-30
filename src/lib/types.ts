@@ -54,14 +54,14 @@ export const POSE_NAMES = [
   'twist', 'twist-bent', 'twist-hold', 'wall-sit',
   'split', 'split-box', 'split-goblet', 'split-barbell', 'split-dumbbells',
   'stand-head', 'stand-guard', 'stand-dumbbells',
-  'box-plank', 'handstand',
+  'box-plank', 'handstand', 'stand-goblet',
 ] as const;
 export type Pose = (typeof POSE_NAMES)[number];
 
 /** Equipment around him, in his hands or on him (scripts/athlete/gear.ts). */
 export const GEAR_NAMES = [
   'pull-up-bar', 'parallettes', 'dip-bars', 'wall', 'back-wall',
-  'low-bar', 'back-bar', 'bench', 'foot-bench', 'far-bench', 'stool', 'box', 'foot-box', 'dumbbell', 'dumbbell-ends', 'dumbbells', 'barbell', 'band', 'weighted-vest',
+  'low-bar', 'back-bar', 'bench', 'foot-bench', 'far-bench', 'stool', 'box', 'foot-box', 'dumbbell', 'dumbbell-ends', 'dumbbell-upright', 'dumbbells', 'barbell', 'band', 'weighted-vest',
 ] as const;
 export type GearName = (typeof GEAR_NAMES)[number];
 
@@ -80,8 +80,9 @@ export interface MoveInfo {
   /**
    * He can't leave this movement halfway: he first goes back to where it started, the shorter way around.
    * A number when he comes past there more than once in a round: 2 for a lunge with each leg.
+   * Those moments themselves, in seconds, when they aren't evenly spread.
    */
-  unwind?: true | number;
+  unwind?: true | number | number[];
 }
 
 /** The files the athlete himself needs, whatever he performs. */

@@ -93,7 +93,7 @@ export const moveSchema = z.object({
   /** Another exercise he does in exactly the same way: its movement is used. */
   like: z.string().optional(),
   fade: z.number().positive().optional(),
-  unwind: z.union([z.literal(true), z.number().int().min(2)]).optional(),
+  unwind: z.union([z.literal(true), z.number().int().min(2), z.array(z.number().positive()).min(1)]).optional(),
   /** Second of the movement shown in its still picture. */
   still: z.number().nonnegative().default(0),
 }).strict();

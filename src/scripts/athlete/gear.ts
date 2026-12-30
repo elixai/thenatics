@@ -212,11 +212,13 @@ export const footBox = () => boxAt(-1.345);
 
 type Triple = readonly [number, number, number];
 /** Where a dumbbell is in his hand, seen from the wrist: its middle, which way it points, and a direction across it. */
-const HELD: Record<'chest' | 'ends' | 'left' | 'right', { at: Triple; along: Triple; aside: Triple }> = {
+const HELD: Record<'chest' | 'ends' | 'upright' | 'left' | 'right', { at: Triple; along: Triple; aside: Triple }> = {
   /** Upright at his chest, on his left hand; the right one closes on its other side (DB in tools/athlete/lib/moves2.py). */
   chest: { at: [-0.0188, -0.0747, 0.0528], along: [0.6627, -0.7483, -0.0304], aside: [-0.7484, -0.6632, 0.0078] },
   /** Crosswise in front of him, his left hand on one end and the right one on the other (END in moves4.py). */
   ends: { at: [-0.0664, -0.1204, 0.0564], along: [0.7484, 0.6632, -0.0078], aside: [0.6627, -0.7483, -0.0304] },
+  /** Upright in front of his chest, both hands around its upper end (UPR in moves10.py). */
+  upright: { at: [-0.0479, -0.0743, -0.0069], along: [0.4502, -0.2552, 0.8557], aside: [0.5768, -0.6484, -0.4969] },
   /** Hanging from a closed hand at his side (_hanging in moves6.py). */
   left: { at: [0.0086, -0.0573, 0.0587], along: [0.5062, -0.5788, -0.6393], aside: [0.7527, 0.6584, 0] },
   right: { at: [-0.0086, -0.0573, 0.0587], along: [0.5062, 0.5788, 0.6393], aside: [0.7527, -0.6584, 0] },

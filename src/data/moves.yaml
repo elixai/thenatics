@@ -19,6 +19,7 @@
 #          split-goblet (the same on the box)
 #          stand-head (hands behind his head), stand-guard (hands folded in front of his chin),
 #          stand-dumbbells (one in each hand)
+#          stand-goblet (one dumbbell upright in front of his chest)
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
@@ -26,11 +27,13 @@
 #        him), low-bar (in front of him), back-bar (the same behind him), foot-box (in front, for his
 #        heels), bench (behind him), foot-bench (in front, for his heels), far-bench (further back, for
 #        his toes), stool, box, dumbbell (upright at his chest), dumbbell-ends (held by its ends),
+#        dumbbell-upright (in front of his chest, both hands around its upper end),
 #        dumbbells (one in each hand), barbell (on his back), band (tied to a post), weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
 # unwind true when he can't leave halfway, as in a handstand: he goes back to the start first.
 #        The movement must look right backward too. A number when he passes that position more
-#        than once in a round: 2 for lunges, one with each leg.
+#        than once in a round: 2 for lunges, one with each leg. When those moments aren't evenly
+#        spread, their seconds: [1.5, 4.4].
 # still  second of the movement used for its still picture
 #
 # How to add one: tools/athlete/README.md
@@ -480,3 +483,26 @@
   gear: weighted-vest
   unwind: 4
   still: 1.05
+- id: squat-lunge
+  from: stand
+  view: { x: 0.40, y: 0.95, w: 1.8, h: 2.12, turn: -48 }
+  unwind: 4
+  still: 0.62
+- id: squat-lunge-dumbbells
+  from: stand-goblet
+  view: { x: 0.40, y: 0.95, w: 1.8, h: 2.12, turn: -48 }
+  gear: dumbbell-upright
+  unwind: 4
+  still: 5.12
+- id: squat-lunge-weighted-vest
+  from: stand
+  view: { x: 0.40, y: 0.99, w: 1.8, h: 2.22, turn: -48 }
+  gear: weighted-vest
+  unwind: 4
+  still: 4.58
+- id: dumbbell-squats-and-lunge
+  from: stand-dumbbells
+  view: { x: -0.08, y: 0.93, w: 2.0, h: 2.08, turn: -44 }
+  gear: dumbbells
+  unwind: [1.52, 4.3, 5.9, 8.68]
+  still: 2.7
