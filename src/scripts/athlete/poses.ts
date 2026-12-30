@@ -85,6 +85,8 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'chin-hang-close': { after: 'stand', seconds: 1.7 },
   'chin-hang-one-arm': { after: 'stand', seconds: 1.7 },
   'inverted-hang': { after: 'chin-hang', seconds: 1.7 },
+  // the same grip, his chin over the bar
+  'chin-top': { after: 'chin-hang', seconds: 0.95 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

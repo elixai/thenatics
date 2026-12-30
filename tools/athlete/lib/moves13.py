@@ -165,7 +165,16 @@ def _toinverted(D=1.7):
 def to_inverted(t):
     if 'inv' not in _L: _L['inv']=_toinverted()
     return _L['inv'](t)
-MOVES.update({'to-low-bar-chin':(to_chin_bar,2.1),'to-low-bar-chin-wide':(to_chin_wide,.90),'to-low-bar-chin-close':(to_chin_close,.90),'to-low-bar-chin-box':(to_chin_box,1.8),
+# ---------------------------------------------------------------- holding still on the high bar
+def chin_hold(t,D=4.0):
+    """chin over the bar: he breathes, sinks a few millimeters and pulls himself back up, his feet drift a little"""
+    a=2*np.pi*t/D; b=np.sin(a); s_=(1-np.cos(a))/2; p=_chin(1-.022*s_-.004*np.sin(3*a)**2); p['chest']+=.9*b; p['head']-=.5*b; p['ankle']=np.array(p['ankle'],float)+[.016*np.sin(a)-.006*s_,0,0]; return p
+to_chin_top=lambda t:_chin(seg(t,.04,.92))
+def bar_hang(t,D=5.0):
+    """hanging loose, palms forward: he breathes and swings a finger's width"""
+    a=2*np.pi*t/D; b=np.sin(a); p=_dead(.05*(1-np.cos(2*a))/2); p['pelvis']+=.7*b; p['chest']+=.5*b; p['ankle']=np.array(p['ankle'],float)+[-.028*b,0,0]; return p
+MOVES.update({'chin-up-hold':(chin_hold,4.0),'to-chin-top':(to_chin_top,.95),'hanging-on-the-bar':(bar_hang,5.0),
+       'to-low-bar-chin':(to_chin_bar,2.1),'to-low-bar-chin-wide':(to_chin_wide,.90),'to-low-bar-chin-close':(to_chin_close,.90),'to-low-bar-chin-box':(to_chin_box,1.8),
        'to-chin-hang':(_mountbar('ch',lambda:_chin(0)),1.7),'to-chin-hang-wide':(_mountbar('chw',lambda:_chin(0,'wide'),'wide'),1.7),'to-chin-hang-close':(_mountbar('chc',lambda:_chin(0,'close'),'close'),1.7),'to-chin-hang-one-arm':(_mountbar('ch1',lambda:_onearm(0),'close',1),1.7),'to-inverted-hang':(to_inverted,1.7),
        'australian-chin-ups':(_creps('regular',2.2,(.10,.95,1.08,2.10)),2.2),'australian-chin-ups-weighted-vest':(_creps('regular',1.75,(.06,.76,.86,1.68),more=-VEST),1.75),
        'australian-chin-up-close-grip':(_creps('close',2.15,(.10,.93,1.05,2.05)),2.15),'australian-chin-ups-close-grip-weighted-vest':(_creps('close',1.75,(.06,.76,.86,1.68),more=-VEST),1.75),
