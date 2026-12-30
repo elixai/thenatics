@@ -109,5 +109,7 @@ export const muscleSchema = z.object({
 export const equipmentSchema = z.object({
   id: z.string(),
   name: z.string(),
+  /** Its name where there's little room. */
+  short: z.string(),
   icon: z.string(),
 });

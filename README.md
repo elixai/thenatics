@@ -5,7 +5,8 @@ full-screen workout player. Progress is stored only on the phone (IndexedDB).
 
 **Status:** all 8 Beginner programs are built: 241 workouts with an overview page and player, and
 381 exercises. The site installs to a phone's home screen and works offline. A 3D athlete performs 119 of
-the exercises; the rest show a clip or a placeholder until he learns them.
+the exercises, which the start page's **Exercises** page lists with a search and filters; the rest show a clip or a
+placeholder until he learns them.
 Live: https://elixai.github.io/thenatics/
 
 ## Requirements
@@ -44,11 +45,12 @@ src/
   content.config.ts          collections + Zod schemas (src/lib/schema.ts)
   lib/
     timeline.ts              buildTimeline(): blocks × sets × items → flat steps
+    library.ts               the Exercises page's categories, search and filters (tested)
     player-machine.ts        pure reducer for the player (tested)
     progress-store.ts        IndexedDB history; the one place to change for sync later
   scripts/player/            <workout-player> element, sound, screen wake lock
   scripts/athlete/           the 3D athlete: stage.ts (where he appears), viewer.ts (three.js, loaded when needed)
-  pages/                     home, program, overview, player, heatmap, backup
+  pages/                     home, exercises, program, overview, player, heatmap, backup
 public/media/athlete/        the 3D athlete's model, movements and stills
 tools/athlete/               the scripts that build him; the deploy doesn't need them
 media/clips/                 your clip masters: <exercise-slug>.mp4, or .webp/.png for a still
@@ -100,6 +102,14 @@ during the rest before it. Drag sideways to see him from another side. The lists
   for offline use like the clips are.
 - **Phones that can't show 3D** keep the still. With reduced motion or data saver on, he starts when tapped.
 - **Teaching him an exercise, or changing him:** [tools/athlete/README.md](tools/athlete/README.md).
+
+## The Exercises page
+
+`/exercises/`, linked from the start page, lists every exercise in `moves.yaml`; a new one appears by itself. A tap
+opens the athlete performing it. The search looks at names, muscles and equipment. Muscle and equipment chips can be
+combined: chips of one kind widen the list (Chest or Back), the two kinds narrow it (and No equipment). The choice is
+kept in the page's address. Which muscles a chip covers is in `src/lib/library.ts`; an equipment chip's label is
+`short` in `src/data/equipment.yaml`.
 
 ## Adding clips
 

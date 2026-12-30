@@ -1,4 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { MUSCLE_CATEGORIES, muscleCategories, NO_EQUIPMENT, type LibraryEntry } from './library';
+import { performedExercises } from './media';
 
 export type Program = CollectionEntry<'programs'>;
 export type Workout = CollectionEntry<'workouts'>;
@@ -65,6 +67,36 @@ export function workoutEquipment(workout: Workout, exerciseById: Map<string, Exe
     for (const q of ex?.data.equipment ?? []) uses.set(q, [...(uses.get(q) ?? []), ex!.data.name]);
   }
   return [...uses.entries()].map(([id, exercises]) => ({ id, exercises }));
+}
+
+/** Every exercise the 3D athlete performs, by name. */
+export async function exerciseLibrary() {
+  const { exerciseById, muscleById, equipmentById } = await loadCatalog();
+  const byName = new Map<string, LibraryEntry & { muscleNames: string[]; equipmentNames: string[] }>();
+  for (const id of performedExercises()) {
+    const { name, muscles, equipment } = exerciseById.get(id)!.data;
+    // Two programs spell "Plank In and Out + Open and Closed" differently; here it's one exercise.
+    const key = name.toLowerCase();
+    if (byName.has(key)) continue;
+    const needs = equipment.map((q) => equipmentById.get(q)!);
+    const chips = [...new Set(muscles.flatMap((m) => muscleCategories([m])))]; // the most important one first
+    const muscleNames = muscles.map((m) => muscleById.get(m)!.name);
+    byName.set(key, {
+      id,
+      name,
+      muscles: chips,
+      equipment: equipment.length ? equipment : [NO_EQUIPMENT],
+      tags: [
+        ...muscleNames,
+        ...MUSCLE_CATEGORIES.filter((c) => chips.includes(c.id)).map((c) => c.name),
+        ...(needs.length ? needs.map((q) => q.short) : ['No equipment']),
+      ],
+      muscleNames,
+      equipmentNames: needs.map((q) => q.name),
+    });
+  }
+  const entries = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  return { entries, equipmentById };
 }
 
 /** Number of workout days in a program (rest days excluded), built or not. */

@@ -1,13 +1,13 @@
-# Equipment beyond bodyweight. `icon` names an SVG in src/components/EquipmentIcon.astro.
-- { id: bench, name: Bench or sturdy chair, icon: bench }
-- { id: box, name: Box or step, icon: box }
-- { id: band, name: Resistance band, icon: band }
-- { id: plate, name: Weight plate or heavy household item, icon: plate }
-- { id: pull-up-bar, name: Pull-up bar, icon: pull-up-bar }
-- { id: low-bar, name: Low bar (waist height) or sturdy table, icon: low-bar }
-- { id: dip-bars, name: Dip bars or two sturdy chairs, icon: dip-bars }
-- { id: parallettes, name: Parallettes, icon: parallettes }
-- { id: dumbbells, name: Dumbbells, icon: dumbbells }
-- { id: barbell, name: Barbell, icon: barbell }
-- { id: chair, name: Chair, icon: chair }
-- { id: weighted-vest, name: Weighted vest or loaded backpack, icon: weighted-vest }
+# Equipment beyond bodyweight. `short` is its name on a filter chip; `icon` names an SVG in src/components/EquipmentIcon.astro.
+- { id: bench, name: Bench or sturdy chair, short: Bench, icon: bench }
+- { id: box, name: Box or step, short: Box, icon: box }
+- { id: band, name: Resistance band, short: Resistance band, icon: band }
+- { id: plate, name: Weight plate or heavy household item, short: Weight plate, icon: plate }
+- { id: pull-up-bar, name: Pull-up bar, short: Pull-up bar, icon: pull-up-bar }
+- { id: low-bar, name: Low bar (waist height) or sturdy table, short: Low bar, icon: low-bar }
+- { id: dip-bars, name: Dip bars or two sturdy chairs, short: Dip bars, icon: dip-bars }
+- { id: parallettes, name: Parallettes, short: Parallettes, icon: parallettes }
+- { id: dumbbells, name: Dumbbells, short: Dumbbells, icon: dumbbells }
+- { id: barbell, name: Barbell, short: Barbell, icon: barbell }
+- { id: chair, name: Chair, short: Chair, icon: chair }
+- { id: weighted-vest, name: Weighted vest or loaded backpack, short: Weighted vest, icon: weighted-vest }

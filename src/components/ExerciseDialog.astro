@@ -1,0 +1,71 @@
+---
+import type { MediaInfo } from '../lib/types';
+import ExerciseMedia from './ExerciseMedia.astro';
+
+interface Props {
+  id: string;
+  /** Leave these out for one sheet that a script fills in for each exercise (scripts/library.ts). */
+  name?: string;
+  media?: MediaInfo | null;
+  /** Names, as they're shown. */
+  muscles?: string[];
+  equipment?: string[];
+}
+const { id, name, media = null, muscles = [], equipment = [] } = Astro.props;
+---
+
+<dialog class="sheet-dialog ex-dialog" id={id} aria-label={name} tabindex="-1">
+  <button class="sheet-dialog__handle" type="button" data-close aria-label="Close"></button>
+  <div class="ex-dialog__media">{name && <ExerciseMedia media={media} name={name} />}</div>
+  <div class="ex-dialog__body">
+    <h2>{name}</h2>
+    <ul class="ex-dialog__tags">
+      {muscles.map((m) => <li>{m}</li>)}
+      {equipment.map((q) => <li class="eq">{q}</li>)}
+    </ul>
+  </div>
+</dialog>
+
+{/* Global, because a script fills some of these in. */}
+<style is:global>
+  .ex-dialog {
+    touch-action: none; /* swipe down to close */
+  }
+  .ex-dialog__media {
+    aspect-ratio: 16 / 9; /* the clips' shape, so the whole movement shows */
+    margin: 0 var(--pad);
+    border-radius: 18px;
+    overflow: hidden;
+    background: #d6d6d6;
+  }
+  /* The athlete gets a square, so standing exercises and the pull-up bar aren't small. */
+  .ex-dialog__media:has(.athlete) {
+    aspect-ratio: 1;
+    max-height: 56dvh;
+    width: calc(100% - 2 * var(--pad));
+  }
+  .ex-dialog__body {
+    padding: 16px var(--pad) 0;
+  }
+  .ex-dialog__body h2 {
+    font-size: 1.35rem;
+  }
+  .ex-dialog__tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+  .ex-dialog__tags li {
+    padding: 6px 12px;
+    border-radius: var(--pill);
+    background: var(--card);
+    font-size: 0.9rem;
+  }
+  .ex-dialog__tags li.eq {
+    background: #1c1c1c;
+    color: #fff;
+  }
+</style>

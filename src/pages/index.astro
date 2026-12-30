@@ -2,10 +2,12 @@
 import Base from '../layouts/Base.astro';
 import TopBar from '../components/TopBar.astro';
 import Icon from '../components/Icon.astro';
-import { levelLabel, loadCatalog, programLength, programWorkoutCount } from '../lib/catalog';
+import { exerciseLibrary, levelLabel, loadCatalog, programLength, programWorkoutCount } from '../lib/catalog';
+import { exerciseMedia } from '../lib/media';
 import { programPath, url } from '../lib/paths';
 
 const { programs } = await loadCatalog();
+const exercises = (await exerciseLibrary()).entries.length;
 const levels = ['beginner', 'intermediate', 'advanced'] as const;
 const byLevel = (level: (typeof levels)[number]) =>
   programs.filter((p) => p.data.level === level).sort((a, b) => a.data.order - b.data.order);
@@ -14,6 +16,14 @@ const byLevel = (level: (typeof levels)[number]) =>
 <Base title="Programs">
   <TopBar title="Thenatics" subtitle="Programs" />
   <main class="home">
+    <a class="home-card home-exercises" href={url('exercises/')}>
+      <strong>Exercises</strong>
+      <span class="home-card__summary">Search all {exercises} exercises and watch how each one is done.</span>
+      <img src={exerciseMedia('pistol-squats')?.poster} alt="" width="240" height="240" decoding="async" />
+      <span class="home-card__go">
+        <Icon name="chevron" />
+      </span>
+    </a>
     {
       levels.map((level) => {
         const list = byLevel(level);
@@ -103,6 +113,19 @@ const byLevel = (level: (typeof levels)[number]) =>
     top: 50%;
     translate: 0 -50%;
     width: 24px;
+  }
+  .home-exercises {
+    margin-top: 14px;
+    align-content: center;
+    min-height: 116px;
+    padding-right: 158px;
+  }
+  .home-exercises img {
+    position: absolute;
+    right: 42px;
+    top: 0;
+    width: auto;
+    height: 100%;
   }
   .home-soon {
     color: var(--text-3);

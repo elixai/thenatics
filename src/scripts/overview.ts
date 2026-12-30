@@ -1,8 +1,7 @@
 import { loadSettings, saveSettings, type Settings } from '../lib/settings';
 import { finishedWorkoutIds } from '../lib/progress-store';
 import { toast } from './toast';
-import { onSwipe } from './swipe';
-import { openDialog } from './dialog';
+import { closableSheets, openDialog } from './dialog';
 import { saveForOffline } from './offline';
 
 // Toggles: Warm-up and Auto-Toggle Exercise, saved on the phone.
@@ -36,20 +35,14 @@ document.querySelector('[data-share]')?.addEventListener('click', async () => {
   }
 });
 
-// Exercise sheets: open from the list, close by handle, backdrop tap or Escape.
+// Exercise sheets: open from the list.
 document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const dialog = document.getElementById(btn.dataset.open!) as HTMLDialogElement | null;
     if (dialog) openDialog(dialog);
   });
 });
-document.querySelectorAll<HTMLDialogElement>('dialog.sheet-dialog').forEach((dialog) => {
-  dialog.addEventListener('click', (e) => {
-    const target = e.target as HTMLElement;
-    if (target === dialog || target.closest('[data-close]')) dialog.close();
-  });
-  onSwipe(dialog, { direction: 'down', follow: dialog, maxFollow: 200, onSwipe: () => dialog.close() });
-});
+closableSheets();
 
 // Save the player and this workout's clips so it still runs with no signal.
 const offline = document.querySelector<HTMLElement>('[data-offline]')?.dataset.offline;

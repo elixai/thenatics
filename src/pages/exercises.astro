@@ -1,0 +1,310 @@
+---
+import Base from '../layouts/Base.astro';
+import TopBar from '../components/TopBar.astro';
+import Icon from '../components/Icon.astro';
+import EquipmentIcon from '../components/EquipmentIcon.astro';
+import ExerciseMedia from '../components/ExerciseMedia.astro';
+import ExerciseDialog from '../components/ExerciseDialog.astro';
+import AthleteFiles from '../components/AthleteFiles.astro';
+import { exerciseLibrary } from '../lib/catalog';
+import { MUSCLE_CATEGORIES, NO_EQUIPMENT } from '../lib/library';
+import { exerciseMedia } from '../lib/media';
+import { url } from '../lib/paths';
+
+const { entries, equipmentById } = await exerciseLibrary();
+
+// Only chips that find something; equipment by how much of it there is.
+const muscleChips = MUSCLE_CATEGORIES.filter((c) => entries.some((e) => e.muscles.includes(c.id)));
+const uses = (id: string) => entries.filter((e) => e.equipment.includes(id)).length;
+const equipmentChips = [...equipmentById.values()].filter((q) => uses(q.id)).sort((a, b) => uses(b.id) - uses(a.id));
+
+const muscleName = new Map(MUSCLE_CATEGORIES.map((c) => [c.id, c.name]));
+/** The line under a name says what the chips say. */
+const about = ({ muscles, equipment }: (typeof entries)[number]) =>
+  [muscles.map((m) => muscleName.get(m)), equipment.filter((q) => q !== NO_EQUIPMENT).map((q) => equipmentById.get(q)!.short.replaceAll(' ', '\u00a0'))]
+    .filter((list) => list.length)
+    .map((list) => list.join(', '))
+    .join(' • ');
+const data = entries.map((e) => ({ ...e, media: exerciseMedia(e.id) }));
+---
+
+<Base title="Exercises" description={`${entries.length} calisthenics exercises, each shown in 3D.`} bodyClass="library-body">
+  <TopBar title="Exercises" subtitle="Thenatics" backHref={url('')} />
+
+  <main class="lib">
+    <h1 class="visually-hidden">Exercises</h1>
+
+    <form class="lib-filter" role="search" data-filter-form>
+      <div class="lib-search">
+        <Icon name="search" />
+        <input
+          type="search"
+          name="q"
+          placeholder="Search exercises"
+          aria-label="Search exercises"
+          enterkeyhint="search"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+        />
+        <button class="lib-search__clear" type="button" data-clear-search aria-label="Clear search" hidden><Icon name="close" /></button>
+      </div>
+      <div class="lib-chips" role="group" aria-label="Muscles">
+        {
+          muscleChips.map((c) => (
+            <button class="lib-chip" type="button" data-kind="muscles" value={c.id} aria-pressed="false">
+              {c.name}
+            </button>
+          ))
+        }
+      </div>
+      <div class="lib-chips" role="group" aria-label="Equipment">
+        <button class="lib-chip" type="button" data-kind="equipment" value={NO_EQUIPMENT} aria-pressed="false">No equipment</button>
+        {
+          equipmentChips.map((q) => (
+            <button class="lib-chip" type="button" data-kind="equipment" value={q.id} aria-pressed="false">
+              <EquipmentIcon icon={q.icon} />
+              {q.short}
+            </button>
+          ))
+        }
+      </div>
+    </form>
+
+    <div class="lib-status">
+      <p role="status" data-count>{entries.length} exercises</p>
+      <button type="button" data-clear hidden>Clear filters</button>
+    </div>
+
+    <ul class="lib-list" data-list>
+      {
+        entries.map((e) => (
+          <li>
+            <button class="lib-item" type="button" data-exercise={e.id}>
+              <span class="lib-item__thumb">
+                <ExerciseMedia media={exerciseMedia(e.id)} name={e.name} variant="thumb" />
+              </span>
+              <span class="lib-item__text">
+                <strong>{e.name}</strong>
+                <span>{about(e)}</span>
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="lib-empty" data-empty hidden>
+      <p>No exercise matches all of that. Try another word or fewer filters.</p>
+      <button class="cta" type="button" data-clear>Show all {entries.length} exercises</button>
+    </div>
+  </main>
+
+  <ExerciseDialog id="exercise" />
+  <script is:inline type="application/json" id="library" set:html={JSON.stringify(data)} />
+  <AthleteFiles />
+  <script>
+    import '../scripts/library';
+  </script>
+</Base>
+
+<style>
+  /* The search and the chips stay on top here; the title scrolls away to make room for them. */
+  :global(.library-body .topbar) {
+    position: static;
+  }
+  .lib {
+    padding-bottom: calc(40px + var(--safe-bottom));
+  }
+
+  .lib-filter {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: max(12px, var(--safe-top)) 0 6px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .lib-search {
+    position: relative;
+    margin: 0 var(--pad) 6px;
+  }
+  .lib-search > :global(svg) {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    width: 20px;
+    translate: 0 -50%;
+    color: var(--text-2);
+    pointer-events: none;
+  }
+  .lib-search input {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 46px;
+    margin: 0;
+    padding: 0 48px 0 45px;
+    border: 0;
+    border-radius: var(--pill);
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px; /* an iPhone zooms in on anything smaller */
+  }
+  .lib-search input:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 0;
+  }
+  .lib-search input::placeholder {
+    color: var(--text-3);
+    opacity: 1;
+  }
+  .lib-search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .lib-search__clear {
+    position: absolute;
+    right: 1px;
+    top: 1px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--text-2);
+  }
+  .lib-search__clear :global(svg) {
+    width: 16px;
+  }
+
+  /* One row for each kind, scrolling sideways to the edges of the screen. */
+  .lib-chips {
+    display: flex;
+    gap: 7px;
+    padding: 4px var(--pad);
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: var(--pad);
+    overscroll-behavior-x: contain;
+  }
+  .lib-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .lib-chip {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 15px;
+    border-radius: var(--pill);
+    background: var(--surface);
+    font-size: 0.97rem;
+    white-space: nowrap;
+  }
+  .lib-chip:focus-visible {
+    outline-offset: 0;
+  }
+  .lib-chip :global(svg) {
+    width: 20px;
+    margin-left: -4px;
+    color: var(--text-2);
+  }
+  .lib-chip[aria-pressed='true'] {
+    background: var(--text);
+    color: #fff;
+  }
+  .lib-chip[aria-pressed='true'] :global(svg) {
+    color: inherit;
+  }
+  /* A mouse can't swipe a row, so there the chips wrap. */
+  @media (hover: hover) and (pointer: fine) {
+    .lib-chips {
+      flex-wrap: wrap;
+    }
+    .lib-chip:not([aria-pressed='true']):hover {
+      background: var(--card);
+    }
+  }
+
+  .lib-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 6px var(--pad) 2px;
+    color: var(--text-2);
+  }
+  .lib-status button {
+    margin: -6px -10px;
+    padding: 12px 10px;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .lib-list {
+    list-style: none;
+    margin: 0 var(--pad);
+    padding: 0;
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .lib-list li + li {
+    border-top: 1px solid var(--line);
+  }
+  .lib-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 10px 14px 10px 10px;
+    text-align: left;
+  }
+  .lib-item:active {
+    background: var(--card);
+  }
+  .lib-item:focus-visible {
+    outline-offset: -3px;
+    border-radius: var(--radius);
+  }
+  .lib-item__thumb {
+    flex: none;
+    width: 82px;
+    height: 82px;
+    border-radius: 13px;
+    overflow: hidden;
+    background: #d6d6d6;
+  }
+  .lib-item__text strong {
+    display: block;
+    font-weight: 600;
+    font-size: 1.07rem;
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+  .lib-item__text span {
+    display: block;
+    margin-top: 3px;
+    color: var(--text-2);
+    font-size: 0.9rem;
+  }
+
+  .lib-empty {
+    display: grid;
+    gap: 18px;
+    margin: 0 var(--pad);
+    padding: 34px 0;
+    text-align: center;
+    color: var(--text-2);
+  }
+  .lib-empty p {
+    max-width: 30ch;
+    margin-inline: auto;
+  }
+  .lib-empty .cta {
+    color: var(--text);
+  }
+</style>

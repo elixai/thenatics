@@ -95,3 +95,6 @@ function moves(): Map<string, MediaInfo & { move: MoveInfo }> {
   return known;
 }
 let known: Map<string, MediaInfo & { move: MoveInfo }> | undefined;
+
+/** The ids of all exercises the athlete performs. */
+export const performedExercises = (): string[] => [...moves().keys()];
