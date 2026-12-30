@@ -103,11 +103,12 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
     used: [
       'low-bar', 'low-bar-wide', 'low-bar-close', 'low-bar-mixed', 'low-bar-one-arm', 'low-bar-box',
       'low-bar-top', 'low-bar-wide-top', 'low-bar-close-top', 'face-pull',
+      'low-bar-chin', 'low-bar-chin-wide', 'low-bar-chin-close', 'low-bar-chin-box',
     ],
     waits: ['stand'],
   },
   'back-bar': { used: ['reverse-bar'], waits: ['stand'] },
-  'foot-box': { used: ['low-bar-box'], waits: ['stand', 'low-bar'] },
+  'foot-box': { used: ['low-bar-box', 'low-bar-chin-box'], waits: ['stand', 'low-bar', 'low-bar-chin'] },
   bench: { used: ['bench', 'bench-reversed', 'two-benches', 'one-arm-bench', 'split', 'split-barbell', 'split-dumbbells'], waits: ['stand'] },
   'foot-bench': { used: ['two-benches', 'lean-hold'], waits: ['stand', 'seated'] },
   'far-bench': { used: ['bench-plank'], waits: ['stand'] },
@@ -131,8 +132,11 @@ const UNWIND_NEAR = 1.5;
 /** The moments at which he can leave a movement he can't leave halfway, its start and end included. */
 const exits = (unwind: NonNullable<MoveInfo['unwind']>, duration: number) =>
   Array.isArray(unwind) ? [0, ...unwind, duration] : Array.from({ length: Number(unwind) + 1 }, (_, i) => (i * duration) / Number(unwind));
+/** Hanging from the high bar. */
+const HANGING: Pose[] = ['hang', 'chin-hang', 'chin-hang-wide', 'chin-hang-close', 'chin-hang-one-arm', 'inverted-hang'];
 /** Positions high up: the camera waits until he is down again before it turns to what comes next. */
-const UP_THERE: Pose[] = ['hang', 'handstand'];
+const UP_THERE: Pose[] = [...HANGING, 'handstand'];
+const passesTheFloor = (from: Pose, to: Pose) => route(from, to).some((p) => !UP_THERE.includes(p));
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -325,7 +329,7 @@ export class Athlete {
     const view = mode === 'rest' ? STANDING : move.view;
     if (!cut && next && this.climb?.action === next) return this.climbOn(view);
     const up = UP_THERE.find((p) => this.holds(p));
-    const comesDown = !cut && (!!this.climb || (!!up && to !== up));
+    const comesDown = !cut && (!!this.climb || (!!up && passesTheFloor(up, to)));
     this.afterwards = comesDown ? view : null;
     if (!comesDown) this.aim(view, cut);
     if (cut) {
@@ -502,7 +506,7 @@ export class Athlete {
     if (this.climb?.action === action) {
       const { end } = this.climb;
       this.climb = null;
-      this.lookAhead();
+      if (!UP_THERE.includes(this.pose) || !passesTheFloor(this.pose, this.bound())) this.lookAhead();
       end();
       return;
     }
@@ -512,6 +516,12 @@ export class Athlete {
     this.travel = null;
     if (!UP_THERE.includes(this.pose)) this.lookAhead();
     t.end();
+  }
+
+  /** The position he is on his way to, or already in. */
+  private bound(): Pose {
+    const { task } = this;
+    return !task || task.mode === 'rest' ? 'stand' : task.move.from;
   }
 
   private lookAhead() {
@@ -535,7 +545,7 @@ export class Athlete {
     const wanted = (name: GearName | 'strap'): boolean => {
       switch (name) {
         case 'pull-up-bar':
-          return gear.includes(name) || this.holds('hang');
+          return gear.includes(name) || HANGING.some((p) => this.holds(p));
         case 'weighted-vest':
           return gear.includes(name);
         case 'strap': // once he sits with his feet where it can go around them
@@ -654,12 +664,13 @@ export class Athlete {
 
   /** What the camera should show now. On his way from one position to another that includes his head and feet, also when he stands up in between. */
   private framing() {
-    const { goal, travel, task } = this;
-    const bound = !task || task.mode === 'rest' ? 'stand' : task.move.from;
+    const { goal, travel } = this;
+    const bound = this.bound();
     if (!travel && this.pose === bound) return goal;
     const upright = travel ? travel.to === 'stand' : this.pose === 'stand';
     const need = upright ? 1.87 : this.v[0].setFromMatrixPosition(this.skull.matrixWorld).y + 0.22;
-    const low = goal.y - goal.h / 2;
+    const feet = this.ends.slice(1).map((b) => this.v[0].setFromMatrixPosition(b.matrixWorld).y);
+    const low = Math.min(...feet.map((y) => y - 0.18), goal.y - goal.h / 2);
     const top = Math.max(need, goal.y + goal.h / 2);
     const along = this.ends.map((b) => this.v[0].setFromMatrixPosition(b.matrixWorld).x);
     const [first, last] = [Math.min(...along) - 0.2, Math.max(...along) + 0.2];

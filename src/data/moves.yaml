@@ -22,6 +22,9 @@
 #          stand-goblet (one dumbbell upright in front of his chest)
 #          pistol (on his left leg, the other one and his arms out in front), pistol-post (one hand on
 #          the pole)
+#          low-bar-chin, and -wide, -close, -box: the low bar with his palms from below
+#          chin-hang, and -wide, -close, -one-arm: from the high bar with his palms toward him;
+#          inverted-hang (the same upside down, legs straight up)
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
@@ -633,3 +636,172 @@
   gear: [sit-box, weighted-vest]
   unwind: true
   still: 1.49
+- id: australian-chin-ups
+  from: low-bar-chin
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.45
+- id: australian-chin-ups-weighted-vest
+  from: low-bar-chin
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: [low-bar, weighted-vest]
+  still: 0.6
+- id: australian-chin-up-close-grip
+  from: low-bar-chin-close
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.45
+- id: australian-chin-ups-close-grip-weighted-vest
+  from: low-bar-chin-close
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: [low-bar, weighted-vest]
+  still: 0.6
+- id: australian-chin-up-wide-grip
+  from: low-bar-chin-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.4
+- id: australian-chin-ups-wide-grip-weighted-vest
+  from: low-bar-chin-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: [low-bar, weighted-vest]
+  still: 0.6
+- id: australian-chin-up-wide-and-shoulder-and-close-grip
+  from: low-bar-chin-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 4.9
+- id: australian-chin-ups-wide-and-shoulder-and-close-grip-weighted-vest
+  from: low-bar-chin-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: [low-bar, weighted-vest]
+  still: 0.5
+- id: archer-australian-chin-ups
+  from: low-bar-chin-wide
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -62 }
+  gear: low-bar
+  still: 0.78
+- id: half-australian-chin-ups-bottom-half
+  from: low-bar-chin
+  view: { x: -0.08, y: 0.69, w: 1.86, h: 1.86, turn: -50 }
+  gear: low-bar
+  still: 0.3
+- id: elevated-australian-chin-ups
+  from: low-bar-chin-box
+  view: { x: -0.38, y: 0.68, w: 2.45, h: 1.6, turn: -46 }
+  gear: [low-bar, foot-box]
+  still: 0.52
+- id: chin-ups
+  from: chin-hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: pull-up-bar
+  unwind: true
+  still: 1.0
+- id: chin-ups-weighted-vest
+  from: chin-hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: [pull-up-bar, weighted-vest]
+  unwind: true
+  still: 0.85
+- id: chin-ups-close-grip
+  from: chin-hang-close
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: pull-up-bar
+  unwind: true
+  still: 1.0
+- id: chin-ups-wide-grip
+  from: chin-hang-wide
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: pull-up-bar
+  unwind: true
+  still: 0.98
+- id: chin-ups-wide-grip-weighted-vest
+  from: chin-hang-wide
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: [pull-up-bar, weighted-vest]
+  unwind: true
+  still: 1.26
+- id: chin-ups-wide-and-shoulder-and-close-grip-and-hold
+  from: chin-hang-wide
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: pull-up-bar
+  unwind: [2.05, 4.1, 6.65, 8.7, 11.25]
+  still: 0.98
+- id: chin-ups-wide-and-shoulder-and-close-grip-weighted-vest
+  from: chin-hang-wide
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: [pull-up-bar, weighted-vest]
+  unwind: [1.98, 3.96, 6.56, 8.54, 11.14]
+  still: 0.95
+- id: behind-the-head-chin-ups
+  from: chin-hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: pull-up-bar
+  unwind: true
+  still: 1.25
+- id: behind-the-back-chin-ups-weighted-vest
+  from: chin-hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: [pull-up-bar, weighted-vest]
+  unwind: true
+  still: 0.95
+- id: one-arm-chin-ups
+  from: chin-hang-one-arm
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: pull-up-bar
+  unwind: true
+  still: 1.85
+- id: explosive-chin-ups-to-one-arm
+  from: chin-hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: pull-up-bar
+  unwind: true
+  still: 0.78
+- id: inverted-row-chin-ups
+  from: inverted-hang
+  view: { x: 0.20, y: 1.92, w: 2.2, h: 2.62, turn: -38 }
+  gear: pull-up-bar
+  unwind: true
+  still: 0.1
+- id: inverted-row-chin-ups-weighted-vest
+  from: inverted-hang
+  view: { x: 0.20, y: 1.92, w: 2.2, h: 2.62, turn: -38 }
+  gear: [pull-up-bar, weighted-vest]
+  unwind: true
+  still: 0.1
+- id: jump-chin-ups
+  from: stand
+  view: { x: 0.28, y: 1.27, w: 2.5, h: 2.9, turn: -52 }
+  gear: pull-up-bar
+  unwind: true
+  still: 1.3
+- id: jumping-close-grip-chin-ups
+  from: stand
+  view: { x: 0.28, y: 1.27, w: 2.5, h: 2.9, turn: -52 }
+  gear: pull-up-bar
+  unwind: true
+  still: 1.65
+- id: jumping-wide-chin-ups
+  from: stand
+  view: { x: 0.28, y: 1.27, w: 2.5, h: 2.9, turn: -52 }
+  gear: pull-up-bar
+  unwind: true
+  still: 1.65
+- id: jump-negative-chin-ups
+  from: stand
+  view: { x: 0.28, y: 1.27, w: 2.5, h: 2.9, turn: -52 }
+  gear: pull-up-bar
+  unwind: true
+  still: 2.5
+- id: jump-negative-chin-ups-weighted-vest
+  from: stand
+  view: { x: 0.28, y: 1.27, w: 2.5, h: 2.9, turn: -52 }
+  gear: [pull-up-bar, weighted-vest]
+  unwind: true
+  still: 2.9
+- id: jump-negative-chin-ups-wide-shoulder-close
+  from: stand
+  view: { x: 0.28, y: 1.27, w: 2.5, h: 2.9, turn: -52 }
+  gear: pull-up-bar
+  unwind: 6
+  still: 2.0

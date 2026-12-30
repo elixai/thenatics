@@ -41,7 +41,7 @@ def gear(name):
     if 'australian' in name or name.startswith(('to-low-bar','to-face')): return rail(rig.LB)+([box(rig.BOXX-.42,rig.BOXX+.13,rig.BOXH,.38)] if 'elevated' in name or name=='to-low-bar-box' else [])
     if 'wall-sit' in name: return [cyl((rig.WX+.02,y,0),(rig.WX+.02,y,1.9),.02) for y in(-.7,-.35,0,.35,.7)]
     if name=='wall-walks' or 'handstand' in name: return [cyl((rig.WALL+.02,y,0),(rig.WALL+.02,y,2.3),.02) for y in(-.6,0,.6)]
-    if name in('jump-pull-ups','hanging-scapula-retractions','to-hang','pull-ups'): return [cyl((rig.BAR[0],-.75,rig.BAR[1]),(rig.BAR[0],.75,rig.BAR[1]),.016)]+[cyl((rig.BAR[0],y,0),(rig.BAR[0],y,rig.BAR[1]+.05),.03) for y in(-.75,.75)]
+    if name in('jump-pull-ups','hanging-scapula-retractions','to-hang','pull-ups','to-inverted-hang') or 'chin-up' in name or 'chin-hang' in name: return [cyl((rig.BAR[0],-.75,rig.BAR[1]),(rig.BAR[0],.75,rig.BAR[1]),.016)]+[cyl((rig.BAR[0],y,0),(rig.BAR[0],y,rig.BAR[1]+.05),.03) for y in(-.75,.75)]
     if name in('tuck-l-sit-hold','to-tuck-hold'): return [cyl((rig.PX-.24,y,rig.PZ),(rig.PX+.24,y,rig.PZ),.019) for y in(-rig.PY,rig.PY)]
     return []
 def shot(o,G,az,el,cx,cz,h,W,Hh,cy=0):

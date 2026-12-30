@@ -44,6 +44,8 @@ bash tools/athlete/build.sh setup
    | Feet up on a box or bench | `_ep()` and `_far()`; `planted(base=…)` keeps the toes on top of it |
    | Leaning back from a low bar | `_pull()` with how his hands hold the bar (`hold()`) and how far he comes up; `_alt()` for one arm after the other |
    | Leaning forward from a bar behind him | `_rev()` |
+   | The same with his palms from below, or hanging from the high bar that way | `_cpull()`; `_chin()` with a line in `CHIN` (where his shoulders go, how he leans, his elbows) |
+   | Jumping up to the bar and letting himself down | `_jumpset()` with the eight moments of one round |
    | Turning at the waist | `_tap()` or `_ends()` with one of the settings above them, as in Russian Twist; `twc` turns his chest, `twh` his head |
    | Back against a wall | `_wsit()`; `up` is how high his heels are (90: flat) |
    | One foot behind him on a bench or box | `_split()` with a line in `SPLIT` (lean, depth, back foot) and one in `HOLD` (what his hands do) |
@@ -67,9 +69,9 @@ bash tools/athlete/build.sh setup
    In the numbers, hands and shoes that carry weight should read about -1 to -2 mm (pressed into the
    floor), and "loop gap" should be 0.
 
-3. **Build**: `bash tools/athlete/build.sh`, about 10 minutes. It fits his body and clothes to every
+3. **Build**: `bash tools/athlete/build.sh`, about 25 minutes. It fits his body and clothes to every
    movement again, so list a movement with unusual poses in `COUNT` in `lib/fit.py` with more
-   moments. After small changes to a movement, `bash tools/athlete/build.sh moves` takes about 2
+   moments. After small changes to a movement, `bash tools/athlete/build.sh moves` takes about 10
    minutes and leaves his body and clothes as they are. An exercise that isn't in `src/content/exercises/` yet is built but not published.
 
 4. **Add it to `src/data/moves.yaml`**: starting position, camera and equipment. From then on it
@@ -95,7 +97,7 @@ measurements in the `lib/moves*.py` file that uses it, so his hands close where 
 | Script | Does |
 | --- | --- |
 | `lib/mhbody.py`, `lib/assets.py`, `lib/legsplit.py`, `lib/hair.py` | body, clothes, shoes, eyebrows → `.work/assets.pkl` |
-| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/moves6.py`, `lib/moves7.py`, `lib/moves8.py`, `lib/moves9.py`, `lib/moves10.py`, `lib/moves11.py`, `lib/moves12.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
+| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/moves6.py`, `lib/moves7.py`, `lib/moves8.py`, `lib/moves9.py`, `lib/moves10.py`, `lib/moves11.py`, `lib/moves12.py`, `lib/moves13.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
 | `lib/anim.py`, `lib/skin.py`, `lib/scene.py` | the full-quality skin and cloth a phone couldn't run, used as the target |
 | `lib/fit.py`, `lib/simp.mjs` | fits a light model to that target over all movements |
 | `lib/bake.py`, `lib/rast.c` | skin texture, normal map and soft shading |

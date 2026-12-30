@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuilds the 3D athlete and all his movements into public/media/athlete/. See README.md.
-#   bash tools/athlete/build.sh          everything: body, clothes, movements. About 10 minutes
-#   bash tools/athlete/build.sh moves    only the movements, when an existing one changed a little. About 2 minutes
+#   bash tools/athlete/build.sh          everything: body, clothes, movements. About 25 minutes
+#   bash tools/athlete/build.sh moves    only the movements, when an existing one changed a little. About 10 minutes
 #   bash tools/athlete/build.sh setup    first time only: installs what the tools need
 set -euo pipefail
 cd "$(dirname "$0")"

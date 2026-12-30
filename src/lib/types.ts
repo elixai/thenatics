@@ -57,6 +57,8 @@ export const POSE_NAMES = [
   'box-plank', 'handstand', 'stand-goblet',
   'diamond-plank', 'diamond-low', 'diamond-knees', 'box-diamond', 'incline-diamond',
   'pistol', 'pistol-post',
+  'low-bar-chin', 'low-bar-chin-wide', 'low-bar-chin-close', 'low-bar-chin-box',
+  'chin-hang', 'chin-hang-wide', 'chin-hang-close', 'chin-hang-one-arm', 'inverted-hang',
 ] as const;
 export type Pose = (typeof POSE_NAMES)[number];
 

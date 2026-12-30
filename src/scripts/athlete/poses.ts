@@ -74,6 +74,17 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   // on one leg, the other out in front of him: both arms out as well, or one hand on the pole
   pistol: { after: 'stand', seconds: 1.15 },
   'pistol-post': { after: 'stand', seconds: 1.25 },
+  // the low bar with his palms from below; -box: heels on a box
+  'low-bar-chin': { after: 'stand', seconds: 2.1 },
+  'low-bar-chin-wide': { after: 'low-bar-chin', seconds: 0.9 },
+  'low-bar-chin-close': { after: 'low-bar-chin', seconds: 0.9 },
+  'low-bar-chin-box': { after: 'low-bar-chin', seconds: 1.8 },
+  // hanging from the high bar with his palms toward him; then upside down, his legs straight up in front of the bar
+  'chin-hang': { after: 'stand', seconds: 1.7 },
+  'chin-hang-wide': { after: 'stand', seconds: 1.7 },
+  'chin-hang-close': { after: 'stand', seconds: 1.7 },
+  'chin-hang-one-arm': { after: 'stand', seconds: 1.7 },
+  'inverted-hang': { after: 'chin-hang', seconds: 1.7 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

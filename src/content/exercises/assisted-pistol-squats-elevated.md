@@ -1,6 +1,6 @@
 ---
 name: Assisted Pistol Squats Elevated
 muscles: [quads, glutes, hamstrings]
-equipment: [box]
+equipment: [bench, box]
 sided: true
 ---
