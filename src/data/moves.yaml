@@ -35,16 +35,22 @@
 #          incline-bench: his hands on the hand-bench;
 #          pull-top: his chin over the bar, palms away from him; stand-narrow: his feet together;
 #          one-leg: on his left foot
+#          box-tricep, tall-tricep: arms straight, his hands far forward on the hand-box or the tall-box;
+#          low-pike: hips high, head just off the floor; reverse-plank: face up on his hands and heels;
+#          low-plank: halfway down in a push-up; bench-barbell: on his back on the flat-bench, the
+#          press-bar over his chest; sit-dumbbells: on the sit-bench, dumbbells at his shoulders;
+#          stand-barbell: the barbell on his back; boat-weight: the boat with a dumbbell held by its ends
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
 # gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, back-wall (close behind
 #        him), low-bar (in front of him), back-bar (the same behind him), foot-box (in front, for his
 #        heels), bench (behind him), foot-bench (in front, for his heels), far-bench and decline-bench (further
-#        back, for his toes), stool, box, sit-bench and sit-box (close behind him, to sit down on), hand-box and hand-bench (in front of him, for his hands), pole (in front
+#        back, for his toes), stool, box, sit-bench and sit-box (close behind him, to sit down on), hand-box, tall-box and hand-bench (in front of him, for his hands),
+#        flat-bench (behind him, to lie down on), pole (in front
 #        of him, for one hand), dumbbell (upright at his chest), dumbbell-ends (held by its ends),
 #        dumbbell-upright (in front of his chest, both hands around its upper end),
-#        dumbbells (one in each hand), barbell (on his back), band (tied to a post), weighted-vest
+#        dumbbells (one in each hand), barbell (on his back), press-bar (in both hands), band (tied to a post), weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
 # unwind true when he can't leave halfway, as in a handstand: he goes back to the start first.
 #        The movement must look right backward too. A number when he passes that position more
@@ -1003,3 +1009,54 @@
   from: side-plank
   view: { x: 0.46, y: 0.63, w: 1.95, h: 1.62, turn: -18 }
   still: 0.6
+- id: incline-tricep-extension
+  from: tall-tricep
+  view: { x: 0.04, y: 0.82, w: 1.95, h: 1.9, turn: -32 }
+  gear: tall-box
+  still: 0.95
+- id: incline-tricep-extensions-resistance-band
+  from: box-tricep
+  view: { x: 0.08, y: 0.60, w: 2.15, h: 1.5, turn: -32 }
+  gear: [hand-box, back-band]
+  still: 1.0
+- id: low-pike-hold
+  from: low-pike
+  view: { x: 0.33, y: 0.46, w: 1.5, h: 1.18, turn: -26 }
+  still: 0
+- id: reverse-plank-leans
+  from: reverse-plank
+  view: { x: 0.44, y: 0.42, w: 2.15, h: 1.14, turn: -26 }
+  still: 2.1
+- id: push-up-pumps
+  from: low-plank
+  view: { x: 0.36, y: 0.30, w: 1.95, h: 0.98, turn: -30 }
+  still: 0.42
+- id: shoulder-to-shoulder
+  from: plank
+  view: { x: 0.36, y: 0.34, w: 1.95, h: 1.1, turn: -34 }
+  still: 5.52
+- id: shoulder-to-shoulder-weighted-vest
+  from: plank
+  view: { x: 0.36, y: 0.34, w: 1.95, h: 1.1, turn: -34 }
+  gear: weighted-vest
+  still: 0.48
+- id: bench-press-barbell
+  from: bench-barbell
+  view: { x: 0.95, y: 0.70, w: 2.35, h: 1.76, turn: -58 }
+  gear: [flat-bench, press-bar]
+  still: 0.85
+- id: military-press-sitting-dumbbell
+  from: sit-dumbbells
+  view: { x: 0.50, y: 0.92, w: 1.5, h: 2.0, turn: -44 }
+  gear: [sit-bench, dumbbells]
+  still: 0.72
+- id: squats-barbell
+  from: stand-barbell
+  view: { x: 0.24, y: 0.92, w: 1.9, h: 1.98, turn: -42 }
+  gear: barbell
+  still: 1.3
+- id: boat-hold-dumbbell
+  from: boat-weight
+  view: { x: 0.52, y: 0.42, w: 1.6, h: 1.15, turn: -30 }
+  gear: dumbbell-ends
+  still: 0

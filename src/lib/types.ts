@@ -62,13 +62,14 @@ export const POSE_NAMES = [
   'side-plank', 'incline-plank', 'legs-up', 'flat', 'boat', 'wall-sit-flat', 'decline-plank',
   'hang-wide', 'dip-stand', 'l-sit',
   'low-bar-curl', 'knee-plank', 'incline-bench', 'pull-top', 'stand-narrow', 'one-leg',
+  'box-tricep', 'tall-tricep', 'low-pike', 'reverse-plank', 'low-plank', 'bench-barbell', 'sit-dumbbells', 'stand-barbell', 'boat-weight',
 ] as const;
 export type Pose = (typeof POSE_NAMES)[number];
 
 /** Equipment around him, in his hands or on him (scripts/athlete/gear.ts). */
 export const GEAR_NAMES = [
   'pull-up-bar', 'parallettes', 'dip-bars', 'wall', 'back-wall',
-  'low-bar', 'back-bar', 'bench', 'foot-bench', 'far-bench', 'decline-bench', 'stool', 'box', 'foot-box', 'hand-box', 'hand-bench', 'sit-bench', 'sit-box', 'step-box', 'pole', 'dumbbell', 'dumbbell-ends', 'dumbbell-upright', 'dumbbells', 'barbell', 'band', 'back-band', 'weighted-vest',
+  'low-bar', 'back-bar', 'bench', 'foot-bench', 'far-bench', 'decline-bench', 'stool', 'box', 'foot-box', 'hand-box', 'tall-box', 'hand-bench', 'flat-bench', 'sit-bench', 'sit-box', 'step-box', 'pole', 'dumbbell', 'dumbbell-ends', 'dumbbell-upright', 'dumbbells', 'barbell', 'press-bar', 'band', 'back-band', 'weighted-vest',
 ] as const;
 export type GearName = (typeof GEAR_NAMES)[number];
 

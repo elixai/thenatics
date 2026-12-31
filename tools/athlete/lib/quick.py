@@ -12,6 +12,10 @@ def cyl(a,b,r,n=14):
 def gear(name):
     if name in('dips','to-support','jump-dips','to-dip-stand'): return [cyl((rig.DX-.55,y,rig.DZ),(rig.DX+.55,y,rig.DZ),.019) for y in(-rig.DY,rig.DY)]
     box=lambda x0,x1,h,w=.45,t=None:(lambda P:(P,np.array([[0,1,2],[0,2,3],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]])))(np.array([[x,y,z] for z in(h if t is None else t+0,0 if t is None else h-t) for x,y in((x0,-w),(x1,-w),(x1,w),(x0,w))]) if t is None else np.array([[x,y,z] for z in(h,h-t) for x,y in((x0,-w),(x1,-w),(x1,w),(x0,w))]))
+    if name in('incline-tricep-extension','to-tall-tricep'): return [box(-.75,-.20,rig.TXB['tall']['h'],.38)]
+    if name in('incline-tricep-extensions-resistance-band','to-box-tricep'): return [box(-.895,rig.HB['x'],rig.HB['h'],.38)]
+    if name in('bench-press-barbell','to-bench-barbell'): return [box(.50,1.56,.45,.14,.08)]
+    if name in('military-press-sitting-dumbbell','to-sit-dumbbells'): return [box(.50,.80,.45,.43,.08)]
     if name in('bench-dips','supinated-bench-dips','one-arm-bench-dips','to-bench','to-bench-reversed','to-one-arm-bench'): return [box(rig.BX,rig.BX+.32,rig.BH,.55,.08)]
     if name in('beginner-bench-dips','to-stool'): return [box(rig.BX,rig.BX+.36,rig.SH,.30,.05)]
     if name in('elevated-bench-dips','to-two-benches'): return [box(rig.BX,rig.BX+.32,rig.BH,.55,.08),box(rig.FX-.32,rig.FX,rig.FH,.55,.08)]

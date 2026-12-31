@@ -115,6 +115,23 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   // his feet close together; on his left foot, the other one up behind him
   'stand-narrow': { after: 'stand', seconds: 0.95 },
   'one-leg': { after: 'stand', seconds: 0.9 },
+  // hands on the box or the tall one, arms straight, elbows in
+  'box-tricep': { after: 'stand', seconds: 2.3 },
+  'tall-tricep': { after: 'stand', seconds: 2.3 },
+  // hips high, elbows bent, his head just off the floor
+  'low-pike': { after: 'plank', seconds: 1.7 },
+  // face up on straight arms and heels
+  'reverse-plank': { after: 'seated', seconds: 1.6 },
+  // halfway down in a push-up
+  'low-plank': { after: 'plank', seconds: 0.75 },
+  // on his back on the bench, a barbell over his chest
+  'bench-barbell': { after: 'stand', seconds: 2.1 },
+  // sitting on the bench, a dumbbell at each shoulder
+  'sit-dumbbells': { after: 'stand', seconds: 1.7 },
+  // standing with a barbell on his back
+  'stand-barbell': { after: 'stand', seconds: 1.15 },
+  // the boat with a dumbbell in front of his chest
+  'boat-weight': { after: 'seated', seconds: 1.25 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

@@ -22,7 +22,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
  * His equipment, built from simple shapes and faded in when an exercise needs it.
  * Positions are in meters and match where his hands close and his feet land (BAR, PX, PY, PZ, DX, DY, DZ and WALL in
  * tools/athlete/lib/moves.py; BX, BH, SH, FX, FAR and BOX in moves2.py; LB, RB and BOXX in moves3.py; WX in moves5.py;
- * the split squats in moves6.py stand at the same bench and box; HB in moves11.py; SAT and PO in moves12.py).
+ * the split squats in moves6.py stand at the same bench and box; HB in moves11.py; SAT and PO in moves12.py; TXB in moves19.py).
  */
 export class Gear {
   readonly group = new Group();
@@ -182,6 +182,18 @@ export const footBench = () => benchAt(-0.485);
 export const farBench = () => benchAt(1.08);
 /** Further back still, for push-ups with his hands under his shoulders. */
 export const declineBench = () => benchAt(1.245);
+/** Standing the way he lies on it, from right behind him. */
+export const flatBench = () =>
+  new Gear((add) => {
+    const cushion = material('#242424', 0.6);
+    const steel = material('#3a3a3a', 0.4, 0.5);
+    add(new RoundedBoxGeometry(1.08, 0.085, 0.29, 4, 0.024), cushion, 1.04, 0.4075, 0);
+    add(new BoxGeometry(0.96, 0.05, 0.05), steel, 1.04, 0.34, 0);
+    for (const x of [0.62, 1.46]) {
+      add(new BoxGeometry(0.055, 0.33, 0.055), steel, x, 0.175, 0);
+      add(new BoxGeometry(0.06, 0.03, 0.42), steel, x, 0.015, 0);
+    }
+  });
 /** In front of him, for his hands: as high as the box there. */
 export const handBench = () => benchAt(-0.495, 0.5);
 /** Close behind him, for sitting down on. */
@@ -217,6 +229,16 @@ export const box = () => boxAt(0.935);
 export const footBox = () => boxAt(-1.345);
 /** In front of him, for his hands. */
 export const handBox = () => boxAt(-0.62);
+/** Two boxes on top of each other in front of him, for his hands (TXB in tools/athlete/lib/moves19.py). */
+export const tallBox = () =>
+  new Gear((add) => {
+    const wood = material('#8f8f8f', 0.82);
+    const hole = material('#1c1c1c', 0.9);
+    for (const y of [0, 0.45]) {
+      add(new RoundedBoxGeometry(0.55, 0.448, 0.76, 2, 0.006), wood, -0.475, y + 0.225, 0);
+      for (const s of [-1, 1]) add(new RoundedBoxGeometry(0.12, 0.036, 0.004, 3, 0.0018), hole, -0.475, y + 0.315, s * 0.3795);
+    }
+  });
 /** Close behind him, for sitting down on. */
 export const sitBox = () => boxAt(0.775);
 /** Right in front of his feet, for stepping up. */
@@ -272,9 +294,9 @@ class Pair extends Gear {
 /** One in each hand. */
 export const dumbbells = (left: Object3D, right: Object3D): Gear => new Pair(dumbbell(left, 'left'), dumbbell(right, 'right'));
 
-/** Across the top of his back, seen from the upper spine: BARB in moves6.py. */
-export const barbell = (back: Object3D) => {
-  const gear = new Gear((add) => {
+/** Lying along x, its middle in the middle. */
+const bar = () =>
+  new Gear((add) => {
     const steel = material('#8f8f8f', 0.32, 0.75);
     const rubber = material('#1d1d1d', 0.72);
     const hub = material('#6d6d6d', 0.4, 0.6);
@@ -291,8 +313,26 @@ export const barbell = (back: Object3D) => {
       add(tube(0.034, 0.03), rubber, s * 0.645, 0, 0, 'x');
     }
   });
+
+/** Across the top of his back, seen from the upper spine: BARB in moves6.py. */
+export const barbell = (back: Object3D) => {
+  const gear = bar();
   gear.group.position.set(0, 0.1626, -0.0283);
   back.add(gear.group);
+  return gear;
+};
+
+/** The same bar in both hands: it goes where they go. */
+export const pressBar = (left: Object3D, right: Object3D) => {
+  const gear = bar();
+  const ends = [new Vector3(), new Vector3()];
+  const x = new Vector3(1, 0, 0);
+  gear.follow = () => {
+    left.localToWorld(ends[0].set(...HELD.left.at));
+    right.localToWorld(ends[1].set(...HELD.right.at));
+    gear.group.position.addVectors(ends[0], ends[1]).multiplyScalar(0.5);
+    gear.group.quaternion.setFromUnitVectors(x, ends[1].sub(ends[0]).normalize());
+  };
   return gear;
 };
 
