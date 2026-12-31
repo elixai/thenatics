@@ -22,6 +22,7 @@ def gear(name):
     if name=='assisted-pistol-squats-elevated': return [box(rig.SAT['x'],rig.SAT['x']+.30,rig.SAT['bench'],.55,.08)]
     if name in('decline-push-up','to-decline-plank'): return [box(rig.DB_['x'],rig.DB_['x']+.30,rig.DB_['h'],.55,.08)]
     if name in('box-step-up','box-jumps'): return [box(rig.SB['x']-.55,rig.SB['x'],rig.SB['h'],.38)]
+    if name=='incline-explosive-negative-push-ups': return [box(rig.HB['x']-.30,rig.HB['x'],rig.HB['h'],.56,.08)]
     if 'incline' in name or name=='elevated-diamond-push-ups-feet-raised': return [box(rig.HB['x']-.55,rig.HB['x'],rig.HB['h'],.38)]
     if (name.startswith('elevated-') and 'australian' not in name) or name in('to-box-pike','to-box-plank','to-box-diamond','to-diamond-pike','to-wide-pike'): return [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)]
     if 'split' in name or name in('switching-lunges-dumbbells','to-stand-dumbbells','dumbbell-squats-and-lunge'):
@@ -40,10 +41,11 @@ def gear(name):
     if name in('seated-in-and-out-dumbbell','to-seated-hold'): return [lambda R,H,p: rig.dumbbell(p,cyl)]
     rail=lambda b,h=.85:[cyl((b[0],-h,b[1]),(b[0],h,b[1]),.016)]+[cyl((b[0],y,0),(b[0],y,b[1]+.12),.034) for y in(-h,h)]
     if name in('reverse-australian-pull-ups','to-reverse-bar'): return rail(rig.RB)
+    if name.startswith('bar-curls'): return rail(rig.LB)
     if 'australian' in name or name.startswith(('to-low-bar','to-face')): return rail(rig.LB)+([box(rig.BOXX-.42,rig.BOXX+.13,rig.BOXH,.38)] if 'elevated' in name or name=='to-low-bar-box' else [])
     if 'wall-sit' in name: return [cyl((rig.WX+.02,y,0),(rig.WX+.02,y,1.9),.02) for y in(-.7,-.35,0,.35,.7)]
     if name=='wall-walks' or 'handstand' in name: return [cyl((rig.WALL+.02,y,0),(rig.WALL+.02,y,2.3),.02) for y in(-.6,0,.6)]
-    if name in('jump-pull-ups','hanging-scapula-retractions','to-hang','pull-ups','to-inverted-hang','to-chin-top','hanging-on-the-bar','to-hang-wide','pull-ups-wide-and-shoulder-and-close-grip','jump-negative-pull-ups-wide-shoulder-close') or 'chin-up' in name or 'chin-hang' in name: return [cyl((rig.BAR[0],-.75,rig.BAR[1]),(rig.BAR[0],.75,rig.BAR[1]),.016)]+[cyl((rig.BAR[0],y,0),(rig.BAR[0],y,rig.BAR[1]+.05),.03) for y in(-.75,.75)]
+    if name in('jump-pull-ups','hanging-scapula-retractions','to-hang','pull-ups','to-inverted-hang','to-chin-top','hanging-on-the-bar','to-pull-top','pull-up-hold','to-hang-wide','pull-ups-wide-and-shoulder-and-close-grip','jump-negative-pull-ups-wide-shoulder-close') or 'chin-up' in name or 'chin-hang' in name: return [cyl((rig.BAR[0],-.75,rig.BAR[1]),(rig.BAR[0],.75,rig.BAR[1]),.016)]+[cyl((rig.BAR[0],y,0),(rig.BAR[0],y,rig.BAR[1]+.05),.03) for y in(-.75,.75)]
     if name in('tuck-l-sit-hold','to-tuck-hold'): return [cyl((rig.PX-.24,y,rig.PZ),(rig.PX+.24,y,rig.PZ),.019) for y in(-rig.PY,rig.PY)]
     return []
 def shot(o,G,az,el,cx,cz,h,W,Hh,cy=0):

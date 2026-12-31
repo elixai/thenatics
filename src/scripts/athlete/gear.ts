@@ -162,15 +162,15 @@ export const wall = () => wallAt(1.4, 2.35);
 /** Close behind him, for sitting against. */
 export const backWall = () => wallAt(0.69, 1.9);
 
-/** A flat bench standing across, its middle at x. */
-const benchAt = (x: number) =>
+/** A flat bench standing across, its middle at x, its cushion this high. */
+const benchAt = (x: number, top = 0.45) =>
   new Gear((add) => {
     const cushion = material('#232323', 0.58);
     const steel = material('#161616', 0.42, 0.35);
-    add(new RoundedBoxGeometry(0.3, 0.085, 1.12, 4, 0.022), cushion, x, 0.4075, 0);
-    add(new BoxGeometry(0.05, 0.05, 0.86), steel, x, 0.34, 0);
+    add(new RoundedBoxGeometry(0.3, 0.085, 1.12, 4, 0.022), cushion, x, top - 0.0425, 0);
+    add(new BoxGeometry(0.05, 0.05, 0.86), steel, x, top - 0.11, 0);
     for (const s of [-1, 1]) {
-      add(new BoxGeometry(0.055, 0.33, 0.055), steel, x, 0.175, s * 0.37);
+      add(new BoxGeometry(0.055, top - 0.12, 0.055), steel, x, top / 2 - 0.05, s * 0.37);
       add(new RoundedBoxGeometry(0.4, 0.045, 0.07, 2, 0.01), steel, x, 0.0215, s * 0.37);
     }
   });
@@ -182,6 +182,8 @@ export const footBench = () => benchAt(-0.485);
 export const farBench = () => benchAt(1.08);
 /** Further back still, for push-ups with his hands under his shoulders. */
 export const declineBench = () => benchAt(1.245);
+/** In front of him, for his hands: as high as the box there. */
+export const handBench = () => benchAt(-0.495, 0.5);
 /** Close behind him, for sitting down on. */
 export const sitBench = () => benchAt(0.65);
 

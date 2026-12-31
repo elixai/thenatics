@@ -4,7 +4,7 @@ Mobile-first calisthenics programs: a static Astro + Markdown site with a workou
 full-screen workout player. Progress is stored only on the phone (IndexedDB).
 
 **Status:** all 8 Beginner programs are built: 241 workouts with an overview page and player, and
-399 exercises. The site installs to a phone's home screen and works offline. A 3D athlete performs 176 of
+400 exercises. The site installs to a phone's home screen and works offline. A 3D athlete performs 188 of
 the exercises, which the start page's **Exercises** page lists with a search and filters; the rest show a clip or a
 placeholder until he learns them.
 Live: https://elixai.github.io/thenatics/

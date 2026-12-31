@@ -43,6 +43,7 @@ import {
   footBench,
   footBox,
   Gear,
+  handBench,
   handBox,
   lowBar,
   parallettes,
@@ -105,7 +106,7 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
     used: [
       'low-bar', 'low-bar-wide', 'low-bar-close', 'low-bar-mixed', 'low-bar-one-arm', 'low-bar-box',
       'low-bar-top', 'low-bar-wide-top', 'low-bar-close-top', 'face-pull',
-      'low-bar-chin', 'low-bar-chin-wide', 'low-bar-chin-close', 'low-bar-chin-box',
+      'low-bar-chin', 'low-bar-chin-wide', 'low-bar-chin-close', 'low-bar-chin-box', 'low-bar-curl',
     ],
     waits: ['stand'],
   },
@@ -118,6 +119,7 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   stool: { used: ['stool'], waits: ['stand'] },
   box: { used: ['box-pike', 'diamond-pike', 'wide-pike', 'box-plank', 'box-diamond', 'split-box', 'split-goblet'], waits: ['stand'] },
   'hand-box': { used: ['incline-diamond', 'incline-plank'], waits: ['stand'] },
+  'hand-bench': { used: ['incline-bench'], waits: ['stand'] },
   'sit-bench': { used: [], waits: ['stand', 'stand-guard'] },
   'sit-box': { used: [], waits: ['stand', 'pistol'] },
   'step-box': { used: [], waits: ['stand'] },
@@ -137,7 +139,7 @@ const UNWIND_NEAR = 1.5;
 const exits = (unwind: NonNullable<MoveInfo['unwind']>, duration: number) =>
   Array.isArray(unwind) ? [0, ...unwind, duration] : Array.from({ length: Number(unwind) + 1 }, (_, i) => (i * duration) / Number(unwind));
 /** Hanging from the high bar. */
-const HANGING: Pose[] = ['hang', 'hang-wide', 'chin-hang', 'chin-hang-wide', 'chin-hang-close', 'chin-hang-one-arm', 'inverted-hang', 'chin-top'];
+const HANGING: Pose[] = ['hang', 'hang-wide', 'chin-hang', 'chin-hang-wide', 'chin-hang-close', 'chin-hang-one-arm', 'inverted-hang', 'chin-top', 'pull-top'];
 /** Positions high up: the camera waits until he is down again before it turns to what comes next. */
 const UP_THERE: Pose[] = [...HANGING, 'handstand'];
 const passesTheFloor = (from: Pose, to: Pose) => route(from, to).some((p) => !UP_THERE.includes(p));
@@ -171,6 +173,7 @@ export class Athlete {
     box: box(),
     'foot-box': footBox(),
     'hand-box': handBox(),
+    'hand-bench': handBench(),
     'sit-bench': sitBench(),
     'sit-box': sitBox(),
     'step-box': stepBox(),

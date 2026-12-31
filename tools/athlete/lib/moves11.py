@@ -43,10 +43,10 @@ def _knee():
     """where his knees come down when his toes stay where they are in the plank"""
     if 'kn' not in _L: f,tt=20.,62.; z=-shoe(f,tt,'L')[1]-mo.SINK; x=XP['L']-tip(f,tt,'L'); _L['kn']=(x-np.sqrt(SHIN**2-(z-_kz(0,0))**2),dict(ankle=(x,.095,z),foot=f,toe=tt))
     return _L['kn']
-def _kneel(d,a=None,on=0):
-    """a: how far his shins are up from the floor; on: 1 while his toes still stand on it"""
-    a=62+17*d if a is None else a; K=_knee()[0]; kz=_kz(d,a); top=_straight(.03,GEM['y']); z=top+(.236-top)*d; m=lambda u,v:np.array(u,float)*(1-d)+np.array(v,float)*d
-    p=dict(chest=0,pelvis=0,head=0,clav=(13-16*d,-3*d),pole=tuple(m((1,.14,.03),GEM['fold'])),wrist=(0,GEM['y'],WH),turn=GEM['turn'],palm=(0,-1,0),flat=1,knee=(0,0,-1),yaw=0); x=.03-.12*d
+def _kneel(d,a=None,on=0,h=GEM,low=.236,up=0):
+    """a: how far his shins are up from the floor; on: 1 while his toes still stand on it; h: how his hands stand; low: how high his shoulders are at the bottom; up: how far they are above straight arms"""
+    a=62+17*d if a is None else a; K=_knee()[0]; kz=_kz(d,a); top=_straight(.03,h['y']); z=top+(low-top)*d+up; m=lambda u,v:np.array(u,float)*(1-d)+np.array(v,float)*d
+    p=dict(chest=0,pelvis=0,head=0,clav=(13-16*d,-3*d),pole=tuple(m((1,.14,.03),h['fold'])),wrist=(0,h['y'],WH),turn=h['turn'],palm=(0,-1,0),flat=1,knee=(0,0,-1),yaw=0); x=.03-.12*d
     p['ankle']=lambda hp,L,s:(np.array([K+SHIN*np.cos(np.radians(a)),(-1 if s=='L' else 1)*(.095-.020*np.clip(a/62,0,1)),kz+SHIN*np.sin(np.radians(a))]),(-a-25)*(1-on)+_knee()[1]['foot']*on,(-a-18)*(1-on)+_knee()[1]['toe']*on)
     for _ in range(7):          # his knees stay where they are, so his shoulders go forward as he goes down
         c=np.degrees(np.arctan2(z-kz,K-x)); p.update(S=(x,z),chest=c+1-4*d,pelvis=c-3-1*d,head=c+5+11*d); H=solve2(p)[1]; h=(H['upperleg01.L']+H['upperleg01.R'])/2; e=np.hypot(h[0]-K,h[2]-kz)-.4215; x+=e/np.cos(np.radians(c))
@@ -111,9 +111,13 @@ def _handmove(a,b,X=None,base=0,wide=.095,D=.95):
     return f
 to_gem=_handmove(lambda:pushup(0),lambda:_press('floor',0)); to_gem_box=_handmove(_boxplank,lambda:_press('box',0),TOE,BOX['h'],.100)
 def to_gem_low(t,D=.95): return _press('floor',seg(t,.03,.92)*.955)
-def to_gem_knees(t,D=1.1):
-    if 'gk' not in _L: a=key(_press('floor',0)); _L['gk']=(a,key(_kneel(0,_flat(),1)))
-    a,m=_L['gk']; return lerp(a,m,seg(t,.04,.60)) if t<.54 else _kneel(0,_flat()+(62-_flat())*seg(t,.52,1.09),1-seg(t,.50,.92))
+def _toknees(n,h):
+    """from the plank his knees come down, then his feet up"""
+    def f(t):
+        if n not in _L: a=key(_press('floor',0,h)); _L[n]=(a,key(_kneel(0,_flat(),1,h)))
+        a,m=_L[n]; return lerp(a,m,seg(t,.04,.60)) if t<.54 else _kneel(0,_flat()+(62-_flat())*seg(t,.52,1.09),1-seg(t,.50,.92),h)
+    return f
+to_gem_knees=_toknees('gk',GEM)
 def _toincline(n,h,y):
     """from standing he puts his hands on the box and walks his feet back; h: how his hands stand, y: how far apart they are on the way down"""
     def f(t):

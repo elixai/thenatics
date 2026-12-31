@@ -19,18 +19,23 @@ def bonepose(name,p,R,H):
         for b in B:
             if b.startswith('finger'): H[b]=H[b]+np.array([0,0,off[po.ix[b]]])
     return R,H
-def tracks():
+def tracks(only=()):
+    """only: the movements that changed or are new; the others are taken from the last time"""
+    want=[n for n in rig.CLIPS if n in only] if only else list(rig.CLIPS); lost=set(only)-set(want)
+    if lost: sys.exit('no such movement: '+', '.join(sorted(lost)))
+    if only and not os.path.exists('clips.pkl'): sys.exit('build all movements once first')
 # ---- bone tracks of every clip
-    FAST={'diamond-to-regular-push-ups','diamond-to-regular-push-up-weighted-vest','diamond-to-regular-push-ups-across','diamond-to-regular-push-up-across-weighted-vest','squat-lunge','squat-lunge-dumbbells','squat-lunge-weighted-vest','elevated-pike-shoulder-taps','elevated-pike-shoulder-taps-weighted-vest','handstand-shoulder-tap','handstand-shoulder-taps-weighted-vest','shoulder-taps','pike-shoulder-taps','switching-lunges','switching-lunges-dumbbells','switching-lunges-weighted-vest','russian-twist','russian-twists-weighted-vest','russian-twists-resistance-band','explosive-australian-pull-ups','explosive-australian-pull-ups-open-and-closed','plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
+    FAST={'explosive-knee-push-ups','incline-explosive-push-ups','incline-explosive-negative-push-ups','diamond-to-regular-push-ups','diamond-to-regular-push-up-weighted-vest','diamond-to-regular-push-ups-across','diamond-to-regular-push-up-across-weighted-vest','squat-lunge','squat-lunge-dumbbells','squat-lunge-weighted-vest','elevated-pike-shoulder-taps','elevated-pike-shoulder-taps-weighted-vest','handstand-shoulder-tap','handstand-shoulder-taps-weighted-vest','shoulder-taps','pike-shoulder-taps','switching-lunges','switching-lunges-dumbbells','switching-lunges-weighted-vest','russian-twist','russian-twists-weighted-vest','russian-twists-resistance-band','explosive-australian-pull-ups','explosive-australian-pull-ups-open-and-closed','plank-in-and-outs','plank-in-and-out-and-open-and-closed','switching-mountain-climbers','to-hang','burpees','butt-kicks','high-knee-taps','jumping-jacks','mountain-climbers','half-burpees','jump-squats','jump-pull-ups'}      # recorded at 30 frames per second instead of 24
     global track
     def track(n):
         f,d=rig.CLIPS[n]; N=int(round(d*(30 if n in FAST else 24))); fr=[]
         for i in range(N+1):
             t=min(i*d/N,d-1e-6) if n.startswith('to-') else (i%N)*d/N; p=f(t); R,H=bonepose(n,p,*rig.solve2(p)); fr.append((np.stack([R[b] for b in B]),np.stack([H[b] for b in B])))
         return dict(d=d,R=np.stack([x[0] for x in fr]),H=np.stack([x[1] for x in fr]))
-    with multiprocessing.get_context('fork').Pool() as pool: CL=dict(zip(rig.CLIPS,pool.map(track,rig.CLIPS,chunksize=1)))          # one movement per processor
+    with multiprocessing.get_context('fork').Pool() as pool: CL=dict(zip(want,pool.map(track,want,chunksize=1)))          # one movement per processor
+    if only: new,old=CL,pickle.load(open('clips.pkl','rb')); CL={n:new.get(n) or old[n] for n in rig.CLIPS if n in new or n in old}
     pickle.dump(CL,open('clips.pkl','wb')); print({k:v['R'].shape for k,v in CL.items()})
-if sys.argv[1:]==['moves']: tracks(); sys.exit()          # his body and clothes stay as they are
+if sys.argv[1:2]==['moves']: tracks(sys.argv[2:]); sys.exit()          # his body and clothes stay as they are
 # sample poses
 COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8,'switching-mountain-climbers':10,'bicycles':16,'hanging-scapula-retractions':5,'to-lying':14,'to-hang':8,'burpees':20,'butt-kicks':10,'high-knee-taps':10,'stand':2,'squats':12,'push-ups':10,'90-degree-hold-toe-taps':12,'to-plank':14,'jumping-jacks':12,'mountain-climbers':12,'plank-knees-to-elbow':12,'half-burpees':16,'low-plank-to-high-plank':12,'jump-squats':9,'jump-pull-ups':15,'pike-push-up':6,'tuck-l-sit-hold':1,'to-forearm-plank':3,'to-pike':4,'to-tuck-hold':10,
        'plank-in-and-outs':8,'plank-in-and-out-and-open-and-closed':8,'seated-in-and-outs':6,'seated-in-and-out-dumbbell':3,'seated-in-and-outs-resistance-band':3,'seated-in-and-outs-weighted-vest':0,'beginner-bench-dips':2,'bench-dips':4,'supinated-bench-dips':4,'elevated-bench-dips':4,'one-arm-bench-dips':4,'elevated-bench-dip-lean-hold':1,
@@ -54,6 +59,8 @@ COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8
        'jump-chin-ups':5,'jumping-close-grip-chin-ups':2,'jumping-wide-chin-ups':2,'jump-negative-chin-ups':0,'jump-negative-chin-ups-weighted-vest':0,'jump-negative-chin-ups-wide-shoulder-close':0,
        'plank-open-and-closed-weighted-vest':0,'high-plank-jacks':0,'lunges':4,'decline-push-up':2,'to-decline-plank':3,'hanging-leg-raises':4,'jump-negative-pull-ups':0,'broad-jumps':7,
     'to-hang-wide':2,'pull-ups-wide-and-shoulder-and-close-grip':5,'jump-negative-pull-ups-wide-shoulder-close':4,'to-dip-stand':3,'jump-dips':5,'l-sit-hold':1,'to-l-sit':3,'box-jumps':8,'calf-raises':3,
+    'to-low-bar-curl':3,'to-incline-bench':0,'bar-curls':4,'bar-curls-weighted-vest':0,'bar-curls-beginner':4,'to-knee-plank':2,'explosive-knee-push-ups':5,'incline-explosive-push-ups':5,'incline-explosive-negative-push-ups':0,'to-pull-top':2,'pull-up-hold':0,'plank-hold':0,
+    'to-stand-narrow':2,'narrow-squats':4,'goblet-squat-dumbbell':4,'to-one-leg':2,'single-leg-calf-raises':2,'side-plank-hip-raises':4,
        'handstand-hold-against-the-wall':0,'leg-raises':4,'leg-flutters':2,'to-flat':3,'boat-hold':1,'to-boat':2,'hanging-knee-raises':5,'wall-sit':0,'to-wall-sit-flat':0,
        'wall-sit-calf-raises':2,'plank-open-and-closed':2,'toe-touches':4,'to-legs-up':4,'box-step-up':8,
        'plank-side-hold':3,'to-side-plank':7,'incline-push-ups':3,'to-incline-plank':0,

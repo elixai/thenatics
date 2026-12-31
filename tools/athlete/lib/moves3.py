@@ -12,12 +12,13 @@ def _mix(a,b,u,lift=0):
     if np.dot(a['hn'],b['hn'])<-.5: q['hn']=np.array(a['hn'])*np.cos(np.pi*u)+np.array([0,-1.,0])*np.sin(np.pi*u)          # the palm turns over by way of facing the other hand
     for k in('hf','hn'): q[k]=q[k]/max(np.linalg.norm(q[k]),1e-6)
     return {k:(float(v) if np.ndim(v)==0 else v) for k,v in q.items()}
-def _row(th,hands,phi=0,feet=.105,x=HEEL,z=0,out=.55,chest=0,head=4,clav=None,d=0,twist=0):
+def _row(th,hands,phi=0,feet=.105,x=HEEL,z=0,out=.55,chest=0,head=4,clav=None,d=0,twist=0,pole=None):
     """Straight from the heels to the head, leaning back at th degrees above the floor, phi to his left.
     hands: for each side a function of (pose, joints, elevation of that forearm) that says where the hand is. d=0 arms long, d=1 pulled up."""
     c=180-th; ft=heel(172-th,x,feet,z,yaw=6,knee=(-.4,.05,1)); an=np.array(ft['ankle']); r=np.radians(th); f=np.radians(phi); m=lambda a,b:a+(b-a)*d
     p=dict(pelvis=c+m(1.5,2.5),chest=c-m(1,5)-chest,head=c+head,rollp=.35*phi,rollc=phi,rollh=.55*phi,clav=clav or (m(11,-10),m(5,-4)),pole=(1,out,-1),palm=(0,-1,0),turn=14,flat=0,rel=0,**ft)
     n=np.array([np.sin(r),out,-np.cos(r)]); p['pole']=(n[0]*.9-.35*np.cos(r),out,n[2]*.9-.35*np.sin(r))          # elbows go behind him, down along his sides
+    if pole is not None: p['pole']=pole
     def put(D): p['hip']=(an[0]+D*np.cos(r),an[2]+D*np.sin(r)*np.cos(f*.8)); p['y']=-D*np.sin(r)*np.sin(f*.8)
     el={'L':m(20,48),'R':m(20,48)}; D=.866; put(D)
     for s in 'LR': p[s]=hands[s](p,None,el[s])

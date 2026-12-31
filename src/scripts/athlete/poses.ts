@@ -104,6 +104,17 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'dip-stand': { after: 'stand', seconds: 0.9 },
   // on flat hands beside his hips, straight legs out in front, off the floor
   'l-sit': { after: 'seated', seconds: 1.4 },
+  // the low bar with his palms from below, his heels further out
+  'low-bar-curl': { after: 'low-bar-chin', seconds: 1.1 },
+  // on his knees, hands as in the high plank, feet up behind him
+  'knee-plank': { after: 'plank', seconds: 1.1 },
+  // a high plank with his hands on the bench
+  'incline-bench': { after: 'stand', seconds: 2.3 },
+  // his chin over the high bar, palms away from him
+  'pull-top': { after: 'hang', seconds: 0.95 },
+  // his feet close together; on his left foot, the other one up behind him
+  'stand-narrow': { after: 'stand', seconds: 0.95 },
+  'one-leg': { after: 'stand', seconds: 0.9 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

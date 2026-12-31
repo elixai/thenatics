@@ -30,14 +30,18 @@
 #          floor; boat: on his seat, body and legs a V; wall-sit-flat: heels down;
 #          decline-plank: his toes on the decline-bench
 #          hang-wide: from the bar, his hands far apart; dip-stand: on his feet between the dip bars,
-#          holding them; l-sit: on flat hands, straight legs in front of him, off the floor
+#          holding them; l-sit: on flat hands, straight legs in front of him, off the floor;
+#          low-bar-curl: as low-bar-chin, his heels further out; knee-plank: on his knees, feet up;
+#          incline-bench: his hands on the hand-bench;
+#          pull-top: his chin over the bar, palms away from him; stand-narrow: his feet together;
+#          one-leg: on his left foot
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
 # gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, back-wall (close behind
 #        him), low-bar (in front of him), back-bar (the same behind him), foot-box (in front, for his
 #        heels), bench (behind him), foot-bench (in front, for his heels), far-bench and decline-bench (further
-#        back, for his toes), stool, box, sit-bench and sit-box (close behind him, to sit down on), pole (in front
+#        back, for his toes), stool, box, sit-bench and sit-box (close behind him, to sit down on), hand-box and hand-bench (in front of him, for his hands), pole (in front
 #        of him, for one hand), dumbbell (upright at his chest), dumbbell-ends (held by its ends),
 #        dumbbell-upright (in front of his chest, both hands around its upper end),
 #        dumbbells (one in each hand), barbell (on his back), band (tied to a post), weighted-vest
@@ -944,3 +948,58 @@
   from: stand
   view: { x: 0.26, y: 0.93, w: 1.15, h: 2.08, turn: -38 }
   still: 0.7
+- id: bar-curls
+  from: low-bar-curl
+  view: { x: -0.32, y: 0.62, w: 2.3, h: 1.76, turn: -42 }
+  gear: low-bar
+  still: 1.0
+- id: bar-curls-weighted-vest
+  from: low-bar-curl
+  view: { x: -0.32, y: 0.62, w: 2.3, h: 1.76, turn: -42 }
+  gear: [low-bar, weighted-vest]
+  still: 0.9
+- id: bar-curls-beginner
+  from: low-bar-chin
+  view: { x: -0.08, y: 0.72, w: 1.9, h: 1.92, turn: -46 }
+  gear: low-bar
+  still: 0.5
+- id: explosive-knee-push-ups
+  from: knee-plank
+  view: { x: 0.36, y: 0.42, w: 1.75, h: 1.22, turn: -30 }
+  still: 1.18
+- id: incline-explosive-push-ups
+  from: incline-plank
+  view: { x: -0.04, y: 0.68, w: 2.1, h: 1.84, turn: -30 }
+  gear: hand-box
+  still: 1.24
+- id: incline-explosive-negative-push-ups
+  from: incline-bench
+  view: { x: -0.04, y: 0.68, w: 2.1, h: 1.84, turn: -30 }
+  gear: hand-bench
+  still: 2.1
+- id: pull-up-hold
+  from: pull-top
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: pull-up-bar
+  still: 0
+- id: plank-hold
+  from: forearm-plank
+  view: { x: 0.36, y: 0.27, w: 2.0, h: 0.95, turn: -32 }
+  still: 0
+- id: single-leg-calf-raises
+  from: one-leg
+  view: { x: 0.30, y: 0.93, w: 1.15, h: 2.08, turn: -30 }
+  still: 0.7
+- id: narrow-squats
+  from: stand-narrow
+  view: { x: 0.10, y: 0.88, w: 1.4, h: 1.98, turn: -46 }
+  still: 1.08
+- id: goblet-squat-dumbbell
+  from: stand-goblet
+  view: { x: 0.22, y: 0.88, w: 1.35, h: 1.98, turn: -48 }
+  gear: dumbbell-upright
+  still: 1.2
+- id: side-plank-hip-raises
+  from: side-plank
+  view: { x: 0.46, y: 0.63, w: 1.95, h: 1.62, turn: -18 }
+  still: 0.6
