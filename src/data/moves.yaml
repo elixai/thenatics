@@ -1034,12 +1034,12 @@
 - id: shoulder-to-shoulder
   from: plank
   view: { x: 0.36, y: 0.34, w: 1.95, h: 1.1, turn: -34 }
-  still: 5.52
+  still: 7.22
 - id: shoulder-to-shoulder-weighted-vest
   from: plank
   view: { x: 0.36, y: 0.34, w: 1.95, h: 1.1, turn: -34 }
   gear: weighted-vest
-  still: 0.48
+  still: 8.24
 - id: bench-press-barbell
   from: bench-barbell
   view: { x: 0.95, y: 0.70, w: 2.35, h: 1.76, turn: -58 }

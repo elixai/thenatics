@@ -63,36 +63,43 @@ def pumps(t):
 def to_pumps(t,D=.75):
     if 'topump' not in _L: _L['topump']=key(pushup(0))
     q=key(_pump(PUMP['hi'][0]*seg(t,.05,D-.05))); return lerp(_L['topump'],q,seg(t,0,.25))
-# ------- shoulder to shoulder: six taps on the other shoulder, then four times one hand to the other knee
-TAPS['toknee']=dict(TAPS['plank'],T=1.70,k=(.29,.05,.29)); TAPS['toknee-vest']=dict(TAPS['plank'],T=1.94,k=(.33,.06,.33)); BASES['toknee']=BASES['toknee-vest']=BASES['plank']
-KNEE=dict(up=9.,hip=15.,at=(-.035,.030,.050),to=(.36,.035,-.150))          # how his chest and hips tip up; where his wrist is, from the middle of his knee; where the knee comes to, from the hip
-def _driven(kind,w,v):
+# ------- shoulder to shoulder: ten taps, left and right in turn, each round lower down: the other shoulder, chest, waist, bent knee and toe
+TAPS['ten']=dict(TAPS['plank'],T=1.70,k=(.29,.05,.29)); TAPS['ten-vest']=dict(TAPS['plank'],T=1.94,k=(.33,.06,.33)); BASES['ten']=BASES['ten-vest']=BASES['plank']
+# where the wrist goes, as in TAPS: from the joint of the other shoulder, in front of it, toward the middle, up
+SPOTS=dict(shoulder=dict(turns=(0,.9,0,1),rise=.75),chest=dict(turns=(0,.9,0,1),rise=.65,at=(.127,.215,-.055),hf=(-.02,.97,.22),hn=(1.,.05,.02),thumb=40,pole=(-.55,-.80,-.35)),waist=dict(turns=(0,.7,0,1),rise=.55,at=(.108,.140,-.350),hf=(.24,.94,-.22),hn=(.97,.10,.10),thumb=40,pole=(-.35,-.90,-.10)))
+# the last two, with the leg bent under him. up, hip: how his chest and hips tip up; back: his shoulders go back; yaw: his hips turn with the leg; to: where the knee comes to, from the hip (ahead, toward the middle, down)
+# shin: how far its foot is above level with the knee; foot, toe: their angles; at: the wrist, from the knee or the toe joint; hf, hn: where fingers and palm point; k: seconds to go there, stay and come back
+LEGS=dict(knee=dict(turns=(0,.9,0,1),up=9.,hip=15.,back=.070,yaw=0,to=(None,.035,.385),shin=12,foot=-22,toe=-14,joint='lowerleg01.',at=(-.083,.052,.044),hf=(.27,-.60,-.75),hn=(.92,.05,.40),fist=.05,k=(.29,.05,.29)),
+    toe=dict(turns=(0,.9,0,1),up=12.,hip=22.,back=.105,yaw=12,to=(.365,.075,.225),shin=-1,foot=24,toe=16,joint='toe2-1.',at=(-.112,-.004,.050),hf=(.50,0,-.86),hn=(.86,0,.50),fist=.02,k=(.34,.05,.34)))
+def _driven(kind,w,v,K,s=None,yw=0):
     """as _leaning, his hips up by v, his shoulders back just as far as the leg he stands on allows"""
     if v<=0: return _leaning(kind,w)
-    G=TAPS[kind]; q0=_leaning(kind,w); b,e,S,_=_L['tp-'+kind]; s='R' if w>=0 else 'L'; p={**b,'L':dict(b.get('L',{})),'R':dict(b.get('R',{}))}; p.update(y=G['y']*w,rollc=G['roll'][0]*w,rollp=G['roll'][1]*w,S=S.copy()); p['chest']=p['chest']-KNEE['up']*v; p['pelvis']=p['pelvis']-KNEE['hip']*v; p['head']=p['head']-4*v; p['S'][0]+=.070*v
+    G=TAPS[kind]; q0=_leaning(kind,w); b,e,S,_=_L['tp-'+kind]; z='R' if w>=0 else 'L'; p={**b,'L':dict(b.get('L',{})),'R':dict(b.get('R',{}))}; p.update(y=G['y']*w,rollc=G['roll'][0]*w,rollp=G['roll'][1]*w,S=S.copy(),yawp=yw); p['chest']=p['chest']-K['up']*v; p['pelvis']=p['pelvis']-K['hip']*v; p['head']=p['head']-4*v; p['S'][0]+=K['back']*v
     for _ in range(6):
-        H=solve2(p)[1]; d=H['upperarm01.'+s]-H['wrist.'+s]; n=np.linalg.norm(d); p['S'][1]+=(e[s]-n)/max(d[2]/n,.5)
+        H=solve2(p)[1]; d=H['upperarm01.'+z]-H['wrist.'+z]; n=np.linalg.norm(d); p['S'][1]+=(e[z]-n)/max(d[2]/n,.5)
     return key(p)
-def _toknee(q,s,a,base):
-    """hand s goes to the knee of the other leg, which comes in under him to meet it"""
+def _tolow(q,s,a,K):
+    """hand s goes to the knee or the toe of the other leg, which comes in under him to meet it"""
     if a<=0: return q
-    o='R' if s=='L' else 'L'; sd=-1 if s=='L' else 1; R,H=solve2(q); h=H['upperleg01.'+o]; g=seg(a,0,1); f,i,z=KNEE['to']; dz=min(h[2]-.150,.385); K=h+np.array([-np.sqrt(.4215**2-i**2-dz**2),sd*i,-dz]); A0=np.array(q[o]['ankle'],float)*[1,-sd,1]
-    An=K+.4469*np.array([np.cos(np.radians(12)),-sd*.05,np.sin(np.radians(12))]); an=A0+(An-A0)*g+np.array([0,0,.035])*np.sin(np.pi*g); k=_own(q,o)
-    q[o]={**q[o],'ankle':_world(an,o),'foot':float(k['foot'])*(1-g)-22*g-14*np.sin(np.pi*g)*(1-.5*g),'toe':float(k['toe'])*(1-min(1,1.5*g))-14*min(1,1.5*g),'knee':(-1.6*g,.10*g,-1)}
-    H=solve2(q)[1]; kn=H['lowerleg01.'+o]; W0=H['wrist.'+s]; x,y,z=KNEE['at']; T=kn+np.array([x,sd*y,z]); sh=H['upperarm01.'+s]; v=T-sh; n=np.linalg.norm(v)
-    if n>.515: T=sh+v*.515/n
-    e=seg(a,.05,.85); w=W0+(T-W0)*np.array([a**1.1,a**1.2,a**.75])+np.array([0,0,.030])*np.sin(np.pi*a); fa=(T-sh)/np.linalg.norm(T-sh); hf=fa+np.array([.10,-sd*.35,-.35]); hf/=np.linalg.norm(hf); hn=np.array([.92,-sd*.05,.38]); hn-=hf*(hn@hf); hn/=np.linalg.norm(hn); m={**q,**q[s]}
-    q[s]={**q[s],'wrist':_world(w,s),'rel':0,'flat':1-seg(a,.04,.50),'hx':seg(a,.10,.88),'hf':_world(hf,s),'hn':_world(hn,s),'fist':.12*seg(a,.1,.6),'thumb':20*seg(a,.4,.9),'grip':0,'pole':tuple(np.array(m['pole'],float)*(1-e)+np.array([.3,.8,.2])*e),'palm':(0,-1,0),'clav':tuple(np.array(m['clav'],float)*(1-e)+np.array([10,-3])*e)}
+    o='R' if s=='L' else 'L'; sd=-1 if s=='L' else 1; R,H=solve2(q); h=H['upperleg01.'+o]; g=seg(a,0,1); f,i,z=K['to']; dz=min(h[2]-.150,z); fx=np.sqrt(.4215**2-i**2-dz**2); kn=h+np.array([-fx,sd*i,-dz]); A0=np.array(q[o]['ankle'],float)*[1,-sd,1]; c=np.radians(K['shin'])
+    An=kn+.4469*np.array([np.cos(c),-sd*.05,np.sin(c)]); an=A0+(An-A0)*g+np.array([0,0,.035])*np.sin(np.pi*g); k=_own(q,o)
+    q[o]={**q[o],'ankle':_world(an,o),'foot':float(k['foot'])*(1-g)+K['foot']*g-14*np.sin(np.pi*g)*(1-.5*g),'toe':float(k['toe'])*(1-min(1,1.5*g))+K['toe']*min(1,1.5*g),'knee':(-1.6*g,.10*g,-1)}
+    H=solve2(q)[1]; J=H[K['joint']+o]; W0=H['wrist.'+s]; x,y,z=K['at']; T=J+np.array([x,sd*y,z]); sh=H['upperarm01.'+s]; v=T-sh; n=np.linalg.norm(v)
+    if n>.518: T=sh+v*.518/n
+    e=seg(a,.05,.85); w=W0+(T-W0)*np.array([a**1.1,a**1.2,a**K.get('rise',.75)])+np.array([0,0,.030])*np.sin(np.pi*a); hf=np.array(K['hf'])*[1,sd,1]; hf/=np.linalg.norm(hf); hn=np.array(K['hn'])*[1,sd,1]; hn=hn-hf*(hn@hf); hn/=np.linalg.norm(hn); m={**q,**q[s]}
+    q[s]={**q[s],'wrist':_world(w,s),'rel':0,'flat':1-seg(a,.04,.50),'hx':seg(a,.10,.88),**_turning(K,a),'hf':_world(hf,s),'hn':_world(hn,s),'fist':K.get('fist',.12)*seg(a,.1,.6),'thumb':20*seg(a,.4,.9),'grip':0,'pole':tuple(np.array(m['pole'],float)*(1-e)+np.array([.3,.8,.2])*e),'palm':(0,-1,0),'clav':tuple(np.array(m['clav'],float)*(1-e)+np.array([10,-3 if K['joint'][0]=='l' else -9])*e)}
     return q
-def _shouldertoknee(kind):
-    G=TAPS[kind]; h=G['T']/2; up,on,dn=G['k']; r=(h-up-on-dn)/2
+TENVEST=dict(chest=dict(at=(.134,.215,-.055)))          # the same spots with the vest on: a little farther out
+def _tentaps(kind):
+    G=TAPS[kind]; h=G['T']/2; slow=h/.85; vest={k:{**v,**TENVEST.get(k,{})} for k,v in SPOTS.items()} if 'vest' in kind else SPOTS
     def f(t):
-        t=t%(10*h); i=int(t/h); u=t-i*h; s='L' if i%2==0 else 'R'; k='tw-'+kind
+        t=t%(10*h); i=min(int(t/h),9); u=t-i*h; s='L' if i%2==0 else 'R'; k='tw-'+kind; n=('shoulder','chest','waist','knee','toe')[i//2]
         if k not in _L: _tapping(kind)(0)
-        w=float(_L[k](t%G['T'])); a=seg(u,r,r+up)-seg(u,r+up+on,h-r)
-        if i<6: return _reach(_leaning(kind,w),G,s,a)
-        v=.25*seg(t,5.95*h,6.3*h)*(1-seg(t,9.55*h,9.98*h)); j=t-(6+int((t-6*h)/h))*h; v=v+(1-v)*(seg(j,.03,r+up)-seg(j,r+up+on,h-.03)); return _toknee(_driven(kind,w,v),s,a,None)
+        w=float(_L[k](t%G['T'])); up,on,dn=[x*slow for x in LEGS[n]['k']] if i>5 else G['k']; r=(h-up-on-dn)/2; a=seg(u,r,r+up)-seg(u,r+up+on,h-r)
+        if i<6: return _reach(_leaning(kind,w),{**G,**vest[n]},s,a)
+        K=LEGS[n]; v=.25*seg(t,5.95*h,6.3*h)*(1-seg(t,9.55*h,9.98*h)); d=seg(u,.03,r+up)-seg(u,r+up+on,h-.03); return _tolow(_driven(kind,w,v+(1-v)*d,K,s,K['yaw']*d*(1 if s=='L' else -1)),s,a,K)
     return f
+
 # ------- on his back on the bench, a barbell over his chest
 BPR=dict(hip=(.665,.546),pel=181,chest=176.5,head=171,y=.370,e=107,top=(.012,.560),low=(-.105,.158),P=2.9,k=(.16,1.30,1.44,2.66))          # top, low: the bar, from the middle between his shoulders: toward his head, and up
 def _bpbody(): f=ball(90,90); f['knee']=(-1,.36,.9); return dict(hip=BPR['hip'],pelvis=BPR['pel'],chest=BPR['chest'],head=BPR['head'],clav=(-6,-2),rollc=0,rollp=0,palm=(0,-1,0),turn=14,flat=0,rel=0,wrist=(1.1,.36,1.),pole=(-.55,.85,-1),**f)
@@ -141,6 +148,6 @@ def _toboatweight():
     st=key(_sitting()); T=key(_tidy(_boatweight())); m=key(_seat(112,110,97,(1,3),_shins(56,74,28,.090),dict(wrist=(.690,.320,.330),flat=0,palm=(0,-1,0),turn=14,rel=0,pole=(.6,.7,-.6),hx=.8,hf=(-.8,-.2,-.1),hn=(0,-.7,-.5),fist=.10),_sz(56))); return Keys([0,.06,.52,1.14,1.25],[st,st,m,T,T])
 MOVES.update({'to-box-tricep':(_once('totxb',lambda:_towardbox('box')),2.3),'to-tall-tricep':(_once('totxt',lambda:_towardbox('tall')),2.3),'incline-tricep-extension':(_txreps('tall',(.10,.92,1.04,1.80)),1.9),'incline-tricep-extensions-resistance-band':(_txreps('box',(.12,.98,1.10,1.88)),2.0),
        'to-low-pike':(_once('tolpk',_tolowpike),1.7),'low-pike-hold':(low_pike,4.0),'to-reverse-plank':(_once('torpl',_toreverse),1.6),'reverse-plank-leans':(reverse_leans,RPL['P']),'to-low-plank':(to_pumps,.75),'push-up-pumps':(pumps,PUMP['P']),
-       'shoulder-to-shoulder':(_shouldertoknee('toknee'),5*TAPS['toknee']['T']),'shoulder-to-shoulder-weighted-vest':(_shouldertoknee('toknee-vest'),5*TAPS['toknee-vest']['T']),
+       'shoulder-to-shoulder':(_tentaps('ten'),5*TAPS['ten']['T']),'shoulder-to-shoulder-weighted-vest':(_tentaps('ten-vest'),5*TAPS['ten-vest']['T']),
        'to-bench-barbell':(_once('tobp',_liesback),2.1),'bench-press-barbell':(bench_press,BPR['P']),'to-sit-dumbbells':(_once('tomp',_sitwith),1.7),'military-press-sitting-dumbbell':(overhead,MP['P']),
        'to-stand-barbell':(_once('tosqb',_underbar),1.15),'squats-barbell':(bar_squat,SQB['P']),'to-boat-weight':(_once('tobdb',_toboatweight),1.25),'boat-hold-dumbbell':(boat_weight,4.0)})

@@ -59,7 +59,7 @@ bash tools/athlete/build.sh setup
    | Back against a wall | `_wsit()`; `up` is how high his heels are (90: flat) |
    | One foot behind him on a bench or box | `_split()` with a line in `SPLIT` (lean, depth, back foot) and one in `HOLD` (what his hands do) |
    | Jumping from one lunge into the other | `_switch()` with a line in `SWITCH` (tempo, lean, depth) and one in `ARMS` |
-   | Touching a shoulder with one hand while the other holds him | `_tapping()` with a line in `TAPS` (tempo, lean, where the palm lands) and one in `BASES` |
+   | Touching a shoulder with one hand while the other holds him | `_tapping()` with a line in `TAPS` (tempo, lean, where the palm lands) and one in `BASES`; for taps lower down, to his knee and toe, `_tentaps()` with `SPOTS` and `LEGS` |
    | Stepping out to one side and sitting down over that foot | `_sides()` with a line in `SIDE_` (tempo, how far, how deep) and the order of the sides |
    | Hopping between a squat and a lunge | `_squatlunge()` with a line in `HOPS` (tempo, how wide his feet land) |
    | Left and right alternating | write one half and `flip()` it, as in `low_high()` |

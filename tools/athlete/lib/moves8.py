@@ -28,14 +28,18 @@ def _leaning(kind,w):
             H=solve2(p)[1]; v=H['upperarm01.'+s]-H['wrist.'+s]; d=np.linalg.norm(v); p['S'][1]+=(e[s]-d)/max(v[2]/d,.5)
             if kind=='pike': h=H['upperleg01.L'][2]+H['upperleg01.R'][2]; g=np.degrees((h-hz)/2/.31); p['chest']+=g; p['pelvis']+=g          # and his straight legs still reach the floor
     return key(p)
+def _turning(G,a):
+    """turns=(from, to, from, to): when his hand leaves the floor's plane and when it takes the direction of the tap, as parts of the way"""
+    if 'turns' not in G: return {}
+    b,c,d,e=G['turns']; r=lambda x,y:float(np.clip((a-x)/(y-x),0,1)); return dict(flat=1-r(b,c),hx=r(d,e))
 def _reach(q,G,s,a):
     """hand s on its way to the other shoulder: a=0 on the floor, a=1 there"""
     if a<=0: return q
     R,H=solve2(q); C=_carried(R); sd=-1 if s=='L' else 1; o='R' if s=='L' else 'L'; m={**q,**q.get(s,{})}; to=lambda v:C@np.array([v[0],-sd*v[1],v[2]],float); f,i,u=G['at']
-    T=H['upperarm01.'+o]+C@np.array([-f,sd*i,u]); F=H['wrist.'+s]; g=np.array([a**1.25,a**1.25,a**.90])
+    T=H['upperarm01.'+o]+C@np.array([-f,sd*i,u]); F=H['wrist.'+s]; g=np.array([a**1.25,a**1.25,a**G.get('rise',.90)])
     e=seg(a,0,.75); pole=np.array([m['pole'][0],sd*m['pole'][1],m['pole'][2]],float); cl=np.array(m['clav'],float); hf=to(G['hf']); hn=to(G['hn']); hf/=np.linalg.norm(hf); hn=hn-hf*(hn@hf); hn/=np.linalg.norm(hn)
     w=F+(T-F)*g+C@np.array([-.020,0,0])*np.sin(np.pi*a)-hn*.10*np.sin(np.pi*a**1.7)          # around the other arm, then onto it with the palm
-    q[s]={**q.get(s,{}),'wrist':_world(w,s),'rel':0,'flat':1-seg(a,.04,.42),'hx':seg(a,.15,.80),'hf':_world(hf,s),'hn':_world(hn,s),'fist':.10*seg(a,.1,.6),'thumb':G['thumb']*seg(a,.4,.9),'grip':0,'pole':_world(pole*(1-e)+to(G['pole'])*e,s),'palm':(0,-1,0),'clav':tuple(cl+(np.array([14,2])-cl)*e)}
+    q[s]={**q.get(s,{}),'wrist':_world(w,s),'rel':0,'flat':1-seg(a,.04,.42),'hx':seg(a,.15,.80),**_turning(G,a),'hf':_world(hf,s),'hn':_world(hn,s),'fist':.10*seg(a,.1,.6),'thumb':G['thumb']*seg(a,.4,.9),'grip':0,'pole':_world(pole*(1-e)+to(G['pole'])*e,s),'palm':(0,-1,0),'clav':tuple(cl+(np.array([14,2])-cl)*e)}
     return q
 def _tapping(kind):
     def f(t):
