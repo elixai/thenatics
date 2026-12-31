@@ -96,10 +96,14 @@ def _swinging(p,l,r):
     for s,a in(('L',l),('R',r)):
         f=np.clip(a/45,0,1); v=np.array(a0[s]['wr'],float); n=np.linalg.norm(v)*(1-.09*f); b=np.radians(a); q=np.array([-np.sin(b)*n,v[1]*(1-.35*f),-np.cos(b)*n*.985]); p[s].update(rel=1.,wr=q,wrist=np.zeros(3),flat=0,hx=0,palm=np.array([-.35+.35*f,-1,.15*f]),pole=np.array([1,.35-.15*f,-.9*f]),fist=.22*f+.04)
     return p
-def _stepup_keys():
+def _atbox():
+    """what the moments on and around the box are made of: standing, a foot on it, on the floor, in the air, his height on it, and one moment"""
     st=STAND0; on=dict(ankle=(SX_,.112,ANK+SB['h']),foot=90,toe=90,yaw=12,knee=(-1,.30,0)); fl=lambda f=90,t=90:{**ball(f,t),'knee':(-1,.34,0)}; air=lambda x,y,z,f,k=.30,up=0,yaw=14:dict(ankle=(x,y,z),foot=f,toe=f+4,yaw=yaw,knee=(-1,k,up)); top=.9655+SB['h']
     def k(x,z,y,pe,ch,hd,l,r,al,ar,clav=(2,-1)):
         q=key(dict(hip=(x,z),y=y,pelvis=pe,chest=ch,head=hd,clav=clav,palm=(0,-1,0),turn=14,flat=0,rel=0,wrist=(.2,.3,.9),pole=(1,.35,0),L=l,R=r,ankle=(0,0,0),foot=90,toe=90,yaw=0,knee=KN)); return _swinging(q,al,ar)
+    return st,on,fl,air,top,k
+def _stepmoments():
+    st,on,fl,air,top,k=_atbox()
     K=[(0,st),(.05,st),
        (.25,k(.310,.9610,.050,89,87,87,air(.222,.130,.340,84,.28,.5),fl(),-14,16)),
        (.36,k(.306,.9605,.058,89,86,86,air(.125,.125,.632,93,.26,.7),fl(),-18,24)),
@@ -119,7 +123,8 @@ def _stepup_keys():
        (2.62,k(.290,.9590,.052,88,85,86,air(.165,.127,.570,92,.26,.5),fl(),-9,16)),
        (2.76,k(.302,.9610,.044,89,88,87,air(.232,.140,.290,84,.29,.3),fl(),-10,10)),
        (2.94,k(.306,.9630,.018,90,89.5,88,fl(82,90),fl(),-3,4)),(3.05,st),(3.10,st)]
-    return Keys([a for a,_ in K],[both(b,rel=1.) if b is st else b for _,b in K])
+    return [(a,both(b,rel=1.) if b is st else b) for a,b in K]
+def _stepup_keys(): K=_stepmoments(); return Keys([a for a,_ in K],[b for _,b in K])
 def step_up(t):
     if 'stepup' not in _L: _L['stepup']=_stepup_keys()
     return _L['stepup'](t*3.10/2.80)

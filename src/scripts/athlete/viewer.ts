@@ -98,7 +98,7 @@ interface Climb {
  */
 const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   parallettes: { used: ['tuck-hold'], waits: ['stand'] },
-  'dip-bars': { used: ['support'], waits: ['stand'] },
+  'dip-bars': { used: ['support', 'dip-stand'], waits: ['stand'] },
   wall: { used: ['handstand'], waits: ['stand', 'plank'] },
   'back-wall': { used: ['wall-sit', 'wall-sit-flat'], waits: ['stand'] },
   'low-bar': {
@@ -137,7 +137,7 @@ const UNWIND_NEAR = 1.5;
 const exits = (unwind: NonNullable<MoveInfo['unwind']>, duration: number) =>
   Array.isArray(unwind) ? [0, ...unwind, duration] : Array.from({ length: Number(unwind) + 1 }, (_, i) => (i * duration) / Number(unwind));
 /** Hanging from the high bar. */
-const HANGING: Pose[] = ['hang', 'chin-hang', 'chin-hang-wide', 'chin-hang-close', 'chin-hang-one-arm', 'inverted-hang', 'chin-top'];
+const HANGING: Pose[] = ['hang', 'hang-wide', 'chin-hang', 'chin-hang-wide', 'chin-hang-close', 'chin-hang-one-arm', 'inverted-hang', 'chin-top'];
 /** Positions high up: the camera waits until he is down again before it turns to what comes next. */
 const UP_THERE: Pose[] = [...HANGING, 'handstand'];
 const passesTheFloor = (from: Pose, to: Pose) => route(from, to).some((p) => !UP_THERE.includes(p));

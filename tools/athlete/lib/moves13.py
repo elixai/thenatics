@@ -26,7 +26,7 @@ def _celev(d):
     return _row(lo+(17.2-lo)*d,CG['regular'],0,x=BOXX,z=BOXH,out=CIN['regular'],d=d,head=3+8*d)
 chin_box=lambda t:_celev(seg(t,.10,.88)-seg(t,1.02,1.98))
 # ------- hanging from the high bar
-UY=dict(regular=.255,wide=.420,close=.056)
+UY=dict(regular=.255,wide=.420,close=.056,over=.300,overwide=.450,overclose=.120)          # over...: his palms away from him
 def _upgrip(y,a=0,under=1):
     """a hand closed over the high bar, palm toward him; a: how far its forearm leans back (degrees)"""
     r=np.radians(a); s_=1 if under else -1; hf=np.array([np.sin(r),0,np.cos(r)]); hn=s_*np.array([np.cos(r),0,-np.sin(r)]); return dict(wrist=np.array([BAR[0],y,BAR[1]])-hf*.076-hn*.032,hf=hf,hn=hn,hx=1.,grip=1.,fist=0.)
@@ -38,6 +38,9 @@ CHIN=dict(
     wide=_style((.030,.078,.126,.152),.195,(91,95,99,101),(90.5,93,96,97),(100,103,107,103),(4,0,-5,-7),(27,14,2,-4),(-.75,.62,-.15),(-.30,.62,-1),(.120,.095,.070,.050),.843,60),
     close=_style((.030,.085,.130,.155),.200,(91,96,101,104),(90.5,94,98,100),(100,103,108,106),(6,3,0,-2),(27,15,3,-4),(-1,.10,-.10),(-.45,.40,-1),(.120,.080,.040,.015),.843,60),
     head=_style((.030,.030,.006,-.018),.262,(91,90,86,82),(90.5,90,88,86),(102,92,74,60),(3,-2,-6,-6),(26,14,4,1),(-.85,.45,-.15),(-.15,.85,-1),(.120,.120,.125,.130),.843,60),
+    over=_style((.030,.078,.118,.150),.181,(91,97,100,101),(90.5,93,96,97),(94,103,109,111),(4,-2,-6,-7),(27,11,2,-7),(-.25,.90,-.35),(-.25,.66,-1),(.120,.075,.040,.020),.843,60),
+    overwide=_style((.030,.076,.120,.150),.195,(91,96,100,101),(90.5,93,96,97),(94,103,109,109),(4,-1,-5,-7),(27,14,3,-5),(-.25,1,-.20),(-.18,.85,-1),(.120,.080,.050,.030),.843,60),
+    overclose=_style((.030,.082,.128,.158),.190,(91,97,101,103),(90.5,94,97,99),(94,103,109,110),(6,2,-1,-3),(27,14,3,-5),(-.80,.55,-.20),(-.45,.62,-1),(.120,.075,.040,.018),.843,60),
     neck=_style((.026,.018,-.002,-.014),.190,(88,85,80,76),(91,94,98,101),(80,74,64,58),(3,-1,-4,-4),(26,15,5,0),(-.85,.45,-.15),(-.05,.75,-1),(.070,-.050,-.200,-.290),.852,52))
 def _chin(d,kind='regular',y=None,hands=None,body=None):
     """d=0 hanging on long arms, d=1 at the top; hands: for each side its grip, when they aren't the same; body: a mix of two kinds"""
@@ -45,7 +48,7 @@ def _chin(d,kind='regular',y=None,hands=None,body=None):
     ys={s:(UY.get(kind,UY['regular']) if y is None else y) for s in 'LR'}; ang={s:0. for s in 'LR'}; x=BAR[0]+m('x')
     p=dict(S=(x,1.7),pelvis=m('pelvis'),chest=m('chest'),head=m('head'),clav=(m('cf'),m('cu')),palm=(0,-1,0),turn=14,flat=0,rel=0,ankle=(.25,.1,.25),foot=n('foot'),toe=n('foot')+10,yaw=6,knee=(-1,.10,0)); p['pole']=_swing_to(n('e0'),n('e1'),e**.7)
     for _ in range(3):
-        for s in 'LR': p[s]=dict(hands[s] if hands else _upgrip(ys[s],ang[s]))
+        for s in 'LR': p[s]=dict(hands[s] if hands else _upgrip(ys[s],ang[s],not kind.startswith('over')))
         H=solve2(p)[1]; far=[]
         for s,sg in(('L',-1),('R',1)):
             if p[s].get('grip',1)<.5: continue
@@ -59,9 +62,9 @@ def _cups(kind,ks,y=None): return lambda t:_chin(seg(t,ks[0],ks[1])-seg(t,ks[2],
 def _hang0(kind):
     if 'hang-'+kind not in _L: _L['hang-'+kind]=_chin(0,kind)
     return _L['hang-'+kind]
-def _cup3(reps,P,C,stay=0.):
+def _cup3(reps,P,C,stay=0.,names=('wide','regular','close')):
     """reps pulls with each grip, the hands moving one after the other while he hangs; stay: seconds at the top in the last one"""
-    r=reps*P+C; names=['wide','regular','close']
+    r=reps*P+C
     def f(t):
         t=t%(3*r+stay); i=min(int(t/r),2); v=t-i*r; a,b=names[i],names[(i+1)%3]
         if stay and i==2:

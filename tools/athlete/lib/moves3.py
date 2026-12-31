@@ -200,10 +200,10 @@ def _tobar():
     return Keys([0,.08,.44,.60,.80,.98,1.03,1.22,1.42,1.47,1.62,1.80,2.04,2.1],[st,st,r0,r1,S(lerp(_k(r1),a,.7),own,up),S(a,own,half),S(a,own,half),S(b,mid,half),S(c,on,half),S(c,on,half),S(lerp(c,T,.35),on,m2),S(lerp(c,T,.7),on,on),T,T])
 to_bar=_within(_tobar,'lb')
 def _handover(A,B,D,name,extra=None):
-    """one hand after the other goes to its new place on the bar"""
+    """one hand after the other goes to its new place on the bar; extra: the moment in between, when a mix of both ends won't do"""
     def f(t):
         if name not in _L:
-            a,b=_k(A()),_k(B()); arm=('wrist','hf','hn','hx','grip','fist','pole','clav'); half={**lerp(a,b,.5)}; half['L']={**half['L'],**{k:b['L'][k] for k in arm}}; half['R']={**half['R'],**{k:a['R'][k] for k in arm}}; _L[name]=Keys([0,.06,.06+(D-.12)*.48,.06+(D-.12)*.54,D-.06,D],[a,a,half,half,b,b])
+            a,b=_k(A()),_k(B()); arm=('wrist','hf','hn','hx','grip','fist','pole','clav'); half={**lerp(a,b,.5)}; half['L']={**half['L'],**{k:b['L'][k] for k in arm}}; half['R']={**half['R'],**{k:a['R'][k] for k in arm}}; half=extra(half) if extra else half; _L[name]=Keys([0,.06,.06+(D-.12)*.48,.06+(D-.12)*.54,D-.06,D],[a,a,half,half,b,b])
         q=_L[name](t)
         for s,x,y in(('L',.06,.06+(D-.12)*.48),('R',.06+(D-.12)*.54,D-.06)):
             u=(t-x)/(y-x)

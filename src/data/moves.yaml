@@ -29,6 +29,8 @@
 #          legs-up: on his back, legs and arms straight up; flat: legs long, just above the
 #          floor; boat: on his seat, body and legs a V; wall-sit-flat: heels down;
 #          decline-plank: his toes on the decline-bench
+#          hang-wide: from the bar, his hands far apart; dip-stand: on his feet between the dip bars,
+#          holding them; l-sit: on flat hands, straight legs in front of him, off the floor
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
@@ -910,3 +912,35 @@
   view: { x: -0.46, y: 0.95, w: 2.9, h: 2.15, turn: -30 }
   unwind: true
   still: 0.86
+- id: jump-dips
+  from: dip-stand
+  view: { x: 0.25, y: 1.10, w: 1.9, h: 2.42, turn: -40 }
+  gear: dip-bars
+  unwind: true
+  still: 0.86
+- id: pull-ups-wide-and-shoulder-and-close-grip
+  from: hang-wide
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: pull-up-bar
+  unwind: [1.86, 2.46, 4.31, 4.91, 6.76]
+  still: 0.9
+- id: jump-negative-pull-ups-wide-shoulder-close
+  from: stand
+  view: { x: 0.28, y: 1.27, w: 2.5, h: 2.9, turn: -52 }
+  gear: pull-up-bar
+  unwind: 6
+  still: 2.0
+- id: l-sit-hold
+  from: l-sit
+  view: { x: 0.22, y: 0.43, w: 1.6, h: 1.14, turn: -36 }
+  still: 0
+- id: box-jumps
+  from: stand
+  view: { x: -0.02, y: 1.13, w: 2.0, h: 2.6, turn: -38 }
+  gear: step-box
+  unwind: true
+  still: 1.02
+- id: calf-raises
+  from: stand
+  view: { x: 0.26, y: 0.93, w: 1.15, h: 2.08, turn: -38 }
+  still: 0.7

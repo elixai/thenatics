@@ -53,6 +53,7 @@ COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8
        'chin-ups':5,'chin-ups-weighted-vest':0,'chin-ups-close-grip':4,'chin-ups-wide-grip':4,'chin-ups-wide-grip-weighted-vest':0,'chin-ups-wide-and-shoulder-and-close-grip-and-hold':2,'chin-ups-wide-and-shoulder-and-close-grip-weighted-vest':0,'behind-the-head-chin-ups':4,'behind-the-back-chin-ups-weighted-vest':5,'one-arm-chin-ups':5,'explosive-chin-ups-to-one-arm':4,'inverted-row-chin-ups':6,'inverted-row-chin-ups-weighted-vest':0,
        'jump-chin-ups':5,'jumping-close-grip-chin-ups':2,'jumping-wide-chin-ups':2,'jump-negative-chin-ups':0,'jump-negative-chin-ups-weighted-vest':0,'jump-negative-chin-ups-wide-shoulder-close':0,
        'plank-open-and-closed-weighted-vest':0,'high-plank-jacks':0,'lunges':4,'decline-push-up':2,'to-decline-plank':3,'hanging-leg-raises':4,'jump-negative-pull-ups':0,'broad-jumps':7,
+    'to-hang-wide':2,'pull-ups-wide-and-shoulder-and-close-grip':5,'jump-negative-pull-ups-wide-shoulder-close':4,'to-dip-stand':3,'jump-dips':5,'l-sit-hold':1,'to-l-sit':3,'box-jumps':8,'calf-raises':3,
        'handstand-hold-against-the-wall':0,'leg-raises':4,'leg-flutters':2,'to-flat':3,'boat-hold':1,'to-boat':2,'hanging-knee-raises':5,'wall-sit':0,'to-wall-sit-flat':0,
        'wall-sit-calf-raises':2,'plank-open-and-closed':2,'toe-touches':4,'to-legs-up':4,'box-step-up':8,
        'plank-side-hold':3,'to-side-plank':7,'incline-push-ups':3,'to-incline-plank':0,

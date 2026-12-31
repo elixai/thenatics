@@ -344,16 +344,18 @@ def _dp():
 def dips(t,D=1.9):
     if 'dp' not in _L: a,b,c=_dp(); _L['dp']=Keys([0,.12,.50,.88,.98,1.32,1.66],[a,a,b,c,c,b,a],D)
     return _L['dp'](t)
+def _betweenbars():
+    """from standing to pressed up: standing, hands rising, over the bars, on them, knees bent, on the way up, on straight arms"""
+    st=STAND0; g=_on(at=(DX,DY,DZ)); a=_dp()[0]; F=ball(90,90); no=dict(flat=0,palm=(0,-1,0),turn=14,rel=0)
+    r1=dict(hip=(AX+.008,.962),pelvis=90,chest=89,head=86,clav=(2,2),wrist=(.050,.262,1.165),pole=(1,.35,-.2),hx=.4,hf=(-.8,.2,.5),hn=(0,-.9,-.4),fist=.1,**no,**F)
+    r2=dict(hip=(AX+.012,.958),pelvis=89,chest=87,head=83,clav=(0,6),wrist=(.120,.262,1.375),pole=(1,.45,.1),hx=.9,hf=(-.5,.6,-.2),hn=(0,-.5,-.85),fist=.1,**no,**F)
+    gr=dict(hip=(AX+.020,.945),pelvis=86,chest=83,head=82,clav=(-3,4),pole=(1,.40,.15),**g,**{k:v for k,v in no.items() if k not in('rel','flat')},**F)
+    dn=dict(hip=(AX+.060,.880),pelvis=78,chest=77,head=81,clav=(-3,7),pole=(1,.40,.15),**g,**{k:v for k,v in no.items() if k not in('rel','flat')},**F)
+    up=_sup(.075,.235,84,77,82,(-2,0),(.050,.840),50); up['ankle']=(.330,.110,up['ankle'][2]+.02)
+    return st,r1,r2,gr,dn,up,a
 def to_support(t,D=2.1):
     """hands onto the bars at his sides, a small jump, and he presses himself up"""
-    if 'ds' not in _L:
-        st=STAND0; g=_on(at=(DX,DY,DZ)); a=_dp()[0]; F=ball(90,90); no=dict(flat=0,palm=(0,-1,0),turn=14,rel=0)
-        r1=dict(hip=(AX+.008,.962),pelvis=90,chest=89,head=86,clav=(2,2),wrist=(.050,.262,1.165),pole=(1,.35,-.2),hx=.4,hf=(-.8,.2,.5),hn=(0,-.9,-.4),fist=.1,**no,**F)
-        r2=dict(hip=(AX+.012,.958),pelvis=89,chest=87,head=83,clav=(0,6),wrist=(.120,.262,1.375),pole=(1,.45,.1),hx=.9,hf=(-.5,.6,-.2),hn=(0,-.5,-.85),fist=.1,**no,**F)
-        gr=dict(hip=(AX+.020,.945),pelvis=86,chest=83,head=82,clav=(-3,4),pole=(1,.40,.15),**g,**{k:v for k,v in no.items() if k not in('rel','flat')},**F)
-        dn=dict(hip=(AX+.060,.880),pelvis=78,chest=77,head=81,clav=(-3,7),pole=(1,.40,.15),**g,**{k:v for k,v in no.items() if k not in('rel','flat')},**F)
-        up=_sup(.075,.235,84,77,82,(-2,0),(.050,.840),50); up['ankle']=(.330,.110,up['ankle'][2]+.02)
-        _L['ds']=Keys([0,.08,.36,.60,.86,1.14,1.42,1.86,2.1],[st,st,r1,r2,gr,dn,up,a,a])
+    if 'ds' not in _L: st,r1,r2,gr,dn,up,a=_betweenbars(); _L['ds']=Keys([0,.08,.36,.60,.86,1.14,1.42,1.86,2.1],[st,st,r1,r2,gr,dn,up,a,a])
     return _L['ds'](t)
 # ---------------------------------------------------------------- tricep extension: forearm plank to straight arms, hands staying where they are
 HNDX=EX-.262
