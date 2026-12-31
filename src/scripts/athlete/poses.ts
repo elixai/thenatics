@@ -132,6 +132,15 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'stand-barbell': { after: 'stand', seconds: 1.15 },
   // the boat with a dumbbell in front of his chest
   'boat-weight': { after: 'seated', seconds: 1.25 },
+  // on straight arms on top of the low bar; leaning on it with straight arms, his feet far back
+  'bar-support': { after: 'stand', seconds: 2.1 },
+  'bar-lean': { after: 'stand', seconds: 2.3 },
+  // hanging along the bar, one hand behind the other
+  'commando-hang': { after: 'stand', seconds: 1.7 },
+  // on his back on the bench, a dumbbell in each hand over his chest
+  'bench-dumbbells': { after: 'stand', seconds: 2.3 },
+  // standing on a band, its ends in his hands at his shoulders
+  'stand-band': { after: 'stand', seconds: 1 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

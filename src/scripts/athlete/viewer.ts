@@ -35,11 +35,13 @@ import {
   barbell,
   bench,
   box,
+  commandoBar,
   dipBars,
   dumbbell,
   dumbbells,
   farBench,
   declineBench,
+  footBand,
   footBench,
   footBox,
   Gear,
@@ -109,7 +111,7 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
     used: [
       'low-bar', 'low-bar-wide', 'low-bar-close', 'low-bar-mixed', 'low-bar-one-arm', 'low-bar-box',
       'low-bar-top', 'low-bar-wide-top', 'low-bar-close-top', 'face-pull',
-      'low-bar-chin', 'low-bar-chin-wide', 'low-bar-chin-close', 'low-bar-chin-box', 'low-bar-curl',
+      'low-bar-chin', 'low-bar-chin-wide', 'low-bar-chin-close', 'low-bar-chin-box', 'low-bar-curl', 'bar-support', 'bar-lean',
     ],
     waits: ['stand'],
   },
@@ -124,7 +126,8 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   'hand-box': { used: ['incline-diamond', 'incline-plank', 'box-tricep'], waits: ['stand'] },
   'tall-box': { used: ['tall-tricep'], waits: ['stand'] },
   'hand-bench': { used: ['incline-bench'], waits: ['stand'] },
-  'flat-bench': { used: ['bench-barbell'], waits: ['stand'] },
+  'flat-bench': { used: ['bench-barbell', 'bench-dumbbells'], waits: ['stand'] },
+  'commando-bar': { used: ['commando-hang'], waits: ['stand'] },
   'sit-bench': { used: ['sit-dumbbells'], waits: ['stand', 'stand-guard'] },
   'sit-box': { used: [], waits: ['stand', 'pistol'] },
   'step-box': { used: [], waits: ['stand'] },
@@ -146,7 +149,7 @@ const exits = (unwind: NonNullable<MoveInfo['unwind']>, duration: number) =>
 /** Hanging from the high bar. */
 const HANGING: Pose[] = ['hang', 'hang-wide', 'chin-hang', 'chin-hang-wide', 'chin-hang-close', 'chin-hang-one-arm', 'inverted-hang', 'chin-top', 'pull-top'];
 /** Positions high up: the camera waits until he is down again before it turns to what comes next. */
-const UP_THERE: Pose[] = [...HANGING, 'handstand'];
+const UP_THERE: Pose[] = [...HANGING, 'commando-hang', 'handstand'];
 const passesTheFloor = (from: Pose, to: Pose) => route(from, to).some((p) => !UP_THERE.includes(p));
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -164,6 +167,7 @@ export class Athlete {
   /** All his equipment. 'band' is the post it's tied to; 'strap' is the band itself. */
   private gear: Record<GearName | 'strap', Gear> = {
     'pull-up-bar': pullUpBar(),
+    'commando-bar': commandoBar(),
     parallettes: parallettes(),
     'dip-bars': dipBars(),
     wall: wall(),
@@ -189,6 +193,7 @@ export class Athlete {
     // these need him, so create() makes them
     strap: new Gear(),
     'back-band': new Gear(),
+    'foot-band': new Gear(),
     dumbbell: new Gear(),
     'dumbbell-ends': new Gear(),
     'dumbbell-upright': new Gear(),
@@ -298,11 +303,12 @@ export class Athlete {
     athlete.gear['press-bar'] = pressBar(bone('wrist_L'), bone('wrist_R'));
     athlete.gear.strap = band(bone('foot_L'), bone('foot_R'));
     athlete.gear['back-band'] = backBand(bone);
+    athlete.gear['foot-band'] = footBand(bone);
     athlete.man = man;
     athlete.skull = bone('head');
     athlete.ends = [athlete.skull, bone('foot_L'), bone('foot_R')];
     athlete.hips = [bone('root'), ...['L', 'R'].flatMap((s) => [bone(`upperleg01_${s}`), bone(`lowerleg01_${s}`)])];
-    athlete.scene.add(man, ...(['strap', 'back-band', 'press-bar'] as const).map((g) => athlete.gear[g].group));
+    athlete.scene.add(man, ...(['strap', 'back-band', 'foot-band', 'press-bar'] as const).map((g) => athlete.gear[g].group));
     athlete.mixer = new AnimationMixer(man);
     athlete.mixer.addEventListener('finished', ({ action }) => athlete.arrive(action));
     return athlete;
@@ -577,9 +583,11 @@ export class Athlete {
         case 'dumbbell-upright':
           return this.inHand('stand-goblet', 0.55);
         case 'dumbbells':
-          return this.inHand('split-dumbbells', 0.1) || this.inHand('stand-dumbbells', 0.3) || this.inHand('sit-dumbbells', 0.52);
+          return this.inHand('split-dumbbells', 0.1) || this.inHand('stand-dumbbells', 0.3) || this.inHand('sit-dumbbells', 0.52) || this.inHand('bench-dumbbells', 0.39);
         case 'barbell':
           return this.inHand('split-barbell', 0.39) || this.inHand('stand-barbell', 0.8);
+        case 'foot-band': // once his hands are on their way up with its ends
+          return this.inHand('stand-band', 0.62);
         case 'press-bar':
           return this.inHand('bench-barbell', 0.88);
       }

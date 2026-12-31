@@ -46,7 +46,11 @@ bash tools/athlete/build.sh setup
    | Curling himself up to the low bar | `_curl()` with a line in `BCURL`: where his heels stay, how far he comes up, which way his elbows go |
    | A push-up on his knees, or one that leaves the floor | `_kneel()`; `_off()` keeps his arms long while his hands are in the air |
    | Extending his arms at a box | `_txbox()` with a line in `TXB`: how far away and how high the box is |
-   | Weights on the bench | `_benchpress()` lying down, `_overhead()` sitting, `_barsquat()` with the bar on his back |
+   | Weights on the bench | `_benchpress()` and `_flying()` lying down, `_overhead()` sitting, `_barsquat()` with the bar on his back |
+   | On top of the low bar, or leaning on it | `_barsup()` with a line in `BDK` (shoulders, lean, elbows, legs); `_crusher()` |
+   | Hanging along the bar, one hand behind the other | `_alongbar()` with `CMD` |
+   | Rolling his hips over in the forearm plank | `_swayed()` with `SWAY` |
+   | Standing on a band | `_bandsquat()`; `footBand()` in `src/scripts/athlete/gear.ts` draws it from his shoes to his hands |
    | Leaning forward from a bar behind him | `_rev()` |
    | The same with his palms from below, or hanging from the high bar that way | `_cpull()`; `_chin()` with a line in `CHIN` (where his shoulders go, how he leans, his elbows) |
    | Stepping onto something | `_stepup_keys()`: a list of moments, each foot on the floor, on the box or in the air |
@@ -107,7 +111,7 @@ measurements in the `lib/moves*.py` file that uses it, so his hands close where 
 | Script | Does |
 | --- | --- |
 | `lib/mhbody.py`, `lib/assets.py`, `lib/legsplit.py`, `lib/hair.py` | body, clothes, shoes, eyebrows → `.work/assets.pkl` |
-| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/moves6.py`, `lib/moves7.py`, `lib/moves8.py`, `lib/moves9.py`, `lib/moves10.py`, `lib/moves11.py`, `lib/moves12.py`, `lib/moves13.py`, `lib/moves14.py`, `lib/moves15.py`, `lib/moves16.py`, `lib/moves17.py`, `lib/moves18.py`, `lib/moves19.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
+| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/moves6.py`, `lib/moves7.py`, `lib/moves8.py`, `lib/moves9.py`, `lib/moves10.py`, `lib/moves11.py`, `lib/moves12.py`, `lib/moves13.py`, `lib/moves14.py`, `lib/moves15.py`, `lib/moves16.py`, `lib/moves17.py`, `lib/moves18.py`, `lib/moves19.py`, `lib/moves20.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
 | `lib/anim.py`, `lib/skin.py`, `lib/scene.py` | the full-quality skin and cloth a phone couldn't run, used as the target |
 | `lib/fit.py`, `lib/simp.mjs` | fits a light model to that target over all movements |
 | `lib/bake.py`, `lib/rast.c` | skin texture, normal map and soft shading |

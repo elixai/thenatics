@@ -40,17 +40,21 @@
 #          low-plank: halfway down in a push-up; bench-barbell: on his back on the flat-bench, the
 #          press-bar over his chest; sit-dumbbells: on the sit-bench, dumbbells at his shoulders;
 #          stand-barbell: the barbell on his back; boat-weight: the boat with a dumbbell held by its ends
+#          bar-support: on straight arms on top of the low bar; bar-lean: leaning on it, his body straight;
+#          commando-hang: along the commando-bar, one hand behind the other; bench-dumbbells: on his back
+#          on the flat-bench, dumbbells over his chest; stand-band: on the foot-band, its ends in his hands
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
-# gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, back-wall (close behind
+# gear   what he needs, one or a list: pull-up-bar, commando-bar (the same turned: he hangs along it), parallettes, dip-bars, wall, back-wall (close behind
 #        him), low-bar (in front of him), back-bar (the same behind him), foot-box (in front, for his
 #        heels), bench (behind him), foot-bench (in front, for his heels), far-bench and decline-bench (further
 #        back, for his toes), stool, box, sit-bench and sit-box (close behind him, to sit down on), hand-box, tall-box and hand-bench (in front of him, for his hands),
 #        flat-bench (behind him, to lie down on), pole (in front
 #        of him, for one hand), dumbbell (upright at his chest), dumbbell-ends (held by its ends),
 #        dumbbell-upright (in front of his chest, both hands around its upper end),
-#        dumbbells (one in each hand), barbell (on his back), press-bar (in both hands), band (tied to a post), weighted-vest
+#        dumbbells (one in each hand), barbell (on his back), press-bar (in both hands), band (tied to a post), back-band (across his
+#        back), foot-band (under his shoes, up to his hands), weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
 # unwind true when he can't leave halfway, as in a handstand: he goes back to the start first.
 #        The movement must look right backward too. A number when he passes that position more
@@ -1060,3 +1064,32 @@
   view: { x: 0.52, y: 0.42, w: 1.6, h: 1.15, turn: -30 }
   gear: dumbbell-ends
   still: 0
+- id: plank-side-to-side
+  from: forearm-plank
+  view: { x: 0.36, y: 0.27, w: 2.0, h: 0.95, turn: -38 }
+  still: 0.5
+- id: straight-bar-dips
+  from: bar-support
+  view: { x: 0.04, y: 0.98, w: 2.1, h: 2.36, turn: -46 }
+  gear: low-bar
+  still: 1.05
+- id: skull-crushers
+  from: bar-lean
+  view: { x: 0.24, y: 0.80, w: 2.2, h: 2.06, turn: -63 }
+  gear: low-bar
+  still: 1.12
+- id: commando-pull-up
+  from: commando-hang
+  view: { x: 0.25, y: 1.20, w: 1.95, h: 2.74, turn: -44 }
+  gear: commando-bar
+  still: 0.98
+- id: dumbbell-flys
+  from: bench-dumbbells
+  view: { x: 0.90, y: 0.62, w: 2.6, h: 1.56, turn: -60 }
+  gear: [flat-bench, dumbbells]
+  still: 1.47
+- id: squats-resistance-band
+  from: stand-band
+  view: { x: 0.30, y: 0.90, w: 1.6, h: 2.1, turn: -44 }
+  gear: foot-band
+  still: 1.14

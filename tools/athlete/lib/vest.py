@@ -56,4 +56,4 @@ RT=[]
 for a,b in R:
     f=[(hi[a],hi[b],lo[b]),(hi[a],lo[b],lo[a])]; s=np.cross(VV[hi[b]]-VV[hi[a]],VV[lo[b]]-VV[hi[a]])@cen[a]; RT+=[t if s>0 else t[::-1] for t in f]
 T=np.vstack([T,np.array(RT)]); J=np.argsort(-WW,1)[:,:4]; Q=np.take_along_axis(WW,J,1); Q/=Q.sum(1,keepdims=True)
-pickle.dump(dict(v=VV,n=NV,f=T,j=J,w=Q,c=C*.040),open('vest.pkl','wb')); print('vest',len(VV),'points',len(T),'triangles; thickness mm',(t.min()*1000).round(1),(t.max()*1000).round(1))
+pickle.dump(dict(v=VV,n=NV,f=T,j=J,w=Q,c=C*.19),open('vest.pkl','wb')); print('vest',len(VV),'points',len(T),'triangles; thickness mm',(t.min()*1000).round(1),(t.max()*1000).round(1))

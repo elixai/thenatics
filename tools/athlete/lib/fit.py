@@ -62,6 +62,7 @@ COUNT={'pull-ups':6,'dips':6,'tricep-extension':4,'wall-walks':24,'to-support':8
     'to-low-bar-curl':3,'to-incline-bench':0,'bar-curls':4,'bar-curls-weighted-vest':0,'bar-curls-beginner':4,'to-knee-plank':2,'explosive-knee-push-ups':5,'incline-explosive-push-ups':5,'incline-explosive-negative-push-ups':0,'to-pull-top':2,'pull-up-hold':0,'plank-hold':0,
     'to-stand-narrow':2,'narrow-squats':4,'goblet-squat-dumbbell':4,'to-one-leg':2,'single-leg-calf-raises':2,'side-plank-hip-raises':4,
     'to-box-tricep':3,'to-tall-tricep':3,'incline-tricep-extension':3,'incline-tricep-extensions-resistance-band':2,'to-low-pike':3,'low-pike-hold':0,'to-reverse-plank':3,'reverse-plank-leans':4,'to-low-plank':0,'push-up-pumps':2,
+    'plank-side-to-side':4,'to-bar-support':4,'straight-bar-dips':5,'to-bar-lean':3,'skull-crushers':4,'to-commando-hang':2,'commando-pull-up':5,'to-bench-dumbbells':3,'dumbbell-flys':4,'to-stand-band':1,'squats-resistance-band':3,
     'shoulder-to-shoulder':6,'shoulder-to-shoulder-weighted-vest':0,'to-bench-barbell':4,'bench-press-barbell':4,'to-sit-dumbbells':3,'military-press-sitting-dumbbell':5,'to-stand-barbell':2,'squats-barbell':4,'to-boat-weight':2,'boat-hold-dumbbell':0,
        'handstand-hold-against-the-wall':0,'leg-raises':4,'leg-flutters':2,'to-flat':3,'boat-hold':1,'to-boat':2,'hanging-knee-raises':5,'wall-sit':0,'to-wall-sit-flat':0,
        'wall-sit-calf-raises':2,'plank-open-and-closed':2,'toe-touches':4,'to-legs-up':4,'box-step-up':8,

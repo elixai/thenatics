@@ -93,6 +93,14 @@ export const pullUpBar = () =>
     }
   });
 
+/** The same bar turned: it runs from in front of him to behind him, so he hangs along it. */
+export const commandoBar = () => {
+  const gear = pullUpBar();
+  gear.group.rotation.y = Math.PI / 2;
+  gear.group.position.set(0.245, 0, 0.245);
+  return gear;
+};
+
 /** A bar at the height of his waist, for leaning back from. */
 const lowBarAt = (x: number) =>
   new Gear((add) => {
@@ -445,6 +453,84 @@ export const band = (left: Object3D, right: Object3D) => {
       spot.wide.copy(up);
     }
     for (let k = strand; k >= 1; k--) away(1, k / strand);
+    lay();
+  };
+  return gear;
+};
+
+/**
+ * What the band from his hands to his feet goes around, on each side: from one joint to the next, how thick he is there,
+ * and which way it slips off: ahead of his arms, on the outside of his legs.
+ */
+const AROUND = [
+  ['upperarm01', 'lowerarm01', 0.055, 0.05, 'ahead'],
+  ['lowerarm01', 'wrist', 0.05, 0.036, 'ahead'],
+  ['upperleg01', 'lowerleg01', 0.112, 0.084, 'aside'],
+  ['lowerleg01', 'foot', 0.07, 0.05, 'aside'],
+] as const;
+/** Down the outside of his shoe and in under it, seen from the ankle: outward, up. */
+const UNDER = [[0.062, -0.045], [0.064, -0.09], [-0.05, -0.0935]];
+
+/** Under both shoes and up to his hands; it stretches between them. */
+export const footBand = (bone: (name: string) => Object3D) => {
+  const free = 26; // spots between his hand and his shoe
+  const half = 2 + free + UNDER.length;
+  const { gear, spots, lay } = strap(2 * half, false, 0.013, '#777');
+  const sides = (['L', 'R'] as const).map((s) => ({
+    m: s === 'L' ? 1 : -1,
+    wrist: bone(`wrist_${s}`),
+    foot: bone(`foot_${s}`),
+    held: HELD[s === 'L' ? 'left' : 'right'].at,
+    parts: AROUND.map(([a, b, from, to, way]) => ({ a: bone(`${a}_${s}`), b: bone(`${b}_${s}`), from, to, way, at: new Vector3(), along: new Vector3(), length: 1 })),
+  }));
+  const v = new Vector3();
+  const near = new Vector3();
+  gear.follow = () => {
+    for (const { m, wrist, foot, held, parts } of sides) {
+      const spot = (k: number) => spots[m > 0 ? k : 2 * half - 1 - k];
+      const hand = spot(1);
+      const shoe = 2 + free;
+      wrist.localToWorld(hand.p.set(...held));
+      spot(0).p.copy(hand.p).addScaledVector(v.set(-0.3, 1, 0), 0.04);
+      UNDER.forEach(([x, y], k) => {
+        foot.localToWorld(spot(shoe + k).p.set(m * x, y, 0.035));
+        if (k) spot(shoe + k).p.y = 0.004;
+      });
+      for (const part of parts) {
+        part.a.getWorldPosition(part.at);
+        part.length = part.along.copy(part.b.getWorldPosition(v)).sub(part.at).length();
+        part.along.divideScalar(part.length);
+      }
+      for (let k = 0; k < free; k++) spot(2 + k).p.lerpVectors(hand.p, spot(shoe).p, (k + 1) / (free + 1));
+      // pulled straight, but on the outside of his arm and leg
+      for (let round = 0; round < 14; round++)
+        for (let k = 2; k < shoe; k++) {
+          const { p } = spot(k);
+          if (round) p.multiplyScalar(0.4).addScaledVector(spot(k - 1).p, 0.3).addScaledVector(spot(k + 1).p, 0.3);
+          for (const { at, along, length, from, to, way } of parts) {
+            const u = Math.min(length, Math.max(0, v.subVectors(p, at).dot(along)));
+            near.copy(at).addScaledVector(along, u);
+            const r = from + ((to - from) * u) / length;
+            if (v.subVectors(p, near).lengthSq() >= r * r) continue;
+            if (way === 'ahead') v.x -= 0.12;
+            else v.z += m * 0.06;
+            v.addScaledVector(along, -v.dot(along)).normalize();
+            p.copy(near).addScaledVector(v, r);
+          }
+        }
+      for (let k = 0; k < half; k++) {
+        const { out } = spot(k);
+        const u = Math.min(1, Math.max(0, (k - 2) / free));
+        out.set(-1 + u, 0, m * u).normalize();
+        if (k > shoe) out.set(0, 1, 0);
+      }
+    }
+    for (let i = 0; i < spots.length; i++) {
+      const { out, wide } = spots[i];
+      v.subVectors(spots[Math.min(i + 1, spots.length - 1)].p, spots[Math.max(i - 1, 0)].p);
+      wide.crossVectors(v, out).normalize();
+      out.crossVectors(wide, v).normalize();
+    }
     lay();
   };
   return gear;
