@@ -48,8 +48,8 @@ bash tools/athlete/build.sh setup
    | Extending his arms at a box | `_txbox()` with a line in `TXB`: how far away and how high the box is |
    | Weights on the bench | `_benchpress()` and `_flying()` lying down, `_overhead()` sitting, `_barsquat()` with the bar on his back |
    | On top of the low bar, or leaning on it | `_barsup()` with a line in `BDK` (shoulders, lean, elbows, legs); `_crusher()` |
-   | Hanging along the bar, one hand behind the other | `_alongbar()` with `CMD` |
-   | Rolling his hips over in the forearm plank | `_swayed()` with `SWAY` |
+   | Hanging along the bar, one hand behind the other | `_alongbar()` with `CMD`; one arm lets go in `_onearmdown()` with `ONEN`, his hands change places in `_changing()` |
+   | Swinging his hips over in the forearm plank, his feet rolling along | `_swayed()` with a line in `SWAY` |
    | Standing on a band | `_bandsquat()`; `footBand()` in `src/scripts/athlete/gear.ts` draws it from his shoes to his hands |
    | Leaning forward from a bar behind him | `_rev()` |
    | The same with his palms from below, or hanging from the high bar that way | `_cpull()`; `_chin()` with a line in `CHIN` (where his shoulders go, how he leans, his elbows) |

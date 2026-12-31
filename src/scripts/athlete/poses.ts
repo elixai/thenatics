@@ -8,6 +8,7 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   stand: { seconds: 0 },
   plank: { after: 'stand', seconds: 1.75 },
   'forearm-plank': { after: 'plank', seconds: 1.3 },
+  'hips-high': { after: 'forearm-plank', seconds: 0.5 }, // his hips above his shoulders
   pike: { after: 'plank', seconds: 1 },
   'tuck-hold': { after: 'stand', seconds: 2.6 },
   lying: { after: 'stand', seconds: 2.6 },

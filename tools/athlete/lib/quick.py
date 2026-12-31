@@ -15,7 +15,7 @@ def gear(name):
     if name in('incline-tricep-extension','to-tall-tricep'): return [box(-.75,-.20,rig.TXB['tall']['h'],.38)]
     if name in('incline-tricep-extensions-resistance-band','to-box-tricep'): return [box(-.895,rig.HB['x'],rig.HB['h'],.38)]
     if name in('straight-bar-dips','to-bar-support','skull-crushers','to-bar-lean'): return [cyl((rig.LB[0],-.85,rig.LB[1]),(rig.LB[0],.85,rig.LB[1]),.016)]
-    if name in('commando-pull-up','to-commando-hang'): return [cyl((rig.BAR[0]-.78,0,rig.BAR[1]),(rig.BAR[0]+.78,0,rig.BAR[1]),.016)]
+    if 'commando' in name and 'australian' not in name: return [cyl((rig.BAR[0]-.78,0,rig.BAR[1]),(rig.BAR[0]+.78,0,rig.BAR[1]),.016)]
     if name in('bench-press-barbell','to-bench-barbell','dumbbell-flys','to-bench-dumbbells'): return [box(.50,1.56,.45,.14,.08)]
     if name in('military-press-sitting-dumbbell','to-sit-dumbbells'): return [box(.50,.80,.45,.43,.08)]
     if name in('bench-dips','supinated-bench-dips','one-arm-bench-dips','to-bench','to-bench-reversed','to-one-arm-bench'): return [box(rig.BX,rig.BX+.32,rig.BH,.55,.08)]

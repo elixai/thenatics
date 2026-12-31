@@ -40,7 +40,7 @@
 #          low-plank: halfway down in a push-up; bench-barbell: on his back on the flat-bench, the
 #          press-bar over his chest; sit-dumbbells: on the sit-bench, dumbbells at his shoulders;
 #          stand-barbell: the barbell on his back; boat-weight: the boat with a dumbbell held by its ends
-#          bar-support: on straight arms on top of the low bar; bar-lean: leaning on it, his body straight;
+#          hips-high: a forearm plank with his hips raised; bar-support: on straight arms on top of the low bar; bar-lean: leaning on it, his body straight;
 #          commando-hang: along the commando-bar, one hand behind the other; bench-dumbbells: on his back
 #          on the flat-bench, dumbbells over his chest; stand-band: on the foot-band, its ends in his hands
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
@@ -1065,9 +1065,14 @@
   gear: dumbbell-ends
   still: 0
 - id: plank-side-to-side
-  from: forearm-plank
-  view: { x: 0.36, y: 0.27, w: 2.0, h: 0.95, turn: -38 }
+  from: hips-high
+  view: { x: 0.36, y: 0.28, w: 2.0, h: 0.98, turn: -38 }
   still: 0.5
+- id: plank-side-to-side-weighted-vest
+  from: hips-high
+  view: { x: 0.36, y: 0.28, w: 2.0, h: 0.98, turn: -38 }
+  gear: weighted-vest
+  still: 0.355
 - id: straight-bar-dips
   from: bar-support
   view: { x: 0.04, y: 0.98, w: 2.1, h: 2.36, turn: -46 }
@@ -1080,9 +1085,28 @@
   still: 1.12
 - id: commando-pull-up
   from: commando-hang
-  view: { x: 0.25, y: 1.20, w: 1.95, h: 2.74, turn: -44 }
+  view: { x: 0.22, y: 1.20, w: 2.15, h: 2.76, turn: -32 }
   gear: commando-bar
-  still: 0.98
+  unwind: 2
+  still: 0.78
+- id: commando-pull-up-one-arm-negative
+  from: commando-hang
+  view: { x: 0.22, y: 1.20, w: 2.15, h: 2.76, turn: -32 }
+  gear: commando-bar
+  unwind: 2
+  still: 1.95
+- id: commando-pull-ups-weighted-vest
+  from: commando-hang
+  view: { x: 0.22, y: 1.20, w: 2.15, h: 2.76, turn: -32 }
+  gear: [commando-bar, weighted-vest]
+  unwind: [1.46, 2.92]
+  still: 0.65
+- id: jumping-commando-pull-ups
+  from: stand
+  view: { x: 0.22, y: 1.20, w: 2.15, h: 2.76, turn: -32 }
+  gear: commando-bar
+  unwind: true
+  still: 1.42
 - id: dumbbell-flys
   from: bench-dumbbells
   view: { x: 0.90, y: 0.62, w: 2.6, h: 1.56, turn: -60 }
