@@ -1,5 +1,5 @@
 ---
 name: Crab Walks
-muscles: [glutes, hamstrings, triceps, shoulders]
+muscles: [quads, glutes, hamstrings]
 equipment: []
 ---

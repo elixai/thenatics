@@ -43,6 +43,9 @@
 #          hips-high: a forearm plank with his hips raised; bar-support: on straight arms on top of the low bar; bar-lean: leaning on it, his body straight;
 #          commando-hang: along the commando-bar, one hand behind the other; bench-dumbbells: on his back
 #          on the flat-bench, dumbbells over his chest; stand-band: on the foot-band, its ends in his hands
+#          fold: bent over, straight legs, hands on the floor; crab: a half squat, hands behind his head;
+#          crab-goblet: the same with a dumbbell; tuck-sit: on his seat, knees up, hands beside his hips;
+#          prone: face down, chest up, arms long in front of him
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
@@ -1117,3 +1120,55 @@
   view: { x: 0.30, y: 0.90, w: 1.6, h: 2.1, turn: -44 }
   gear: foot-band
   still: 1.14
+- id: hand-walks
+  from: fold
+  view: { x: -0.33, y: 0.56, w: 2.0, h: 1.42, turn: -24 }
+  unwind: true
+  still: 2.2
+- id: side-hops
+  from: stand-guard
+  view: { x: 0.40, y: 0.96, w: 4.3, h: 2.15, turn: -76 }
+  fade: 0.35
+  unwind: 2
+  still: 0.62
+- id: hanging-corner-raises
+  from: hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -68 }
+  gear: pull-up-bar
+  unwind: 2
+  still: 0.63
+- id: hanging-corner-raises-weighted-vest
+  from: hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -68 }
+  gear: [pull-up-bar, weighted-vest]
+  unwind: 6
+  still: 0.6
+- id: crab-walks
+  from: crab
+  view: { x: 0.30, y: 0.86, w: 4.15, h: 1.95, turn: -76 }
+  unwind: 2
+  still: 0.86
+- id: crab-walks-dumbbell
+  from: crab-goblet
+  view: { x: 0.26, y: 0.80, w: 2.6, h: 1.85, turn: -76 }
+  gear: dumbbell-upright
+  unwind: 2
+  still: 1.1
+- id: crab-walks-weighted-vest
+  from: crab
+  view: { x: 0.30, y: 0.86, w: 4.15, h: 1.95, turn: -76 }
+  gear: weighted-vest
+  unwind: 2
+  still: 0.98
+- id: l-sit-walks
+  from: l-sit
+  view: { x: 0.26, y: 0.46, w: 1.6, h: 1.2, turn: -32 }
+  still: 0.31
+- id: tucked-l-sit-walks
+  from: tuck-sit
+  view: { x: 0.40, y: 0.45, w: 1.4, h: 1.15, turn: -32 }
+  still: 0.31
+- id: back-squeeze
+  from: prone
+  view: { x: 0.28, y: 0.26, w: 2.5, h: 1.0, turn: -30 }
+  still: 1.1

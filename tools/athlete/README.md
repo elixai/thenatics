@@ -57,7 +57,7 @@ bash tools/athlete/build.sh setup
    | Jumping onto something | `_boxjump()`: the same moments, with gravity deciding between takeoff and landing |
    | Moving across the floor, with a jump | `_broad()`: where his hips are, his arms, and each foot in moments; between takeoff and landing gravity decides |
    | On his back with long legs, or a V on his seat | `_onback()` with two `_along()` legs; `_boat()` |
-   | On his side | `_sideup()`; turning about his own length is `twp`, `twc`, `twh` and `twf` (hips, chest, head, feet), 90 is his left side down |
+   | On his side | `_sideup()`; turning about his own length is `twp`, `twc`, `twh` and `twf` (hips, chest, head, feet), 90 is his left side down; `yawp`, `yawc` and `yawh` turn hips, chest and head on the spot |
    | Jumping up to the bar and letting himself down | `_jumpset()` with the eight moments of one round; `_jumpover()` with his palms away from him |
    | Turning at the waist | `_tap()` or `_ends()` with one of the settings above them, as in Russian Twist; `twc` turns his chest, `twh` his head |
    | Back against a wall | `_wsit()`; `up` is how high his heels are (90: flat) |
@@ -66,6 +66,12 @@ bash tools/athlete/build.sh setup
    | Touching a shoulder with one hand while the other holds him | `_tapping()` with a line in `TAPS` (tempo, lean, where the palm lands) and one in `BASES`; for taps lower down, to his knee and toe, `_tentaps()` with `SPOTS` and `LEGS` |
    | Stepping out to one side and sitting down over that foot | `_sides()` with a line in `SIDE_` (tempo, how far, how deep) and the order of the sides |
    | Hopping between a squat and a lunge | `_squatlunge()` with a line in `HOPS` (tempo, how wide his feet land) |
+   | Walking on his hands while his feet stay | `_handwalking()` with `HWK`: which hand moves when, and how far |
+   | Hopping from side to side, a hand on the floor | `_sidehops()` with `SHP`; the arms swing around his shoulder in `_hoplunge()` |
+   | Walking sideways in a squat | `_crabbing()` with a line in `CRB` (tempo, how wide, how deep) and `WAY`, the order of the steps |
+   | Both knees up to one side, from the bar | `_corner()` with `CNR` |
+   | Walking on his hands and seat | `_lwalk()` with a table in `LWK`; the picture moves along with him, so it can go on forever |
+   | Face down, chest up | `_prone()` with `BSQ` |
    | Left and right alternating | write one half and `flip()` it, as in `low_high()` |
 
    Sizes are in meters. He faces -x, his left is -y, up is +z, and the floor is z = 0. Angles in a
@@ -111,7 +117,7 @@ measurements in the `lib/moves*.py` file that uses it, so his hands close where 
 | Script | Does |
 | --- | --- |
 | `lib/mhbody.py`, `lib/assets.py`, `lib/legsplit.py`, `lib/hair.py` | body, clothes, shoes, eyebrows → `.work/assets.pkl` |
-| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/moves6.py`, `lib/moves7.py`, `lib/moves8.py`, `lib/moves9.py`, `lib/moves10.py`, `lib/moves11.py`, `lib/moves12.py`, `lib/moves13.py`, `lib/moves14.py`, `lib/moves15.py`, `lib/moves16.py`, `lib/moves17.py`, `lib/moves18.py`, `lib/moves19.py`, `lib/moves20.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
+| `lib/rig.py`, `lib/moves.py`, `lib/moves2.py`, `lib/moves3.py`, `lib/moves4.py`, `lib/moves5.py`, `lib/moves6.py`, `lib/moves7.py`, `lib/moves8.py`, `lib/moves9.py`, `lib/moves10.py`, `lib/moves11.py`, `lib/moves12.py`, `lib/moves13.py`, `lib/moves14.py`, `lib/moves15.py`, `lib/moves16.py`, `lib/moves17.py`, `lib/moves18.py`, `lib/moves19.py`, `lib/moves20.py`, `lib/moves21.py`, `lib/pose.py`, `lib/motion.py` | the skeleton solver and all movements |
 | `lib/anim.py`, `lib/skin.py`, `lib/scene.py` | the full-quality skin and cloth a phone couldn't run, used as the target |
 | `lib/fit.py`, `lib/simp.mjs` | fits a light model to that target over all movements |
 | `lib/bake.py`, `lib/rast.c` | skin texture, normal map and soft shading |

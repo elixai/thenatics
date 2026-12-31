@@ -581,7 +581,7 @@ export class Athlete {
         case 'dumbbell-ends':
           return this.inHand('twist-hold', 0.74) || this.inHand('split-goblet', 0.4) || this.inHand('boat-weight', 0.85);
         case 'dumbbell-upright':
-          return this.inHand('stand-goblet', 0.55);
+          return this.inHand('stand-goblet', 0.55) || this.inHand('crab-goblet', -1); // from the one into the other he keeps it
         case 'dumbbells':
           return this.inHand('split-dumbbells', 0.1) || this.inHand('stand-dumbbells', 0.3) || this.inHand('sit-dumbbells', 0.52) || this.inHand('bench-dumbbells', 0.39);
         case 'barbell':

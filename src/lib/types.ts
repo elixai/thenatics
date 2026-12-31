@@ -64,6 +64,7 @@ export const POSE_NAMES = [
   'low-bar-curl', 'knee-plank', 'incline-bench', 'pull-top', 'stand-narrow', 'one-leg',
   'box-tricep', 'tall-tricep', 'low-pike', 'reverse-plank', 'low-plank', 'bench-barbell', 'sit-dumbbells', 'stand-barbell', 'boat-weight',
   'bar-support', 'bar-lean', 'commando-hang', 'bench-dumbbells', 'stand-band',
+  'fold', 'crab', 'crab-goblet', 'tuck-sit', 'prone',
 ] as const;
 export type Pose = (typeof POSE_NAMES)[number];
 
