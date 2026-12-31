@@ -27,14 +27,15 @@
 #          inverted-hang (the same upside down, legs straight up); chin-top (his chin over the bar)
 #          side-plank: on his left forearm; incline-plank: his hands on the box;
 #          legs-up: on his back, legs and arms straight up; flat: legs long, just above the
-#          floor; boat: on his seat, body and legs a V; wall-sit-flat: heels down
+#          floor; boat: on his seat, body and legs a V; wall-sit-flat: heels down;
+#          decline-plank: his toes on the decline-bench
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
 # gear   what he needs, one or a list: pull-up-bar, parallettes, dip-bars, wall, back-wall (close behind
 #        him), low-bar (in front of him), back-bar (the same behind him), foot-box (in front, for his
-#        heels), bench (behind him), foot-bench (in front, for his heels), far-bench (further back, for
-#        his toes), stool, box, sit-bench and sit-box (close behind him, to sit down on), pole (in front
+#        heels), bench (behind him), foot-bench (in front, for his heels), far-bench and decline-bench (further
+#        back, for his toes), stool, box, sit-bench and sit-box (close behind him, to sit down on), pole (in front
 #        of him, for one hand), dumbbell (upright at his chest), dumbbell-ends (held by its ends),
 #        dumbbell-upright (in front of his chest, both hands around its upper end),
 #        dumbbells (one in each hand), barbell (on his back), band (tied to a post), weighted-vest
@@ -839,8 +840,8 @@
   unwind: true
   still: 0.72
 - id: plank-open-and-closed
-  from: plank
-  view: { x: 0.42, y: 0.38, w: 1.95, h: 1.06, turn: -34 }
+  from: forearm-plank
+  view: { x: 0.36, y: 0.27, w: 2.0, h: 0.95, turn: -36 }
   still: 0.62
 - id: toe-touches
   from: legs-up
@@ -874,3 +875,38 @@
   view: { x: 0.32, y: 0.76, w: 1.5, h: 1.62, turn: -52 }
   gear: back-wall
   still: 0
+- id: plank-open-and-closed-weighted-vest
+  from: forearm-plank
+  view: { x: 0.36, y: 0.27, w: 2.0, h: 0.95, turn: -36 }
+  gear: weighted-vest
+  still: 0.72
+- id: high-plank-jacks
+  from: plank
+  view: { x: 0.42, y: 0.38, w: 1.95, h: 1.06, turn: -34 }
+  still: 0.62
+- id: lunges
+  from: stand
+  view: { x: 0.0, y: 0.86, w: 1.8, h: 2.2, turn: -36 }
+  unwind: true
+  still: 1.0
+- id: decline-push-up
+  from: decline-plank
+  view: { x: 0.47, y: 0.4, w: 2.15, h: 1.2, turn: -30 }
+  gear: decline-bench
+  still: 0.7
+- id: hanging-leg-raises
+  from: hang
+  view: { x: 0.2, y: 1.24, w: 2.3, h: 2.86, turn: -50 }
+  gear: pull-up-bar
+  still: 0.95
+- id: jump-negative-pull-ups
+  from: stand
+  view: { x: 0.28, y: 1.27, w: 2.5, h: 2.9, turn: -52 }
+  gear: pull-up-bar
+  unwind: true
+  still: 2.2
+- id: broad-jumps
+  from: stand
+  view: { x: -0.46, y: 0.95, w: 2.9, h: 2.15, turn: -30 }
+  unwind: true
+  still: 0.86

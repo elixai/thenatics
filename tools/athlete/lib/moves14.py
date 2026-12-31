@@ -46,8 +46,27 @@ MOVES.update({'incline-push-ups':(incline,2.0),'to-incline-plank':(_toincline('i
 # ------- at the wall: his heels come down and go up again
 WCR=(.10,.68,.82,1.38,1.60)
 def wall_calf(t): u=seg(t,WCR[0],WCR[1])-seg(t,WCR[2],WCR[3]); p=_wsit(0); f=p['foot']; p['hip']=(p['hip'][0],p['hip'][1]-.010*u); p.update(_heels(f+(90-f)*u)); return _ahead(p,0,0,-3)
-# ------- feet apart and together in the plank
-open_closed=_hopping('oc',[.095,.300],.54)
+# ------- feet apart and together, in the high plank and on the forearms
+high_jacks=_hopping('oc',[.095,.300],.54)
+def _lowhop(dc=0,dp=0,wide=.095,lift=None):
+    """on his forearms; lift: both feet in the air, how far apart"""
+    p=low(.205,.075); p['chest']+=dc; p['pelvis']+=dp; p['ankle']=planted(XP,72,wide=wide)
+    if lift is not None: H=solve2({**p,'ankle':planted(XP,72,wide=lift)})[1]; a=H['foot.L']; p.update(ankle=(a[0]-.030,lift,a[2]+.052),foot=8,toe=20,knee=(-.35,.06,-1))
+    return p
+def _forearmhops(P):
+    spots=(.095,.300); ts=[]; ks=[]
+    for i,a in enumerate(spots): b=spots[1-i]; t=i*P; ts+=[t,t+.085,t+.20,t+.20+(P-.20)*.48]; ks+=[_lowhop(-2,-3.5,a),_lowhop(.8,1.5,a),_lowhop(-2.5,-4.5,a),_lowhop(-7,-10,lift=(a+b)/2)]
+    return Keys(ts,ks,2*P)
+def _lowhopping(name,P):
+    def f(t):
+        if name not in _L: _L[name]=_forearmhops(P)
+        t=t%(2*P); i=int(t/P); q=_L[name](t)
+        if t-i*P>.20: return q
+        g=planted(XP,float(q['L']['toe']),wide=(.095,.300)[i]); p={k:v for k,v in q.items() if k[0]!='_'}
+        for s in 'LR': p[s]={**q[s]}; p[s].pop('ankle')
+        p['ankle']=g; return key(p)
+    return f
+open_closed=_lowhopping('ocl',.54); open_closed_vest=_lowhopping('ocv',.62)
 # ------- on his back, legs straight up: his hands go up to his toes
 TT=dict(P=1.70,ks=(.08,.68,.80,1.52),leg=(91,6,.074,22))
 def _touch(c):
@@ -104,4 +123,4 @@ def _stepup_keys():
 def step_up(t):
     if 'stepup' not in _L: _L['stepup']=_stepup_keys()
     return _L['stepup'](t*3.10/2.80)
-MOVES.update({'wall-sit-calf-raises':(wall_calf,WCR[4]),'plank-open-and-closed':(open_closed,1.08),'toe-touches':(toe_touch,TT['P']),'to-legs-up':(legs_up,1.2),'box-step-up':(step_up,2.80)})
+MOVES.update({'wall-sit-calf-raises':(wall_calf,WCR[4]),'plank-open-and-closed':(open_closed,1.08),'plank-open-and-closed-weighted-vest':(open_closed_vest,1.24),'high-plank-jacks':(high_jacks,1.08),'toe-touches':(toe_touch,TT['P']),'to-legs-up':(legs_up,1.2),'box-step-up':(step_up,2.80)})

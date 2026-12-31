@@ -97,6 +97,8 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   boat: { after: 'seated', seconds: 1.1 },
   // the wall sit with his heels down
   'wall-sit-flat': { after: 'stand', seconds: 1.96 },
+  // a high plank with his toes on the bench
+  'decline-plank': { after: 'stand', seconds: 2.7 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

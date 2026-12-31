@@ -183,7 +183,8 @@ def mount(t,D=2.6):
 BAR=(.245,2.215); BY=.300
 def _bar(tilt=0):
     a=np.radians(tilt); hf=np.array([np.sin(a),0,np.cos(a)]); hn=np.array([-np.cos(a),0,np.sin(a)]); w=np.array([BAR[0],BY,BAR[1]])-hf*.076-hn*.032; return dict(wrist=tuple(w),hf=tuple(hf),hn=tuple(hn),hx=1,grip=1,flat=0,rel=0)
-def _jp():
+def _jposes():
+    """up to the bar and down again: standing, arms back, swinging, off the floor, at the bar, chin over it, hanging, letting go, landing, giving way"""
     st=STAND0; air=lambda x,y,z,f=56:dict(ankle=(x,y,z),foot=f,toe=f+14,yaw=10,knee=(-1,.2,0)); g=_bar(); wz=g['wrist'][2]
     dp=base((AX+.105,.80),66,68,96,clav=(1,-2),**ball(90,90),**{'wr':(.20,.20,-.40),'pole':(1,.35,0),'palm':(-.3,-1,0)})
     sw=base((AX+.050,.915),80,82,101,clav=(2,8),**ball(84,90),**{'wr':(-.10,.40,-.20),'pole':(.7,.2,-1),'palm':(-1,-.3,-.3)})
@@ -195,6 +196,9 @@ def _jp():
     rl=base((AX-.005,1.045),90,91,95,clav=(3,18),**ball(58,86,.042),**{'wr':(-.20,.27,.34),'pole':(-.2,.9,-.7),'palm':(-1,-.3,0)}); rl.update(hf=g['hf'],hn=g['hn'],hx=.5,grip=.25)
     ld=base((AX+.01,1.000),88,90,92,clav=(2,6),**ball(62,90),**{'wr':(-.17,.43,.05),'pole':(.4,.3,-1),'palm':(-.6,-.3,-.8)})
     ab=base((AX+.090,.830),72,76,90,clav=(2,0),**ball(90,90),**{'wr':(-.08,.32,-.36),'pole':(1,.4,-.2),'palm':(-.4,-1,0)})
+    return st,dp,sw,to,gr,tp,hg,rl,ld,ab
+def _jp():
+    st,dp,sw,to,gr,tp,hg,rl,ld,ab=_jposes()
     return Keys([0,.12,.44,.61,.75,.92,1.36,1.52,2.30,2.36,2.47,2.56,2.74,3.14],[st,st,dp,sw,to,gr,tp,tp,hg,hg,rl,ld,ab,st],3.20)
 def jump_pullups(t):
     if 'j' not in _L: _L['j']=_jp()
@@ -319,9 +323,12 @@ def to_hang(t,D=1.7):
 def _hips(p,dx,dz,y=.098):
     """legs hang from the hips, wherever the arms have taken them"""
     H=solve2({**p,'ankle':(.3,.1,.3)})[1]; h=(H['upperleg01.L']+H['upperleg01.R'])/2; p['ankle']=(h[0]+dx,y,h[2]-dz); return p
-def _pu():
+def _pullposes():
+    """hanging, a third up, two thirds up, chin over the bar"""
     wz=_bar()['wrist'][2]; up=lambda x,z,pel,ch,hd,cl,pole,leg,ft,til=0:_hips(dict(S=(BAR[0]+x,wz-z),pelvis=pel,chest=ch,head=hd,clav=cl,pole=pole,palm=(-1,0,0),turn=14,foot=ft,toe=ft+10,yaw=6,knee=(-1,.10,0),**_bar(til)),*leg)
-    hg=_dead(0); en=up(.075,.455,93,97,103,(-3,9),(-.30,.85,-.40),(.075,.848),60); md=up(.110,.290,96,100,109,(-6,2),(-.32,.85,-.70),(.040,.858),58,2); tp=up(.150,.105,97,101,111,(-7,-7),(-.25,.66,-1),(.020,.860),56,4)
+    hg=_dead(0); en=up(.075,.455,93,97,103,(-3,9),(-.30,.85,-.40),(.075,.848),60); md=up(.110,.290,96,100,109,(-6,2),(-.32,.85,-.70),(.040,.858),58,2); tp=up(.150,.105,97,101,111,(-7,-7),(-.25,.66,-1),(.020,.860),56,4); return hg,en,md,tp
+def _pu():
+    hg,en,md,tp=_pullposes()
     return Keys([0,.08,.30,.54,.80,.90,1.16,1.44,1.74],[hg,hg,en,md,tp,tp,md,en,hg],1.90)
 def pull_ups(t):
     if 'pull' not in _L: _L['pull']=_pu()

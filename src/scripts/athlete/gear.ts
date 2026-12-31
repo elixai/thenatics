@@ -180,6 +180,8 @@ export const bench = () => benchAt(0.87);
 export const footBench = () => benchAt(-0.485);
 /** Further back, for his toes while his hands are on the floor. */
 export const farBench = () => benchAt(1.08);
+/** Further back still, for push-ups with his hands under his shoulders. */
+export const declineBench = () => benchAt(1.245);
 /** Close behind him, for sitting down on. */
 export const sitBench = () => benchAt(0.65);
 

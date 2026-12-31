@@ -2,10 +2,12 @@
 # how the hands stand: half the distance between his wrists, how far the fingers turn out, and where the elbows point at the bottom
 GEM=dict(y=.147,turn=-32,fold=(1,.80,.30)); OPEN=dict(y=.275,turn=14,fold=(1,1.07,.44))
 HB=dict(x=-.345,h=.500)          # the box in front of him: its near edge and its height
+DB_=dict(x=1.095,h=.450,toe=1.240)          # the bench behind him for his toes: its near edge and height, and where his toes are on it
 # hand: where his hands are and how high; toe: the same for his toes; back: how far his shoulders are behind his hands on straight arms;
 # low: his shoulders above his hands at the bottom; far: how much of the way they go forward as he goes down around his ankles
 SPOT=dict(floor=dict(hand=(0,0),toe=(None,0),back=-.072,low=.212,far=1.,toes=(80,60)),
           incline=dict(hand=(-.420,HB['h']),toe=(.644,0),back=.110,low=.226,far=1.,toes=(84,72)),
+          bench=dict(hand=(0,0),toe=(DB_['toe'],DB_['h']),back=-.030,low=.226,far=.5,toes=(86,78)),
           box=dict(hand=(XW,0),toe=(PT,BOX['h']),back=-.030,low=.226,far=.5,toes=(86,78)))
 REACH=1.325; UPARM=.5250          # from shoulder to ankle, and to the wrist of a straight arm
 def _straight(back,y): return WH+np.sqrt(UPARM**2-back**2-(y-.205)**2)*.997          # how high his shoulders are above his hands on straight arms

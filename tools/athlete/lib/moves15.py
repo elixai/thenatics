@@ -29,12 +29,12 @@ def _toboat():
     return Keys([0,.06,.50,1.02,1.1],[st,st,m,T,T])
 # ------- hanging from the bar, his knees come up in front of him
 KR=dict(P=1.95,k=(.08,.72,.86,1.72),th=121,kn=112)
-def _kneesup(c):
+def _kneesup(c,K=None):
     """c: 0 hanging loose, 1 with his knees as high as his belly and his hips rolled up under him"""
     p=_dead(.45*c); x,z=p['S']; p['S']=(x+.020*c,z); p['chest']+=3*c; p['pelvis']+=17*c; p['head']-=9*c; H=solve2(p)[1]; w=H['wrist.L']; sh=H['upperarm01.L']
     p['S']=(p['S'][0],p['S'][1]-(sh[2]-(w[2]-np.sqrt((.5251*.9975)**2-(w[0]-sh[0])**2-(w[1]-sh[1])**2)))); H=solve2(p)[1]; h=(H['upperleg01.L']+H['upperleg01.R'])/2
-    th0,kn0=KR['rest']; th=th0+(KR['th']-th0)*c; kn=kn0+(KR['kn']-kn0)*c**.9; A,B=np.radians(th),np.radians(th-kn)
-    an=h-np.array([np.sin(A)*.4223+np.sin(B)*.4464,0,np.cos(A)*.4223+np.cos(B)*.4464]); f=90+th-kn-7.6-18*c; p.update(ankle=(an[0],.098,an[2]),foot=f,toe=f+10*(1-c)+4*c,knee=(-1,.10,.25*c)); return p
+    K=K or KR; th0,kn0=KR['rest']; th=th0+(K['th']-th0)*c; kn=kn0+(K['kn']-kn0)*(seg(c,0,.45) if 'long' in K else c**.9); A,B=np.radians(th),np.radians(th-kn)
+    an=h-np.array([np.sin(A)*.4223+np.sin(B)*.4464,0,np.cos(A)*.4223+np.cos(B)*.4464]); f=90+th-kn-7.6-K.get('long',18)*c; p.update(ankle=(an[0],.098,an[2]),foot=f,toe=f+10*(1-c)+4*c,knee=(-1,.10,.25*c)); return p
 KR['rest']=(6.8,29.2)          # how his legs hang in _dead(0)
 def knee_raise(t): k=KR['k']; return _kneesup(seg(t,k[0],k[1])-seg(t,k[2],k[3]))
 def _once(n,make):
