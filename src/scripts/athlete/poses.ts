@@ -92,6 +92,11 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'incline-plank': { after: 'stand', seconds: 2.3 },
   // on his back, legs and arms straight up
   'legs-up': { after: 'lying', seconds: 1.2 },
+  // on his back, straight legs just above the floor, hands beside his hips; on his seat, body and legs a V
+  flat: { after: 'seated', seconds: 1.4 },
+  boat: { after: 'seated', seconds: 1.1 },
+  // the wall sit with his heels down
+  'wall-sit-flat': { after: 'stand', seconds: 1.96 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

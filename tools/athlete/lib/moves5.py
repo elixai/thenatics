@@ -11,12 +11,13 @@ def _wsit(t,D=4.0,vest=0,up=56):
     """back against the wall, thighs level, heels high; he only breathes"""
     b=np.sin(2*np.pi*t/D); w=np.sin(4*np.pi*t/D+.6); p=dict(SITS['vest' if vest else 'plain'],clav=(7,1+1.1*b),**_heels(up+.9*w*(up<90))); p['head']=p['head']-.6*b
     p=_ahead(p,.45*vest,.42*vest,-3+13*vest); p['wrist']=np.array(p['wrist'])+[0,0,.004*w]; return p
-def _towall():
+def _towall(up=56):
     """hands find the wall behind him, he sits back against it, then the arms come up and the heels lift"""
-    st=both(STAND0,hf=(-.30,0,-1),hn=(.2,-1,-.06)); T=key(_wsit(0)); s=key(_wsit(0,up=90)); hx,hz=SITS['plain']['hip']; F=_heels(90); no=dict(flat=0,palm=(0,-1,0),turn=14,rel=0); wall=lambda y,z:dict(wrist=(WX-.046,y,z),hx=1,hf=(-.30,0,-1),hn=(1,0,-.30),fist=0.,grip=0,pole=(.7,.6,.5))
+    st=both(STAND0,hf=(-.30,0,-1),hn=(.2,-1,-.06)); T=key(_wsit(0,up=up)); s=key(_wsit(0,up=90)); hx,hz=SITS['plain']['hip']; F=_heels(90); no=dict(flat=0,palm=(0,-1,0),turn=14,rel=0); wall=lambda y,z:dict(wrist=(WX-.046,y,z),hx=1,hf=(-.30,0,-1),hn=(1,0,-.30),fist=0.,grip=0,pole=(.7,.6,.5))
     a=dict(hip=(.420,.845),pelvis=68,chest=64,head=80,clav=(-4,2),**{**wall(.330,.770),'wrist':(WX-.115,.345,.760),'hx':.8},**no,**F); b=dict(hip=(hx-.035,.690),pelvis=73,chest=68,head=80,clav=(-10,6),**wall(.320,.720),**no,**F); c=dict(hip=(hx-.004,hz),pelvis=80,chest=75,head=82,clav=(-9,8),**wall(.320,.700),**no,**F)
     d=both(lerp(key(c),s,.62),wrist=(.330,.330,.640),hf=(-.75,-.05,-.66),hn=(-.3,-.8,-.5),hx=.8,fist=.08,pole=(.4,1,-.5))
     o=both(lerp(key(c),s,.18),wrist=(WX-.135,.375,.690),hf=(-.50,-.06,-.86),hn=(.55,-.75,-.30),pole=(.35,1,.10))
+    if up==90: return Keys([0,.08,.62,.95,1.18,1.32,1.56,1.90,1.96],[st,st,a,b,c,o,d,s,s])          # his heels stay down
     return Keys([0,.08,.62,.95,1.18,1.32,1.56,1.90,1.96,2.24,2.3],[st,st,a,b,c,o,d,s,s,T,T])
 def to_wall_sit(t):
     if 'wall-sit' not in _L: _L['wall-sit']=_towall()

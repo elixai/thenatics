@@ -26,7 +26,8 @@
 #          chin-hang, and -wide, -close, -one-arm: from the high bar with his palms toward him;
 #          inverted-hang (the same upside down, legs straight up); chin-top (his chin over the bar)
 #          side-plank: on his left forearm; incline-plank: his hands on the box;
-#          legs-up: on his back, legs and arms straight up
+#          legs-up: on his back, legs and arms straight up; flat: legs long, just above the
+#          floor; boat: on his seat, body and legs a V; wall-sit-flat: heels down
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
@@ -845,3 +846,31 @@
   from: legs-up
   view: { x: 0.82, y: 0.52, w: 1.6, h: 1.42, turn: -24 }
   still: 0.74
+- id: handstand-hold-against-the-wall
+  from: handstand
+  view: { x: 1.06, y: 1.0, w: 1.5, h: 2.3, turn: -14 }
+  gear: wall
+  still: 0
+- id: leg-flutters
+  from: flat
+  view: { x: 0.62, y: 0.3, w: 1.95, h: 1.0, turn: -24 }
+  fade: 0.4
+  still: 0.15
+- id: hanging-knee-raises
+  from: hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -56 }
+  gear: pull-up-bar
+  still: 0.8
+- id: boat-hold
+  from: boat
+  view: { x: 0.52, y: 0.42, w: 1.6, h: 1.15, turn: -26 }
+  still: 0
+- id: leg-raises
+  from: flat
+  view: { x: 0.62, y: 0.49, w: 1.95, h: 1.4, turn: -24 }
+  still: 0.54
+- id: wall-sit
+  from: wall-sit-flat
+  view: { x: 0.32, y: 0.76, w: 1.5, h: 1.62, turn: -52 }
+  gear: back-wall
+  still: 0

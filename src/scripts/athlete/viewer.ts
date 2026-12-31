@@ -99,7 +99,7 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   parallettes: { used: ['tuck-hold'], waits: ['stand'] },
   'dip-bars': { used: ['support'], waits: ['stand'] },
   wall: { used: ['handstand'], waits: ['stand', 'plank'] },
-  'back-wall': { used: ['wall-sit'], waits: ['stand'] },
+  'back-wall': { used: ['wall-sit', 'wall-sit-flat'], waits: ['stand'] },
   'low-bar': {
     used: [
       'low-bar', 'low-bar-wide', 'low-bar-close', 'low-bar-mixed', 'low-bar-one-arm', 'low-bar-box',
