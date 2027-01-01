@@ -42,6 +42,7 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'low-bar-box': { after: 'low-bar', seconds: 1.8 },
   'face-pull': { after: 'low-bar-close', seconds: 1.4 },
   'reverse-bar': { after: 'stand', seconds: 2.1 },
+  'reverse-bar-chin': { after: 'stand', seconds: 1.94 },
   // leaning back on his seat with his feet up: legs long, knees bent, legs long with a dumbbell held by its ends
   twist: { after: 'seated', seconds: 1.15 },
   'twist-bent': { after: 'seated', seconds: 1.0 },
@@ -103,6 +104,7 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   // hanging with his hands far apart, palms away from him; standing between the dip bars, holding them
   'hang-wide': { after: 'hang', seconds: 0.9 },
   'dip-stand': { after: 'stand', seconds: 0.9 },
+  'bars-behind': { after: 'stand', seconds: 1.64 },
   // on flat hands beside his hips, straight legs out in front, off the floor
   'l-sit': { after: 'seated', seconds: 1.4 },
   // the low bar with his palms from below, his heels further out

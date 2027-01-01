@@ -46,6 +46,8 @@
 #          fold: bent over, straight legs, hands on the floor; crab: a half squat, hands behind his head;
 #          crab-goblet: the same with a dumbbell; tuck-sit: on his seat, knees up, hands beside his hips;
 #          prone: face down, chest up, arms long in front of him
+#          reverse-bar-chin: as reverse-bar, his feet closer to it; bars-behind: leaning forward on his toes
+#          between the dip bars, his hands on them behind his back
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
@@ -1172,3 +1174,44 @@
   from: prone
   view: { x: 0.28, y: 0.26, w: 2.5, h: 1.0, turn: -30 }
   still: 1.1
+- id: hanging-bar-crunches
+  from: hang
+  view: { x: 0.22, y: 1.24, w: 2.2, h: 2.86, turn: -38 }
+  gear: pull-up-bar
+  still: 0.5
+- id: hanging-bar-crunches-weighted-vest
+  from: hang
+  view: { x: 0.22, y: 1.24, w: 2.2, h: 2.86, turn: -38 }
+  gear: [pull-up-bar, weighted-vest]
+  still: 0.4
+- id: superman-pumps
+  from: prone
+  view: { x: 0.28, y: 0.32, w: 2.5, h: 1.1, turn: -30 }
+  fade: 0.35
+  still: 1.0
+- id: reverse-australian-chin-up
+  from: reverse-bar-chin
+  view: { x: 0.40, y: 0.80, w: 1.86, h: 1.96, turn: -42 }
+  gear: back-bar
+  still: 1.0
+- id: advanced-reverse-australian-chin-up
+  from: bars-behind
+  view: { x: 0.36, y: 0.88, w: 1.9, h: 2.1, turn: -40 }
+  gear: dip-bars
+  still: 1.84
+- id: jump-negative-dips
+  from: dip-stand
+  view: { x: 0.25, y: 1.10, w: 1.9, h: 2.42, turn: -40 }
+  gear: dip-bars
+  unwind: true
+  still: 2.2
+- id: box-squats
+  from: stand-guard
+  view: { x: 0.28, y: 0.90, w: 1.9, h: 2.08, turn: -40 }
+  gear: sit-box
+  unwind: true
+  still: 1.1
+- id: high-plank-hold
+  from: plank
+  view: { x: 0.36, y: 0.34, w: 1.95, h: 1.0, turn: -20 }
+  still: 0

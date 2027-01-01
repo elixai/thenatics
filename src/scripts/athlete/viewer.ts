@@ -104,7 +104,7 @@ interface Climb {
  */
 const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   parallettes: { used: ['tuck-hold'], waits: ['stand'] },
-  'dip-bars': { used: ['support', 'dip-stand'], waits: ['stand'] },
+  'dip-bars': { used: ['support', 'dip-stand', 'bars-behind'], waits: ['stand'] },
   wall: { used: ['handstand'], waits: ['stand', 'plank'] },
   'back-wall': { used: ['wall-sit', 'wall-sit-flat'], waits: ['stand'] },
   'low-bar': {
@@ -115,7 +115,7 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
     ],
     waits: ['stand'],
   },
-  'back-bar': { used: ['reverse-bar'], waits: ['stand'] },
+  'back-bar': { used: ['reverse-bar', 'reverse-bar-chin'], waits: ['stand'] },
   'foot-box': { used: ['low-bar-box', 'low-bar-chin-box'], waits: ['stand', 'low-bar', 'low-bar-chin'] },
   bench: { used: ['bench', 'bench-reversed', 'two-benches', 'one-arm-bench', 'split', 'split-barbell', 'split-dumbbells'], waits: ['stand'] },
   'foot-bench': { used: ['two-benches', 'lean-hold'], waits: ['stand', 'seated'] },
@@ -129,7 +129,7 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   'flat-bench': { used: ['bench-barbell', 'bench-dumbbells'], waits: ['stand'] },
   'commando-bar': { used: ['commando-hang'], waits: ['stand'] },
   'sit-bench': { used: ['sit-dumbbells'], waits: ['stand', 'stand-guard'] },
-  'sit-box': { used: [], waits: ['stand', 'pistol'] },
+  'sit-box': { used: [], waits: ['stand', 'pistol', 'stand-guard'] },
   'step-box': { used: [], waits: ['stand'] },
   pole: { used: ['pistol-post'], waits: ['stand'] },
   band: { used: [], waits: ['stand', 'seated', 'twist-bent'] },
