@@ -12,7 +12,7 @@
 #          box-pike, diamond-pike, wide-pike (toes on the box), bench-plank (toes on the far-bench)
 #          low-bar, and the same with another grip: -wide, -close, -mixed, -one-arm; pulled up: -top,
 #          -wide-top, -close-top; heels on the foot-box: low-bar-box; feet further out: face-pull
-#          reverse-bar (the bar behind his back)
+#          reverse-bar (the bar behind his back, palms facing up, for pull ups)
 #          twist (leaning back, legs long, feet up), twist-bent (knees bent), twist-hold (with a dumbbell)
 #          wall-sit (back against the back-wall, on his toes)
 #          split, split-barbell, split-dumbbells (one foot behind him on the bench), split-box,
@@ -46,7 +46,7 @@
 #          fold: bent over, straight legs, hands on the floor; crab: a half squat, hands behind his head;
 #          crab-goblet: the same with a dumbbell; tuck-sit: on his seat, knees up, hands beside his hips;
 #          prone: face down, chest up, arms long in front of him
-#          reverse-bar-chin: as reverse-bar, his feet closer to it; bars-behind: leaning forward on his toes
+#          reverse-bar-chin: the same with his palms facing down, for chin ups; bars-behind: leaning forward on his toes
 #          between the dip bars, his hands on them behind his back
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
@@ -388,7 +388,7 @@
   from: reverse-bar
   view: { x: 0.46, y: 0.71, w: 1.86, h: 1.86, turn: -42 }
   gear: back-bar
-  still: 0.45
+  still: 0
 - id: russian-twist
   from: twist
   view: { x: 0.50, y: 0.39, w: 1.74, h: 1.08, turn: -42 }

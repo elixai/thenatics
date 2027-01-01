@@ -154,22 +154,7 @@ def _face(d):
     return p
 def face_pulls(t,D=2.25): return _face(seg(t,.08,.92)-seg(t,1.08,2.16))
 # ---------------------------------------------------------------- reverse: the bar behind his back, facing the floor
-RB=(.500,1.10); RT=dict(L=.955,R=.955)
-RL=dict(lo=None,hi=53.4)
-def _rev(d,th=None):
-    if th is None:
-        if RL['lo'] is None:
-            a,b=28,56
-            for _ in range(14):
-                c=(a+b)/2; p=_rev(0,c); H=solve2(p)[1]; miss=np.linalg.norm(mir(p['wrist'],1)-H['upperarm01.L']); a,b=(a,c) if miss<.5215 else (c,b)
-            RL['lo']=b
-        th=RL['lo']+(RL['hi']-RL['lo'])*d
-    m=lambda a,b:a+(b-a)*d; r=np.radians(th)
-    def g(e): hf=np.array([np.cos(np.radians(e)),0,np.sin(np.radians(e))]); hn=np.array([np.sin(np.radians(e)),0,-np.cos(np.radians(e))]); w=np.array([RB[0],m(.205,.185),RB[1]])-hf*.076-hn*.032; return dict(wrist=w,hf=hf,hn=hn,hx=1.,grip=1.,fist=0.)
-    p=dict(S=(0,0),pelvis=th-m(1,0),chest=th+m(-3,3),head=th+m(8,14),clav=(m(-14,-9),m(2,-4)),pole=(.6,m(.35,.42),m(.9,.35)),palm=(0,-1,0),turn=14,flat=0,rel=0,yaw=0,knee=(-.3,.03,-1)); e=m(2,-8); p.update(g(e)); p['ankle']=planted(RT,88,wide=.100); an=np.array([RT['L']+.060,.100,.165])
-    for _ in range(3): p.pop('S',None); p['hip']=(an[0]-.866*np.cos(r),an[2]+.866*np.sin(r)); H=solve2(p)[1]; an=np.array([p['_footL'][0][0],.1,p['_footL'][0][2]])
-    v=H['wrist.L']-H['lowerarm01.L']; e=.3*e+.7*np.degrees(np.arctan2(v[2],v[0])); p.update(g(float(np.clip(e,-40,30)))); return p
-def reverse_row(t,D=2.35): return _rev(seg(t,.10,1.0)-seg(t,1.15,2.25))
+RB=(.500,1.10)                                 # the movements are in moves22.py
 # ---------------------------------------------------------------- heels on a box
 def _elev(d,hands=None,phi=0):
     h=hands or GR['regular']; lo=TH.get('box')
@@ -231,14 +216,7 @@ def _toface():
     A=_k(_pull('close',0)); T=_k(_face(0)); o,n=_own(A,'L'),_own(T,'L'); S=lambda q,l,r:_step(_step(q,'L',**l),'R',**r); w=lambda u,h=0:heel(float(o['foot']*(1-u)+n['foot']*u),HEEL+(FHEEL-HEEL)*u,.105,h,yaw=6,knee=(-.6,.05,1)); q=lambda u:lerp(A,T,u)
     return Keys([0,.05,.20,.35,.50,.65,.80,.95,1.10,1.25,1.4],[A,A,S(q(.08),o,w(.28,.06)),S(q(.2),o,w(.55)),S(q(.35),w(.28,.06),w(.55)),S(q(.45),w(.55),w(.55)),S(q(.6),w(.55),w(.8,.05)),S(q(.72),w(.55),n),S(q(.86),w(.8,.05),n),T,T])
 to_face=_within(_toface,'lf')
-def _torev():
-    T=_k(_rev(0)); st=both(STAND0,hf=T['L']['hf'],hn=T['L']['hn']); F=ball(90,90); no=dict(palm=(0,-1,0),turn=14,flat=0,rel=0); w=np.array(T['L']['wrist']); G={k:T['L'][k] for k in('hf','hn')}; n=_own(T,'L'); S=lambda q,l,r:_step(_step(q,'L',**l),'R',**r)
-    r0=dict(hip=(AX-.020,.950),pelvis=84,chest=80,head=80,clav=(-6,2),wrist=w+np.array([-.030,.030,.060]),hx=1.,grip=.15,fist=0.,pole=(.6,1,.2),**G,**no,**F); r1={**r0,'wrist':w,'grip':1.,'hip':(AX-.030,.945)}
-    a=_k(dict(hip=(.255,.905),pelvis=77,chest=72,head=74,clav=(-8,2),wrist=w,hx=1.,grip=1.,fist=0.,pole=(.6,.7,.4),**G,**no,**F)); b=_k(dict(hip=(.300,.835),pelvis=62,chest=58,head=66,clav=(-11,2),wrist=w,hx=1.,grip=1.,fist=0.,pole=(.6,.55,.6),**G,**no,**F)); c=_k(dict(hip=(.345,.765),pelvis=50,chest=47,head=58,clav=(-13,2),wrist=w,hx=1.,grip=1.,fist=0.,pole=(.6,.4,.8),**G,**no,**F))
-    o=_own(a,'L'); up=dict(ankle=(.480,.130,.240),foot=62,toe=72,yaw=12,knee=(-1,.2,-.1)); half={**ball(58,90,0,.640,.125,8),'knee':(-1,.14,-.2)}; roll={**ball(62,90),'knee':KN}; mid=dict(ankle=(.660,.120,.250),foot=52,toe=62,yaw=8,knee=(-1,.12,-.3)); m2=dict(ankle=(.850,.108,.240),foot=46,toe=58,yaw=4,knee=(-1,.08,-.5))
-    return Keys([0,.08,.46,.62,.82,1.00,1.05,1.24,1.44,1.49,1.64,1.82,2.06,2.1],[st,st,r0,r1,S(lerp(_k(r1),a,.7),o,up),S(a,o,half),S(lerp(a,b,.3),roll,half),S(b,mid,half),S(c,n,half),S(c,n,half),S(lerp(c,T,.35),n,m2),S(lerp(c,T,.7),n,n),T,T])
-to_rev=_within(_torev,'lr')
-MOVES.update({'to-low-bar':(to_bar,2.1),'to-low-bar-wide':(to_bar_wide,.90),'to-low-bar-close':(to_bar_close,.90),'to-low-bar-mixed':(to_bar_mixed,.90),'to-low-bar-one-arm':(to_bar_one,1.15),'to-low-bar-top':(to_bar_top,.95),'to-low-bar-wide-top':(to_wide_top,.95),'to-low-bar-close-top':(to_close_top,.95),'to-low-bar-box':(to_bar_box,1.8),'to-face-pull':(to_face,1.4),'to-reverse-bar':(to_rev,2.1),
+MOVES.update({'to-low-bar':(to_bar,2.1),'to-low-bar-wide':(to_bar_wide,.90),'to-low-bar-close':(to_bar_close,.90),'to-low-bar-mixed':(to_bar_mixed,.90),'to-low-bar-one-arm':(to_bar_one,1.15),'to-low-bar-top':(to_bar_top,.95),'to-low-bar-wide-top':(to_wide_top,.95),'to-low-bar-close-top':(to_close_top,.95),'to-low-bar-box':(to_bar_box,1.8),'to-face-pull':(to_face,1.4),
        'australian-pull-ups':(row,2.2),'australian-pull-ups-close-grip':(row_close,2.15),'australian-pull-ups-weighted-vest':(row_vest,1.75),'australian-pull-up-close-grip-weighted-vest':(close_vest,1.75),'australian-pull-ups-archer-weighted-vest':(lambda t:archer(t,less=VEST),1.75),'australian-pull-ups-wide-and-shoulder-and-closed-grip-weighted-vest':(lambda t:three_grips(t,less=VEST),6.6),'wide-australian-pull-ups':(row_wide,1.75),'half-australian-pull-ups-bottom-half':(half_low,1.55),'half-australian-pull-up-top-half':(half_top,1.30),'archer-australian-pull-ups':(archer,1.75),'explosive-australian-pull-ups':(explosive,1.32),'explosive-australian-pull-ups-open-and-closed':(open_closed,2.70),'commando-australian-pull-ups':(commando,7.4),'australian-pull-up-wide-and-shoulder-and-close-grip':(three_grips,6.6),
        'australian-one-arm-pull-up':(one_arm,1.68),'one-arm-australian-pull-up-negative':(one_negative,2.7),'one-arm-australian-pull-up-hold':(one_hold,12.0),'one-arm-australian-pull-up-hold-alternating':(swap_hold,3.66),'typewriter-australian-pull-up':(typewriter,3.8),'side-to-side-australian-pull-up-negative':(side_negative,9.6),'around-the-world-australian-pull-up':(around,8.4),
-       'australian-face-pulls':(face_pulls,2.25),'reverse-australian-pull-ups':(reverse_row,2.35),'elevated-australian-pull-ups':(row_box,2.3),'elevated-australian-one-arm-pull-up-negative':(box_negative,7.9)})
+       'australian-face-pulls':(face_pulls,2.25),'elevated-australian-pull-ups':(row_box,2.3),'elevated-australian-one-arm-pull-up-negative':(box_negative,7.9)})

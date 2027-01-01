@@ -73,7 +73,7 @@ bash tools/athlete/build.sh setup
    | Walking on his hands and seat | `_lwalk()` with a table in `LWK`; the picture moves along with him, so it can go on forever |
    | Face down, chest up | `_prone()` with `BSQ`; `_superman()` with `SPM` when arms and legs leave the floor too |
    | Hips and legs up a little, from the bar | `_barcrunch()` with `HBC` |
-   | The bar or the dip bars behind his back | `_rev()` in `moves3.py`; `_revchin()` with `RCH` closer to the bar, `_pelican()` with `ADV` between the dip bars, `_stepback()` to get there |
+   | The bar or the dip bars behind his back | `_rearbar()` with a line in `RBAR`, `_pelican()` with `ADV` between the dip bars; `_stepback()` and `_backsteps()` get him there. Always: palms facing down in every Reverse Australian Chin Up, palms facing up in every Reverse Australian Pull Up |
    | Left and right alternating | write one half and `flip()` it, as in `low_high()` |
 
    Sizes are in meters. He faces -x, his left is -y, up is +z, and the floor is z = 0. Angles in a
