@@ -5,6 +5,8 @@ import {
   filterLibrary,
   fromSearchParams,
   isFiltered,
+  levelNames,
+  LEVELS,
   MUSCLE_CATEGORIES,
   muscleCategories,
   NO_FILTER,
@@ -12,16 +14,18 @@ import {
   type LibraryEntry,
 } from './library';
 
-const entry = (name: string, muscles: string[], equipment: string[] = ['none'], tags: string[] = []): LibraryEntry => ({
+const ALL = ['beginner', 'intermediate', 'advanced'];
+const entry = (name: string, muscles: string[], equipment: string[] = ['none'], tags: string[] = [], levels = ALL): LibraryEntry => ({
   id: name,
   name,
+  levels,
   muscles: muscleCategories(muscles),
   equipment,
   tags,
 });
 const LIST = [
-  entry('Australian Pull Ups', ['back', 'biceps', 'rear-deltoid'], ['low-bar'], ['Upper back and lats', 'Biceps', 'Low bar']),
-  entry('Diamond Push Ups - Weighted Vest', ['triceps', 'chest', 'shoulders'], ['weighted-vest'], ['Triceps', 'Chest', 'Weighted vest']),
+  entry('Australian Pull Ups', ['back', 'biceps', 'rear-deltoid'], ['low-bar'], ['Upper back and lats', 'Biceps', 'Low bar'], ['beginner', 'intermediate']),
+  entry('Diamond Push Ups - Weighted Vest', ['triceps', 'chest', 'shoulders'], ['weighted-vest'], ['Advanced', 'Triceps', 'Chest', 'Weighted vest'], ['advanced']),
   entry('Dips', ['triceps', 'chest'], ['dip-bars'], ['Triceps', 'Chest', 'Dip bars']),
   entry('Seated In & Outs', ['abs'], ['none'], ['Abs', 'No equipment']),
   entry('Squats', ['quads', 'glutes'], ['none'], ['Quads', 'Legs', 'No equipment']),
@@ -55,13 +59,22 @@ describe('exercise library', () => {
     expect(find({ muscles: ['legs'], equipment: ['low-bar'] })).toEqual([]);
   });
 
+  it('filters by level, where an exercise can suit more than one', () => {
+    expect(find({ levels: ['beginner'] })).toEqual(['Australian Pull Ups', 'Dips', LIST[3].name, 'Squats', 'Tricep Extension']);
+    expect(find({ levels: ['advanced'], muscles: ['chest'] })).toEqual([LIST[1].name, 'Dips']);
+    expect(find({ levels: ['intermediate', 'advanced'] })).toHaveLength(LIST.length);
+    expect(find({ levels: ['beginner'], query: 'diamond' })).toEqual([]);
+    expect(find({ query: 'advanced' })).toEqual([LIST[1].name]);
+    expect(levelNames(['advanced', 'beginner'])).toEqual(['Beginner', 'Advanced']);
+  });
+
   it('keeps the filter in the address', () => {
-    const chips = { muscles: MUSCLE_CATEGORIES.map((c) => c.id), equipment: ['none', 'low-bar'] };
-    const filter = { query: 'in & outs', muscles: ['chest', 'abs'], equipment: ['none'] };
-    expect(toSearchParams(filter)).toBe('?q=in+%26+outs&muscles=chest,abs&equipment=none');
+    const chips = { levels: LEVELS.map((l) => l.id), muscles: MUSCLE_CATEGORIES.map((c) => c.id), equipment: ['none', 'low-bar'] };
+    const filter = { query: 'in & outs', levels: ['beginner', 'advanced'], muscles: ['chest', 'abs'], equipment: ['none'] };
+    expect(toSearchParams(filter)).toBe('?q=in+%26+outs&levels=beginner,advanced&muscles=chest,abs&equipment=none');
     expect(fromSearchParams(toSearchParams(filter), chips)).toEqual(filter);
     expect(toSearchParams(NO_FILTER)).toBe('');
-    expect(fromSearchParams('?muscles=nose,abs&equipment=', chips)).toEqual({ ...NO_FILTER, muscles: ['abs'] });
+    expect(fromSearchParams('?levels=expert&muscles=nose,abs&equipment=', chips)).toEqual({ ...NO_FILTER, muscles: ['abs'] });
     expect([isFiltered(filter), isFiltered(NO_FILTER)]).toEqual([true, false]);
   });
 

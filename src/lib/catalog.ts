@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { MUSCLE_CATEGORIES, muscleCategories, NO_EQUIPMENT, type LibraryEntry } from './library';
+import { levelNames, LEVELS, MUSCLE_CATEGORIES, muscleCategories, NO_EQUIPMENT, type LibraryEntry } from './library';
 import { performedExercises } from './media';
 
 export type Program = CollectionEntry<'programs'>;
@@ -74,7 +74,7 @@ export async function exerciseLibrary() {
   const { exerciseById, muscleById, equipmentById } = await loadCatalog();
   const byName = new Map<string, LibraryEntry & { muscleNames: string[]; equipmentNames: string[] }>();
   for (const id of performedExercises()) {
-    const { name, muscles, equipment } = exerciseById.get(id)!.data;
+    const { name, muscles, equipment, levels } = exerciseById.get(id)!.data;
     // Two programs spell "Plank In and Out + Open and Closed" differently; here it's one exercise.
     const key = name.toLowerCase();
     if (byName.has(key)) continue;
@@ -84,9 +84,11 @@ export async function exerciseLibrary() {
     byName.set(key, {
       id,
       name,
+      levels,
       muscles: chips,
       equipment: equipment.length ? equipment : [NO_EQUIPMENT],
       tags: [
+        ...levelNames(levels),
         ...muscleNames,
         ...MUSCLE_CATEGORIES.filter((c) => chips.includes(c.id)).map((c) => c.name),
         ...(needs.length ? needs.map((q) => q.short) : ['No equipment']),
@@ -104,7 +106,7 @@ export function programWorkoutCount(program: Program): number {
   return program.data.weeks.reduce((n, w) => n + w.days.filter((d) => d !== 'rest').length, 0);
 }
 
-export const levelLabel = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' } as const;
+export const levelLabel = Object.fromEntries(LEVELS.map((l) => [l.id, l.name])) as Record<(typeof LEVELS)[number]['id'], string>;
 
 /** The program's name for a week: "Week 1", "Part Three", "Introduction Lessons". */
 export function weekLabel(program: Program | undefined, week: number): string {

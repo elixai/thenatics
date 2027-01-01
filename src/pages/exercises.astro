@@ -7,7 +7,7 @@ import ExerciseMedia from '../components/ExerciseMedia.astro';
 import ExerciseDialog from '../components/ExerciseDialog.astro';
 import AthleteFiles from '../components/AthleteFiles.astro';
 import { exerciseLibrary } from '../lib/catalog';
-import { MUSCLE_CATEGORIES, NO_EQUIPMENT } from '../lib/library';
+import { levelNames, LEVELS, MUSCLE_CATEGORIES, NO_EQUIPMENT } from '../lib/library';
 import { exerciseMedia } from '../lib/media';
 import { url } from '../lib/paths';
 
@@ -25,6 +25,8 @@ const about = ({ muscles, equipment }: (typeof entries)[number]) =>
     .filter((list) => list.length)
     .map((list) => list.join(', '))
     .join(' • ');
+/** And below that, whom it suits. */
+const suits = ({ levels }: (typeof entries)[number]) => (levels.length === LEVELS.length ? 'All levels' : levelNames(levels).join(', '));
 const data = entries.map((e) => ({ ...e, media: exerciseMedia(e.id) }));
 ---
 
@@ -49,6 +51,15 @@ const data = entries.map((e) => ({ ...e, media: exerciseMedia(e.id) }));
           spellcheck="false"
         />
         <button class="lib-search__clear" type="button" data-clear-search aria-label="Clear search" hidden><Icon name="close" /></button>
+      </div>
+      <div class="lib-chips" role="group" aria-label="Level">
+        {
+          LEVELS.map((l) => (
+            <button class="lib-chip" type="button" data-kind="levels" value={l.id} aria-pressed="false">
+              {l.name}
+            </button>
+          ))
+        }
       </div>
       <div class="lib-chips" role="group" aria-label="Muscles">
         {
@@ -88,6 +99,7 @@ const data = entries.map((e) => ({ ...e, media: exerciseMedia(e.id) }));
               <span class="lib-item__text">
                 <strong>{e.name}</strong>
                 <span>{about(e)}</span>
+                <span>{suits(e)}</span>
               </span>
             </button>
           </li>
@@ -177,6 +189,13 @@ const data = entries.map((e) => ({ ...e, media: exerciseMedia(e.id) }));
   }
   .lib-search__clear :global(svg) {
     width: 16px;
+  }
+
+  /* On a small phone the chips would cover half of the list, so there they scroll away with the title. */
+  @media (max-height: 640px) {
+    .lib-filter {
+      position: static;
+    }
   }
 
   /* One row for each kind, scrolling sideways to the edges of the screen. */

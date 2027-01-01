@@ -162,12 +162,13 @@ const offlineUrls = [...new Set([playPath(program.id, week, workout.data.slug), 
 
   {
     slugs.map((slug) => {
-      const { name, muscles, equipment } = exerciseById.get(slug)!.data;
+      const { name, levels, muscles, equipment } = exerciseById.get(slug)!.data;
       return (
         <ExerciseDialog
           id={`ex-${slug}`}
           name={name}
           media={mediaFor(slug)}
+          levels={levels}
           muscles={muscles.map((m) => muscleById.get(m)?.name ?? m)}
           equipment={equipment.map((q) => equipmentById.get(q)?.name ?? q)}
         />

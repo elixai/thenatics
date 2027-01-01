@@ -79,6 +79,11 @@ export const exerciseSchema = z.object({
   name: z.string(),
   muscles: z.array(z.string()).min(1),
   equipment: z.array(z.string()).default([]),
+  /** Whom it suits: one level or more. */
+  levels: z
+    .array(levelSchema)
+    .min(1)
+    .refine((levels) => new Set(levels).size === levels.length, 'a level is listed twice'),
   /** True when the exercise is done on each side; the player can mirror its clip. */
   sided: z.boolean().default(false),
 });

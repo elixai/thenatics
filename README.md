@@ -38,7 +38,7 @@ src/
   content/
     programs/*.md            one file per program: level, category, weeks and day slots
     workouts/<program>/*.yaml one file per workout: blocks, sets, exercises, rest
-    exercises/*.md           one file per exercise: name, muscles, equipment, sided
+    exercises/*.md           one file per exercise: name, muscles, equipment, levels, sided
   data/muscles.yaml          muscle list (ids used by exercises and the body map)
   data/equipment.yaml        equipment list
   data/moves.yaml            the exercises the 3D athlete performs, with camera and equipment
@@ -68,9 +68,13 @@ public/manifest.webmanifest  home-screen app details
 name: Shoulder Taps
 muscles: [abs, obliques, shoulders]   # ids from src/data/muscles.yaml
 equipment: []                         # ids from src/data/equipment.yaml
+levels: [beginner, intermediate]      # whom it suits: beginner, intermediate, advanced; one or more
 sided: true                           # done on each side; the player can mirror its clip
 ---
 ```
+
+Where a `levels` line ends in `# estimate`, the levels are a guess; the others are as Thenx shows them. Take the
+note away once you've checked one.
 
 **A workout:** copy `src/content/workouts/neh-beginner/w1-upper-body.yaml`. Each block repeats
 its items `sets` times; `rest` is seconds after an item; `restAfterBlock` replaces the last rest.
@@ -106,8 +110,8 @@ during the rest before it. Drag sideways to see him from another side. The lists
 ## The Exercises page
 
 `/exercises/`, linked from the start page, lists every exercise in `moves.yaml`; a new one appears by itself. A tap
-opens the athlete performing it. The search looks at names, muscles and equipment. Muscle and equipment chips can be
-combined: chips of one kind widen the list (Chest or Back), the two kinds narrow it (and No equipment). The choice is
+opens the athlete performing it. The search looks at names, levels, muscles and equipment. Level, muscle and equipment
+chips can be combined: chips of one kind widen the list (Chest or Back), the kinds narrow it (and No equipment). The choice is
 kept in the page's address. Which muscles a chip covers is in `src/lib/library.ts`; an equipment chip's label is
 `short` in `src/data/equipment.yaml`.
 

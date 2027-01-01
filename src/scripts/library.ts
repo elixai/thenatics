@@ -4,7 +4,7 @@
  * so they survive a reload and can be shared.
  */
 import type { MediaInfo, MoveInfo } from '../lib/types';
-import { filterLibrary, fromSearchParams, isFiltered, NO_FILTER, toSearchParams, type LibraryEntry, type LibraryFilter } from '../lib/library';
+import { CHIP_KINDS, filterLibrary, fromSearchParams, isFiltered, levelNames, NO_FILTER, toSearchParams, type ChipKind, type LibraryEntry, type LibraryFilter } from '../lib/library';
 import { createStage, setStage } from './athlete/stage';
 import { closableSheets, openDialog } from './dialog';
 
@@ -29,8 +29,8 @@ const rows = new Map([...list.querySelectorAll<HTMLElement>('[data-exercise]')].
 
 // ---------- searching and filtering ----------
 
-const chipIds = (kind: 'muscles' | 'equipment') => chips.filter((c) => c.dataset.kind === kind).map((c) => c.value);
-let filter: LibraryFilter = fromSearchParams(location.search, { muscles: chipIds('muscles'), equipment: chipIds('equipment') });
+const chipIds = (kind: ChipKind) => chips.filter((c) => c.dataset.kind === kind).map((c) => c.value);
+let filter: LibraryFilter = fromSearchParams(location.search, { levels: chipIds('levels'), muscles: chipIds('muscles'), equipment: chipIds('equipment') });
 
 function show() {
   const hits = filterLibrary(entries, filter);
@@ -41,7 +41,7 @@ function show() {
   count.textContent = `${filtered ? `${hits.length} of ` : ''}${entries.length} exercises`;
   $('.lib-status [data-clear]').hidden = !filtered || !hits.length; // with no results there's a bigger one
   clearSearch.hidden = !input.value;
-  for (const c of chips) c.setAttribute('aria-pressed', String(filter[c.dataset.kind as 'muscles' | 'equipment'].includes(c.value)));
+  for (const c of chips) c.setAttribute('aria-pressed', String(filter[c.dataset.kind as ChipKind].includes(c.value)));
 }
 
 let saving = 0;
@@ -68,7 +68,7 @@ form.addEventListener('submit', (e) => {
 });
 for (const chip of chips) {
   chip.addEventListener('click', () => {
-    const kind = chip.dataset.kind as 'muscles' | 'equipment';
+    const kind = chip.dataset.kind as ChipKind;
     const on = filter[kind].includes(chip.value);
     change({ [kind]: on ? filter[kind].filter((c) => c !== chip.value) : [...filter[kind], chip.value] });
   });
@@ -83,7 +83,7 @@ document.querySelectorAll('[data-clear]').forEach((button) =>
 input.value = filter.query;
 show();
 // A chip chosen earlier may be out of sight at the end of its row.
-for (const kind of ['muscles', 'equipment'] as const) {
+for (const kind of CHIP_KINDS) {
   const first = chips.find((c) => c.dataset.kind === kind && filter[kind].includes(c.value));
   if (first) first.parentElement!.scrollLeft = first.offsetLeft - first.parentElement!.offsetLeft - 60;
 }
@@ -96,10 +96,14 @@ const tag = (text: string, className = '') => Object.assign(document.createEleme
 list.addEventListener('click', (e) => {
   const id = (e.target as HTMLElement).closest<HTMLElement>('[data-exercise]')?.dataset.exercise;
   if (!id) return;
-  const { name, media, muscleNames, equipmentNames } = byId.get(id)!;
+  const { name, media, levels, muscleNames, equipmentNames } = byId.get(id)!;
   sheet.setAttribute('aria-label', name);
   sheet.querySelector('h2')!.textContent = name;
-  sheet.querySelector('.ex-dialog__tags')!.replaceChildren(...muscleNames.map((m) => tag(m)), ...equipmentNames.map((q) => tag(q, 'eq')));
+  sheet.querySelector('.ex-dialog__tags')!.replaceChildren(
+    ...levelNames(levels).map((l) => tag(l, 'level')),
+    ...muscleNames.map((m) => tag(m)),
+    ...equipmentNames.map((q) => tag(q, 'eq')),
+  );
   // A new place each time: there he starts at once instead of first walking over from the last exercise.
   const stage = createStage();
   sheet.querySelector('.ex-dialog__media')!.replaceChildren(stage);
