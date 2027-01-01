@@ -47,6 +47,7 @@ import {
   Gear,
   flatBench,
   handBench,
+  handBand,
   handBox,
   headPost,
   HUNG,
@@ -160,7 +161,7 @@ const exits = (unwind: NonNullable<MoveInfo['unwind']>, duration: number) =>
 /** Sitting with his feet where a band from the post goes around them. */
 const SITTING: Pose[] = ['seated', 'twist-bent'];
 /** Hanging from the high bar. */
-const HANGING: Pose[] = ['hang', 'reverse-hang', 'hang-wide', 'chin-hang', 'chin-hang-wide', 'chin-hang-close', 'chin-hang-one-arm', 'inverted-hang', 'chin-top', 'pull-top'];
+const HANGING: Pose[] = ['hang', 'hanging-l', 'hanging-tuck', 'reverse-hang', 'hang-wide', 'chin-hang', 'chin-hang-wide', 'chin-hang-close', 'chin-hang-one-arm', 'inverted-hang', 'chin-top', 'pull-top'];
 /** Positions high up: the camera waits until he is down again before it turns to what comes next. */
 const UP_THERE: Pose[] = [...HANGING, 'commando-hang', 'handstand'];
 const passesTheFloor = (from: Pose, to: Pose) => route(from, to).some((p) => !UP_THERE.includes(p));
@@ -209,6 +210,7 @@ export class Athlete {
     'back-band': new Gear(),
     'foot-band': new Gear(),
     'side-band': new Gear(),
+    'hand-band': new Gear(),
     'hung-bands': new Gear(),
     'hung-bands-high': new Gear(),
     'hung-rings': new Gear(),
@@ -323,6 +325,7 @@ export class Athlete {
     athlete.gear['back-band'] = backBand(bone);
     athlete.gear['foot-band'] = footBand(bone);
     athlete.gear['side-band'] = footBand(bone, 'R');
+    athlete.gear['hand-band'] = handBand(bone);
     athlete.gear['hung-bands'] = hungBands(bone('foot_L'), bone('foot_R'), HUNG.bands);
     athlete.gear['hung-bands-high'] = hungBands(bone('foot_L'), bone('foot_R'), HUNG['bands-high']);
     athlete.gear['hung-rings'] = hungRings(bone('foot_L'), bone('foot_R'), HUNG.rings);
@@ -330,7 +333,7 @@ export class Athlete {
     athlete.skull = bone('head');
     athlete.ends = [athlete.skull, bone('foot_L'), bone('foot_R')];
     athlete.hips = [bone('root'), ...['L', 'R'].flatMap((s) => [bone(`upperleg01_${s}`), bone(`lowerleg01_${s}`)])];
-    athlete.scene.add(man, ...(['strap', 'back-band', 'foot-band', 'side-band', 'hung-bands', 'hung-bands-high', 'hung-rings', 'press-bar'] as const).map((g) => athlete.gear[g].group));
+    athlete.scene.add(man, ...(['strap', 'back-band', 'foot-band', 'side-band', 'hand-band', 'hung-bands', 'hung-bands-high', 'hung-rings', 'press-bar'] as const).map((g) => athlete.gear[g].group));
     athlete.mixer = new AnimationMixer(man);
     athlete.mixer.addEventListener('finished', ({ action }) => athlete.arrive(action));
     return athlete;
@@ -612,6 +615,8 @@ export class Athlete {
           return this.inHand('stand-band', 0.62);
         case 'side-band':
           return this.inHand('side-band', 0.5);
+        case 'hand-band':
+          return this.inHand('prone-band', 0.5);
         case 'press-bar':
           return this.inHand('bench-barbell', 0.88);
       }
@@ -830,6 +835,7 @@ export class Athlete {
     await this.show({ move, mode: 'perform', mirror: false });
     this.mixer.setTime(second);
     this.draw();
+    this.draw(); // the soft shadow of a band is one picture behind
     return this.canvas.toDataURL('image/png');
   }
 }

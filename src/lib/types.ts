@@ -68,6 +68,7 @@ export const POSE_NAMES = [
   'reverse-hang', 'support-lean', 'incline-wide', 'incline-pseudo',
   'planche', 'planche-lean', 'feet-in-bands', 'feet-in-rings', 'straddle', 'straddle-lean', 'feet-in-bands-high',
   'side-band', 'knee-up', 'knee-up-reach', 'hollow', 'elbows', 'legs-in', 'post-hold', 'star',
+  'hanging-l', 'hanging-tuck', 'prone-band',
 ] as const;
 export type Pose = (typeof POSE_NAMES)[number];
 
@@ -75,7 +76,7 @@ export type Pose = (typeof POSE_NAMES)[number];
 export const GEAR_NAMES = [
   'pull-up-bar', 'commando-bar', 'parallettes', 'dip-bars', 'wall', 'back-wall',
   'low-bar', 'back-bar', 'bench', 'foot-bench', 'far-bench', 'decline-bench', 'stool', 'box', 'foot-box', 'hand-box', 'tall-box', 'hand-bench', 'flat-bench', 'sit-bench', 'sit-box', 'step-box', 'pole', 'dumbbell', 'dumbbell-ends', 'dumbbell-upright', 'dumbbells', 'barbell', 'press-bar', 'band', 'back-band', 'foot-band', 'weighted-vest',
-  'hung-bands', 'hung-bands-high', 'hung-rings', 'head-post', 'side-band',
+  'hung-bands', 'hung-bands-high', 'hung-rings', 'head-post', 'side-band', 'hand-band',
 ] as const;
 export type GearName = (typeof GEAR_NAMES)[number];
 

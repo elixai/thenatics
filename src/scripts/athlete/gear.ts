@@ -593,6 +593,60 @@ const AROUND = [
 /** Down the outside of his shoe and in under it, seen from the ankle: outward, up. */
 const UNDER = [[0.062, -0.045], [0.064, -0.09], [-0.05, -0.0935]];
 
+/** Stretched between his fists, its ends hanging out of them on the outside. */
+export const handBand = (bone: (name: string) => Object3D) => {
+  const loop = 16;
+  const between = 10;
+  const half = loop + 2;
+  const { gear, spots, lay } = strap(2 * half + between, false, 0.012, '#777'); // lighter than his shirt, darker than his arms
+  const sides = (['left', 'right'] as const).map((s) => ({
+    hand: bone(s === 'left' ? 'wrist_L' : 'wrist_R'),
+    held: HELD[s],
+    grip: new Vector3(),
+    out: new Vector3(),
+    wide: new Vector3(),
+  }));
+  const up = new Vector3(0, 1, 0);
+  const R = 0.05;
+  gear.follow = () => {
+    for (const side of sides) {
+      side.grip.set(...side.held.at);
+      side.hand.localToWorld(side.grip);
+      side.out.set(...side.held.along).transformDirection(side.hand.matrixWorld);
+    }
+    const [left, right] = sides;
+    sides.forEach((side, i) => {
+      // the way his fist points, away from the other one
+      if (side.out.dot(up.subVectors(side.grip, sides[1 - i].grip)) < 0) side.out.negate();
+      up.set(0, 1, 0);
+      const level = side.wide.set(side.out.x, 0, side.out.z).normalize();
+      const at = (k: number) => spots[i ? spots.length - 1 - k : k];
+      const edge = at(loop).p.copy(side.grip).addScaledVector(side.out, 0.045);
+      for (let k = 0; k < loop; k++) {
+        const a = Math.PI / 2 - (2 * Math.PI * k) / loop;
+        const spot = at(k);
+        spot.out.copy(level).multiplyScalar(Math.cos(a)).addScaledVector(up, Math.sin(a));
+        spot.p.copy(edge).addScaledVector(level, R * 0.8 * Math.cos(a)).addScaledVector(up, R * (Math.sin(a) - 1));
+        spot.p.y = Math.max(spot.p.y, 0.004);
+      }
+      at(loop).out.copy(up);
+      at(loop + 1).out.copy(up);
+      at(loop + 1).p.copy(side.grip).addScaledVector(side.out, -0.045);
+      level.crossVectors(up, level);
+      for (let k = 0; k < half; k++) at(k).wide.copy(level).multiplyScalar(i ? -1 : 1);
+    });
+    for (let k = 0; k < between; k++) {
+      const spot = spots[half + k];
+      const u = (k + 1) / (between + 1);
+      spot.p.lerpVectors(spots[half - 1].p, spots[half + between].p, u);
+      spot.wide.lerpVectors(left.wide, right.wide.clone().negate(), u).normalize();
+      spot.out.copy(up);
+    }
+    lay();
+  };
+  return gear;
+};
+
 /** Under his shoes and up to his hands, or on one side only; it stretches between them. */
 export const footBand = (bone: (name: string) => Object3D, only?: 'L' | 'R') => {
   const free = 26; // spots between his hand and his shoe

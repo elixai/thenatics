@@ -182,6 +182,11 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   // lying with his feet up in front of him; flat with both hands at a post behind his head
   'legs-in': { after: 'lying', seconds: 0.72 },
   'post-hold': { after: 'flat', seconds: 1.25 },
+  // hanging from the high bar, his legs level: long, or with bent knees
+  'hanging-l': { after: 'hang', seconds: 1.05 },
+  'hanging-tuck': { after: 'hang', seconds: 1.05 },
+  // on his stomach with a band between his fists
+  'prone-band': { after: 'prone', seconds: 0.5 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

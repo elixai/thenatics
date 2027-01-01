@@ -57,6 +57,8 @@
 #          knee-up-reach: the same, arms straight ahead;
 #          hollow: flat with head and shoulders up, hands under his hips; elbows: on his elbows, legs long;
 #          star: arms and legs spread; legs-in: lying, feet up in front of him; post-hold: flat, his hands at the head-post
+#          hanging-l and hanging-tuck: from the bar, thighs level, legs long or knees bent;
+#          prone-band: on his stomach, arms long in front of him, a band between his fists;
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
@@ -69,7 +71,7 @@
 #        dumbbell-upright (in front of his chest, both hands around its upper end),
 #        dumbbells (one in each hand), barbell (on his back), press-bar (in both hands), band (tied to a post), back-band (across his
 #        back), foot-band (under his shoes, up to his hands), side-band (the same on his right side only), head-post (behind his
-#        head, for his hands), hung-bands, hung-bands-high and hung-rings (from above, for his feet), weighted-vest
+#        head, for his hands), hand-band (between his fists), hung-bands, hung-bands-high and hung-rings (from above, for his feet), weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
 # unwind true when he can't leave halfway, as in a handstand: he goes back to the start first.
 #        The movement must look right backward too. A number when he passes that position more
@@ -1394,3 +1396,23 @@
   gear: dumbbell
   fade: 0.45
   still: 0.77
+- id: hanging-l-sit-hold
+  from: hanging-l
+  view: { x: 0.06, y: 1.24, w: 2.3, h: 2.86, turn: -34 }
+  gear: pull-up-bar
+  still: 0
+- id: hanging-tuck-l-sit-hold
+  from: hanging-tuck
+  view: { x: 0.22, y: 1.24, w: 2.2, h: 2.86, turn: -52 }
+  gear: pull-up-bar
+  still: 0
+- id: laying-band-rows
+  from: prone-band
+  view: { x: 0.28, y: 0.30, w: 2.4, h: 1.1, turn: -40 }
+  gear: hand-band
+  still: 1.25
+- id: butterflies
+  from: prone
+  view: { x: 0.28, y: 0.34, w: 2.5, h: 1.16, turn: -36 }
+  fade: 0.35
+  still: 1.06
