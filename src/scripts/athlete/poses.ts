@@ -153,6 +153,35 @@ export const POSES: Record<Pose, { after?: Pose; seconds: number }> = {
   'tuck-sit': { after: 'seated', seconds: 1.1 },
   // face down, chest up, arms long in front of him
   prone: { after: 'plank', seconds: 1.7 },
+  // hanging from the high bar with his arms behind him, after going through heels over head
+  'reverse-hang': { after: 'hang', seconds: 3 },
+  // on straight arms between the dip bars, leaning forward, his body one line
+  'support-lean': { after: 'support', seconds: 1.1 },
+  // hands on the bench, far apart; on the box next to his waist, his shoulders in front of them
+  'incline-wide': { after: 'stand', seconds: 2.2 },
+  'incline-pseudo': { after: 'stand', seconds: 2.2 },
+  // a high plank with his fingers out to the sides, on his toes; then leaning far forward
+  planche: { after: 'plank', seconds: 1.5 },
+  'planche-lean': { after: 'planche', seconds: 1 },
+  // the same with his feet held up by bands or rings that hang from above
+  'feet-in-bands': { after: 'planche', seconds: 1.5 },
+  'feet-in-rings': { after: 'planche', seconds: 1.7 },
+  // hands on the parallettes, legs wide apart: hips back, heels down; on his toes, leaning forward; his feet in bands
+  straddle: { after: 'stand', seconds: 2.4 },
+  'straddle-lean': { after: 'straddle', seconds: 0.95 },
+  'feet-in-bands-high': { after: 'straddle', seconds: 1.5 },
+  // standing on a band, its end in his right hand, the other hand on his chest
+  'side-band': { after: 'stand', seconds: 0.8 },
+  // on his left leg, the other knee up; the same with his arms straight ahead
+  'knee-up': { after: 'stand', seconds: 0.85 },
+  'knee-up-reach': { after: 'stand', seconds: 0.85 },
+  // flat with his head and shoulders up, hands under his hips; on his elbows, legs long; arms and legs spread
+  hollow: { after: 'flat', seconds: 0.95 },
+  elbows: { after: 'seated', seconds: 1.2 },
+  star: { after: 'flat', seconds: 0.95 },
+  // lying with his feet up in front of him; flat with both hands at a post behind his head
+  'legs-in': { after: 'lying', seconds: 0.72 },
+  'post-hold': { after: 'flat', seconds: 1.25 },
 };
 
 /** A position and all those he passes on the way to it from standing. */

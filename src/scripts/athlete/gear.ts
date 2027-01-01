@@ -6,9 +6,11 @@ import {
   ExtrudeGeometry,
   Group,
   LatheGeometry,
+  MathUtils,
   Matrix4,
   Mesh,
   MeshStandardMaterial,
+  Quaternion,
   Shape,
   SphereGeometry,
   TorusGeometry,
@@ -22,12 +24,15 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
  * His equipment, built from simple shapes and faded in when an exercise needs it.
  * Positions are in meters and match where his hands close and his feet land (BAR, PX, PY, PZ, DX, DY, DZ and WALL in
  * tools/athlete/lib/moves.py; BX, BH, SH, FX, FAR and BOX in moves2.py; LB, RB and BOXX in moves3.py; WX in moves5.py;
- * the split squats in moves6.py stand at the same bench and box; HB in moves11.py; SAT and PO in moves12.py; TXB in moves19.py).
+ * the split squats in moves6.py stand at the same bench and box; HB in moves11.py; SAT and PO in moves12.py; TXB in moves19.py;
+ * HUP and HPO in moves23.py).
  */
 export class Gear {
   readonly group = new Group();
   /** For something that moves with him: called before each picture in which it shows. */
   follow?: () => void;
+  /** What hangs free until he is in it: true once he is. */
+  worn = false;
   private shown = 0;
   private materials = new Set<MeshStandardMaterial>();
 
@@ -364,6 +369,16 @@ export const pole = () =>
     add(new RoundedBoxGeometry(0.34, 0.03, 0.34, 2, 0.006), steel, x, 0.0145, z);
   });
 
+/** A post close behind his head, for both hands while he lies on his back. */
+export const headPost = () =>
+  new Gear((add) => {
+    const steel = material('#1b1b1b', 0.42, 0.35);
+    const [x, height] = [1.64, 1.3];
+    add(tube(0.034, height), steel, x, height / 2, 0);
+    add(new SphereGeometry(0.034, 20, 10, 0, Math.PI * 2, 0, 1.6), steel, x, height, 0);
+    add(new RoundedBoxGeometry(0.34, 0.03, 0.34, 2, 0.006), steel, x + 0.1, 0.0145, 0);
+  });
+
 /** A rubber strap through a row of spots, which move with him. closed: its end is its beginning. */
 const strap = (n: number, closed: boolean, half: number, color = '#171717', thick = 0.0022) => {
   const spots = Array.from({ length: n }, () => ({ p: new Vector3(), out: new Vector3(), wide: new Vector3() }));
@@ -458,6 +473,113 @@ export const band = (left: Object3D, right: Object3D) => {
   return gear;
 };
 
+/** Around the front of his ankle, where his weight rests on it, seen from the ankle: outward, ahead. */
+const LOOP = Array.from({ length: 13 }, (_, i) => [0.052 * Math.cos((i * Math.PI) / 12), 0.056 * Math.sin((i * Math.PI) / 12) - 0.004]);
+/** How far above the ankle joint that is. */
+const ABOVE = 0.052;
+const OVERHEAD = 2.9;
+/** Where his feet are when he puts them in, and how they are turned then (forward: the way his toes point). */
+type Hung = { x: number; y: number; z: number; pitch: number };
+export const HUNG = {
+  bands: { x: 1.223, y: 0.269, z: 0.095, pitch: -12.6 },
+  'bands-high': { x: 1.321, y: 0.288, z: 0.095, pitch: 9.4 },
+  rings: { x: 1.336, y: 0.525, z: 0.095, pitch: -18.8 },
+} satisfies Record<string, Hung>;
+
+/** His foot, or the place where it will be: what hangs there moves over to it as it comes close. */
+const caught = (gear: Gear, bone: Object3D, m: number, rest: Hung) => {
+  const at = new Vector3();
+  const foot = new Vector3();
+  const turn = new Quaternion();
+  const own = new Quaternion();
+  const a = MathUtils.degToRad(rest.pitch);
+  // his toes point ahead (-x) when he stands, and down when the foot stands upright on them
+  const ahead = new Vector3(-Math.sin(a), -Math.cos(a), 0);
+  const up = new Vector3(-Math.cos(a), Math.sin(a), 0);
+  turn.setFromRotationMatrix(new Matrix4().makeBasis(up.clone().cross(ahead), up, ahead));
+  const free = turn.clone();
+  return () => {
+    at.set(rest.x, rest.y, m * rest.z);
+    bone.getWorldPosition(foot);
+    const near = gear.worn ? 1 : 1 - MathUtils.smoothstep(foot.distanceTo(at), 0.01, 0.15);
+    at.lerp(foot, near);
+    turn.slerpQuaternions(free, bone.getWorldQuaternion(own), near);
+    return { at, turn };
+  };
+};
+
+/** A band for each foot, hanging down from above and around the front of his ankle. */
+export const hungBands = (left: Object3D, right: Object3D, rest: Hung) => {
+  const strand = 10;
+  const both = ([[left, 1], [right, -1]] as const).map(([bone, m]) => ({ m, bone, ...strap(LOOP.length + 2 * strand, false, 0.0105) }));
+  const gear = both[0].gear;
+  for (const mesh of [...both[1].gear.group.children]) gear.take(mesh as Mesh);
+  const feet = both.map(({ m, bone }) => caught(gear, bone, m, rest));
+  const v = new Vector3();
+  const x = new Vector3(1, 0, 0);
+  gear.follow = () =>
+    both.forEach(({ m, spots, lay }, f) => {
+      const { at, turn } = feet[f]();
+      const n = LOOP.length;
+      LOOP.forEach(([out, ahead], i) => {
+        const spot = spots[strand + i];
+        spot.p.set(m * out, ABOVE, ahead).applyQuaternion(turn).add(at);
+        spot.out.set(m * out, 0, ahead + 0.004).applyQuaternion(turn).normalize();
+        spot.wide.set(0, 1, 0).applyQuaternion(turn);
+      });
+      for (const [edge, end, way] of [[strand, 0, 1], [strand + n - 1, 2 * strand + n - 1, -1]] as const)
+        for (let k = 0; k < strand; k++) {
+          const spot = spots[end + way * k];
+          const u = 1 - k / strand; // 1 overhead
+          const from = spots[edge];
+          v.set(1.16, OVERHEAD, m * (0.11 + way * 0.012));
+          spot.p.lerpVectors(from.p, v, u);
+          spot.wide.copy(from.wide).lerp(x, Math.min(1, 3 * u)).normalize();
+          v.sub(from.p).normalize();
+          spot.out.crossVectors(spot.wide, v).multiplyScalar(way * m).normalize();
+        }
+      lay();
+    });
+  return gear;
+};
+
+/** A ring for each foot on a strap from above; his ankles rest in them. */
+export const hungRings = (left: Object3D, right: Object3D, rest: Hung) => {
+  const R = 0.105;
+  const light = material('#e6e6e6', 0.5);
+  const web = material('#222', 0.8);
+  const gear = new Gear();
+  const both = ([[left, 1], [right, -1]] as const).map(([bone, m]) => {
+    const ring = new Mesh(new TorusGeometry(R, 0.0145, 16, 56), light);
+    const line = new Mesh(new BoxGeometry(0.03, 1, 0.003), web);
+    gear.take(ring);
+    gear.take(line);
+    return { m, ring, line, foot: caught(gear, bone, m, rest) };
+  });
+  const v = new Vector3();
+  const top = new Vector3();
+  const y = new Vector3(0, 1, 0);
+  const q = new Quaternion();
+  const quarter = new Quaternion().setFromAxisAngle(y, Math.PI / 2);
+  gear.follow = () => {
+    for (const { m, ring, line, foot } of both) {
+      const { at, turn } = foot();
+      at.add(v.set(0, ABOVE, 0).applyQuaternion(turn));
+      top.set(1.16, OVERHEAD, m * 0.1);
+      v.subVectors(top, at).normalize();
+      q.setFromUnitVectors(y, v);
+      ring.position.copy(at).addScaledVector(v, R - 0.064);
+      ring.quaternion.copy(q).multiply(quarter); // its opening faces along his leg
+      v.subVectors(top, ring.position);
+      const length = v.length() - R;
+      line.position.copy(ring.position).addScaledVector(v.normalize(), R + length / 2);
+      line.scale.y = length;
+      line.quaternion.copy(q);
+    }
+  };
+  return gear;
+};
+
 /**
  * What the band from his hands to his feet goes around, on each side: from one joint to the next, how thick he is there,
  * and which way it slips off: ahead of his arms, on the outside of his legs.
@@ -471,12 +593,12 @@ const AROUND = [
 /** Down the outside of his shoe and in under it, seen from the ankle: outward, up. */
 const UNDER = [[0.062, -0.045], [0.064, -0.09], [-0.05, -0.0935]];
 
-/** Under both shoes and up to his hands; it stretches between them. */
-export const footBand = (bone: (name: string) => Object3D) => {
+/** Under his shoes and up to his hands, or on one side only; it stretches between them. */
+export const footBand = (bone: (name: string) => Object3D, only?: 'L' | 'R') => {
   const free = 26; // spots between his hand and his shoe
   const half = 2 + free + UNDER.length;
-  const { gear, spots, lay } = strap(2 * half, false, 0.013, '#777');
-  const sides = (['L', 'R'] as const).map((s) => ({
+  const { gear, spots, lay } = strap(only ? half : 2 * half, false, 0.013, '#777');
+  const sides = (['L', 'R'] as const).filter((s) => !only || s === only).map((s) => ({
     m: s === 'L' ? 1 : -1,
     wrist: bone(`wrist_${s}`),
     foot: bone(`foot_${s}`),
@@ -487,7 +609,7 @@ export const footBand = (bone: (name: string) => Object3D) => {
   const near = new Vector3();
   gear.follow = () => {
     for (const { m, wrist, foot, held, parts } of sides) {
-      const spot = (k: number) => spots[m > 0 ? k : 2 * half - 1 - k];
+      const spot = (k: number) => spots[m > 0 || only ? k : 2 * half - 1 - k];
       const hand = spot(1);
       const shoe = 2 + free;
       wrist.localToWorld(hand.p.set(...held));

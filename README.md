@@ -4,7 +4,7 @@ Mobile-first calisthenics programs: a static Astro + Markdown site with a workou
 full-screen workout player. Progress is stored only on the phone (IndexedDB).
 
 **Status:** all 8 Beginner programs are built: 241 workouts with an overview page and player, and
-410 exercises. The site installs to a phone's home screen and works offline. A 3D athlete performs 227 of
+434 exercises. The site installs to a phone's home screen and works offline. A 3D athlete performs 260 of
 the exercises, which the start page's **Exercises** page lists with a search and filters; the rest show a clip or a
 placeholder until he learns them.
 Live: https://elixai.github.io/thenatics/
@@ -151,7 +151,6 @@ script lists these as "waiting for their exercise", and builds each one as soon 
 | `burpee-advanced.mp4` | Burpee (Advanced), used in the Intermediate and Advanced programs |
 | `burpees-no-jump-no-push-up.mp4` | Burpees (No Jump, No Push Up), for the planned all-exercises page |
 | `jump-burpee-across.mp4` | Jump Burpee (Across), used in the Intermediate programs |
-| `high-knee-raise-pull-up.mp4` | High Knee Raise Pull Up, not in the Thenx programs; for the planned all-exercises page |
 | `lunge-with-reach.mp4` | Lunge With Reach, not in the Thenx programs; for the planned all-exercises page |
 | `upward-dog.mp4` | Upward Dog, not in the Thenx programs; for the planned all-exercises page |
 | `single-leg-burpee.mp4` | Single Leg Burpee, used in the Intermediate and Advanced programs |

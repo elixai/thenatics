@@ -48,6 +48,15 @@
 #          prone: face down, chest up, arms long in front of him
 #          reverse-bar-chin: the same with his palms facing down, for chin ups; bars-behind: leaning forward on his toes
 #          between the dip bars, his hands on them behind his back
+#          reverse-hang: from the bar, his arms behind him; support-lean: between the dip bars, leaning forward;
+#          incline-wide: his hands far apart on the hand-bench; incline-pseudo: on the hand-box, next to his waist;
+#          planche (a high plank, fingers out to the sides), planche-lean (the same, leaning far forward),
+#          feet-in-bands and feet-in-rings (the same, his feet held up), straddle (hands on the parallettes, legs
+#          wide, heels down), straddle-lean (on his toes, leaning forward), feet-in-bands-high (feet in bands);
+#          side-band: on a band, its end in his right hand; knee-up: on his left leg, the other knee up,
+#          knee-up-reach: the same, arms straight ahead;
+#          hollow: flat with head and shoulders up, hands under his hips; elbows: on his elbows, legs long;
+#          star: arms and legs spread; legs-in: lying, feet up in front of him; post-hold: flat, his hands at the head-post
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
@@ -59,7 +68,8 @@
 #        of him, for one hand), dumbbell (upright at his chest), dumbbell-ends (held by its ends),
 #        dumbbell-upright (in front of his chest, both hands around its upper end),
 #        dumbbells (one in each hand), barbell (on his back), press-bar (in both hands), band (tied to a post), back-band (across his
-#        back), foot-band (under his shoes, up to his hands), weighted-vest
+#        back), foot-band (under his shoes, up to his hands), side-band (the same on his right side only), head-post (behind his
+#        head, for his hands), hung-bands, hung-bands-high and hung-rings (from above, for his feet), weighted-vest
 # fade   seconds to blend into the movement (0.3 when left out)
 # unwind true when he can't leave halfway, as in a handstand: he goes back to the start first.
 #        The movement must look right backward too. A number when he passes that position more
@@ -1215,3 +1225,172 @@
   from: plank
   view: { x: 0.36, y: 0.34, w: 1.95, h: 1.0, turn: -20 }
   still: 0
+- id: hanging-high-knee-raises
+  from: hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -50 }
+  gear: pull-up-bar
+  still: 1.5
+- id: hanging-knee-raises-weighted-vest
+  from: hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -54 }
+  gear: [pull-up-bar, weighted-vest]
+  still: 0.6
+- id: high-knee-raises-weighted-vest
+  from: hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -46 }
+  gear: [pull-up-bar, weighted-vest]
+  still: 0.72
+- id: hanging-switching-knee-raises-weighted-vest
+  from: hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -58 }
+  gear: [pull-up-bar, weighted-vest]
+  still: 0.54
+- id: high-knee-raise-pull-up
+  from: hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -48 }
+  gear: pull-up-bar
+  still: 1.4
+- id: side-to-side-hanging-knee-raises
+  from: hang
+  view: { x: 0.25, y: 1.24, w: 2.4, h: 2.86, turn: -70 }
+  gear: pull-up-bar
+  still: 0.56
+- id: reverse-hang-knee-raises
+  from: reverse-hang
+  view: { x: 0.25, y: 1.24, w: 2.2, h: 2.86, turn: -40 }
+  gear: pull-up-bar
+  still: 0.92
+- id: knee-raises-dip-bars
+  from: support
+  view: { x: 0.25, y: 1.10, w: 1.9, h: 2.42, turn: -40 }
+  gear: dip-bars
+  still: 0.8
+- id: high-knee-raises-dip-bars
+  from: support
+  view: { x: 0.25, y: 1.10, w: 1.9, h: 2.42, turn: -38 }
+  gear: dip-bars
+  still: 0.94
+- id: alternating-knee-raises-dip-bar
+  from: support
+  view: { x: 0.25, y: 1.10, w: 1.9, h: 2.42, turn: -42 }
+  gear: dip-bars
+  fade: 0.35
+  still: 0.45
+- id: full-planche-lean-hold-dip-bars
+  from: support-lean
+  view: { x: 0.34, y: 1.08, w: 2.1, h: 2.5, turn: -34 }
+  gear: dip-bars
+  still: 0
+- id: incline-archer-push-ups
+  from: incline-wide
+  view: { x: -0.06, y: 0.60, w: 2.3, h: 1.68, turn: -54 }
+  gear: hand-bench
+  still: 1.0
+- id: incline-pseudo-push-ups
+  from: incline-pseudo
+  view: { x: -0.16, y: 0.62, w: 2.0, h: 1.62, turn: -28 }
+  gear: hand-box
+  still: 1.15
+- id: incline-push-up-knee-raise
+  from: incline-plank
+  view: { x: -0.04, y: 0.60, w: 2.1, h: 1.7, turn: -30 }
+  gear: hand-box
+  unwind: 2
+  still: 2.0
+- id: push-up-knee-raise
+  from: plank
+  view: { x: 0.36, y: 0.36, w: 1.95, h: 1.04, turn: -24 }
+  unwind: 2
+  still: 1.6
+- id: planche-leans
+  from: planche
+  view: { x: 0.33, y: 0.38, w: 1.98, h: 1.1, turn: -20 }
+  still: 1.74
+- id: planche-lean-hold
+  from: planche-lean
+  view: { x: 0.28, y: 0.36, w: 1.9, h: 1.06, turn: -20 }
+  still: 0
+- id: straddle-planche-lean-kicks
+  from: straddle-lean
+  view: { x: 0.50, y: 0.46, w: 2.1, h: 1.26, turn: -28 }
+  gear: parallettes
+  unwind: true
+  still: 0.81
+- id: straddle-planche-lean-raises
+  from: straddle
+  view: { x: 0.52, y: 0.50, w: 2.2, h: 1.34, turn: -28 }
+  gear: parallettes
+  unwind: true
+  still: 2.55
+- id: assisted-planche-leans-resistance-band
+  from: feet-in-bands
+  view: { x: 0.36, y: 0.66, w: 2.16, h: 1.6, turn: -24 }
+  gear: hung-bands
+  unwind: true
+  still: 1.53
+- id: elevated-planche-leans-rings
+  from: feet-in-rings
+  view: { x: 0.38, y: 0.66, w: 2.2, h: 1.6, turn: -30 }
+  gear: hung-rings
+  unwind: true
+  still: 1.7
+- id: full-planche-lean-raises-with-resistance-band-on-parallettes
+  from: feet-in-bands-high
+  view: { x: 0.54, y: 0.74, w: 2.2, h: 1.74, turn: -28 }
+  gear: [hung-bands-high, parallettes]
+  unwind: true
+  still: 2.45
+- id: standing-knee-crunches
+  from: stand-head
+  view: { x: 0.26, y: 0.90, w: 1.5, h: 2.06, turn: -66 }
+  unwind: 2
+  still: 0.53
+- id: standing-side-crunches
+  from: stand-head
+  view: { x: 0.28, y: 0.90, w: 1.6, h: 2.06, turn: -72 }
+  unwind: 4
+  still: 0.79
+- id: standing-side-crunches-resistance-band
+  from: side-band
+  view: { x: 0.28, y: 0.88, w: 1.4, h: 2.02, turn: -66 }
+  gear: side-band
+  still: 0.9
+- id: reverse-lunge-knee-raise
+  from: knee-up-reach
+  view: { x: 0.34, y: 0.90, w: 1.8, h: 2.08, turn: -34 }
+  unwind: true
+  still: 0.9
+- id: single-leg-romanian-deadlift-and-knee-raises
+  from: knee-up
+  view: { x: 0.46, y: 0.90, w: 2.1, h: 2.08, turn: -24 }
+  unwind: true
+  still: 1.35
+- id: legs-down-hold
+  from: hollow
+  view: { x: 0.62, y: 0.30, w: 1.95, h: 1.0, turn: -22 }
+  still: 0
+- id: laying-knee-raises
+  from: elbows
+  view: { x: 0.62, y: 0.42, w: 1.95, h: 1.2, turn: -24 }
+  still: 1.15
+- id: laying-knee-raise-crunches-resistance-band
+  from: legs-in
+  view: { x: 0.24, y: 0.44, w: 2.65, h: 1.3, turn: -20 }
+  gear: band
+  still: 0.97
+- id: laying-knee-raises-hold-on-resistance-band
+  from: post-hold
+  view: { x: 0.38, y: 0.48, w: 2.95, h: 1.4, turn: -18 }
+  gear: [band, head-post]
+  still: 0.93
+- id: star-crunches
+  from: star
+  view: { x: 0.64, y: 0.50, w: 2.5, h: 1.5, turn: -36 }
+  unwind: true
+  still: 0.89
+- id: seated-alternating-knee-raises-dumbbell
+  from: seated-hold
+  view: { x: 0.44, y: 0.38, w: 1.75, h: 1.08, turn: -30 }
+  gear: dumbbell
+  fade: 0.45
+  still: 0.77

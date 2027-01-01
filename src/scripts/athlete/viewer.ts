@@ -48,6 +48,10 @@ import {
   flatBench,
   handBench,
   handBox,
+  headPost,
+  HUNG,
+  hungBands,
+  hungRings,
   lowBar,
   parallettes,
   pole,
@@ -103,8 +107,8 @@ interface Climb {
  * already wait for him. Anywhere else it would be in his way.
  */
 const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
-  parallettes: { used: ['tuck-hold'], waits: ['stand'] },
-  'dip-bars': { used: ['support', 'dip-stand', 'bars-behind'], waits: ['stand'] },
+  parallettes: { used: ['tuck-hold', 'straddle', 'straddle-lean', 'feet-in-bands-high'], waits: ['stand'] },
+  'dip-bars': { used: ['support', 'dip-stand', 'bars-behind', 'support-lean'], waits: ['stand'] },
   wall: { used: ['handstand'], waits: ['stand', 'plank'] },
   'back-wall': { used: ['wall-sit', 'wall-sit-flat'], waits: ['stand'] },
   'low-bar': {
@@ -123,17 +127,24 @@ const PLACES: Partial<Record<GearName, { used: Pose[]; waits: Pose[] }>> = {
   'decline-bench': { used: ['decline-plank'], waits: ['stand'] },
   stool: { used: ['stool'], waits: ['stand'] },
   box: { used: ['box-pike', 'diamond-pike', 'wide-pike', 'box-plank', 'box-diamond', 'split-box', 'split-goblet'], waits: ['stand'] },
-  'hand-box': { used: ['incline-diamond', 'incline-plank', 'box-tricep'], waits: ['stand'] },
+  'hand-box': { used: ['incline-diamond', 'incline-plank', 'box-tricep', 'incline-pseudo'], waits: ['stand'] },
   'tall-box': { used: ['tall-tricep'], waits: ['stand'] },
-  'hand-bench': { used: ['incline-bench'], waits: ['stand'] },
+  'hand-bench': { used: ['incline-bench', 'incline-wide'], waits: ['stand'] },
   'flat-bench': { used: ['bench-barbell', 'bench-dumbbells'], waits: ['stand'] },
   'commando-bar': { used: ['commando-hang'], waits: ['stand'] },
   'sit-bench': { used: ['sit-dumbbells'], waits: ['stand', 'stand-guard'] },
   'sit-box': { used: [], waits: ['stand', 'pistol', 'stand-guard'] },
   'step-box': { used: [], waits: ['stand'] },
   pole: { used: ['pistol-post'], waits: ['stand'] },
-  band: { used: [], waits: ['stand', 'seated', 'twist-bent'] },
+  band: { used: [], waits: ['stand', 'seated', 'twist-bent', 'lying', 'legs-in', 'flat', 'post-hold'] },
+  'head-post': { used: ['post-hold'], waits: ['stand', 'seated', 'flat'] },
+  'hung-bands': { used: ['feet-in-bands'], waits: ['stand', 'plank', 'planche'] },
+  'hung-bands-high': { used: ['feet-in-bands-high'], waits: ['stand', 'straddle'] },
+  'hung-rings': { used: ['feet-in-rings'], waits: ['stand', 'plank', 'planche'] },
 };
+
+/** What hangs from above, and the position in which his feet are in it. */
+const HELD_UP = [['hung-bands', 'feet-in-bands'], ['hung-bands-high', 'feet-in-bands-high'], ['hung-rings', 'feet-in-rings']] as const;
 
 const STANDING: MoveInfo['view'] = { x: 0.26, y: 0.88, w: 1, h: 1.95, turn: -46 };
 const FADE = 0.3;
@@ -146,8 +157,10 @@ const UNWIND_NEAR = 1.5;
 /** The moments at which he can leave a movement he can't leave halfway, its start and end included. */
 const exits = (unwind: NonNullable<MoveInfo['unwind']>, duration: number) =>
   Array.isArray(unwind) ? [0, ...unwind, duration] : Array.from({ length: Number(unwind) + 1 }, (_, i) => (i * duration) / Number(unwind));
+/** Sitting with his feet where a band from the post goes around them. */
+const SITTING: Pose[] = ['seated', 'twist-bent'];
 /** Hanging from the high bar. */
-const HANGING: Pose[] = ['hang', 'hang-wide', 'chin-hang', 'chin-hang-wide', 'chin-hang-close', 'chin-hang-one-arm', 'inverted-hang', 'chin-top', 'pull-top'];
+const HANGING: Pose[] = ['hang', 'reverse-hang', 'hang-wide', 'chin-hang', 'chin-hang-wide', 'chin-hang-close', 'chin-hang-one-arm', 'inverted-hang', 'chin-top', 'pull-top'];
 /** Positions high up: the camera waits until he is down again before it turns to what comes next. */
 const UP_THERE: Pose[] = [...HANGING, 'commando-hang', 'handstand'];
 const passesTheFloor = (from: Pose, to: Pose) => route(from, to).some((p) => !UP_THERE.includes(p));
@@ -189,11 +202,16 @@ export class Athlete {
     'sit-box': sitBox(),
     'step-box': stepBox(),
     pole: pole(),
+    'head-post': headPost(),
     band: post(),
     // these need him, so create() makes them
     strap: new Gear(),
     'back-band': new Gear(),
     'foot-band': new Gear(),
+    'side-band': new Gear(),
+    'hung-bands': new Gear(),
+    'hung-bands-high': new Gear(),
+    'hung-rings': new Gear(),
     dumbbell: new Gear(),
     'dumbbell-ends': new Gear(),
     'dumbbell-upright': new Gear(),
@@ -304,11 +322,15 @@ export class Athlete {
     athlete.gear.strap = band(bone('foot_L'), bone('foot_R'));
     athlete.gear['back-band'] = backBand(bone);
     athlete.gear['foot-band'] = footBand(bone);
+    athlete.gear['side-band'] = footBand(bone, 'R');
+    athlete.gear['hung-bands'] = hungBands(bone('foot_L'), bone('foot_R'), HUNG.bands);
+    athlete.gear['hung-bands-high'] = hungBands(bone('foot_L'), bone('foot_R'), HUNG['bands-high']);
+    athlete.gear['hung-rings'] = hungRings(bone('foot_L'), bone('foot_R'), HUNG.rings);
     athlete.man = man;
     athlete.skull = bone('head');
     athlete.ends = [athlete.skull, bone('foot_L'), bone('foot_R')];
     athlete.hips = [bone('root'), ...['L', 'R'].flatMap((s) => [bone(`upperleg01_${s}`), bone(`lowerleg01_${s}`)])];
-    athlete.scene.add(man, ...(['strap', 'back-band', 'foot-band', 'press-bar'] as const).map((g) => athlete.gear[g].group));
+    athlete.scene.add(man, ...(['strap', 'back-band', 'foot-band', 'side-band', 'hung-bands', 'hung-bands-high', 'hung-rings', 'press-bar'] as const).map((g) => athlete.gear[g].group));
     athlete.mixer = new AnimationMixer(man);
     athlete.mixer.addEventListener('finished', ({ action }) => athlete.arrive(action));
     return athlete;
@@ -572,8 +594,8 @@ export class Athlete {
           return gear.includes(name) || HANGING.some((p) => this.holds(p));
         case 'weighted-vest':
           return gear.includes(name);
-        case 'strap': // once he sits with his feet where it can go around them
-          return gear.includes('band') && at.every((p) => p === 'seated' || p === 'twist-bent');
+        case 'strap': // once his feet are where it can go around them
+          return gear.includes('band') && at.every((p) => (SITTING.includes(p) ? SITTING.includes(this.bound()) : p === this.bound()));
         case 'back-band': // once his hands are down, to hold its ends
           return gear.includes(name) && at.every((p) => p === 'diamond-plank' || p === 'incline-diamond' || p === 'box-tricep');
         case 'dumbbell': // from the moment his hands come together
@@ -588,12 +610,15 @@ export class Athlete {
           return this.inHand('split-barbell', 0.39) || this.inHand('stand-barbell', 0.8);
         case 'foot-band': // once his hands are on their way up with its ends
           return this.inHand('stand-band', 0.62);
+        case 'side-band':
+          return this.inHand('side-band', 0.5);
         case 'press-bar':
           return this.inHand('bench-barbell', 0.88);
       }
       const { used, waits } = PLACES[name]!;
       return !!this.climb?.gear.includes(name as GearName) || used.some((p) => this.holds(p)) || (gear.includes(name) && at.every((p) => waits.includes(p)));
     };
+    for (const [name, hold] of HELD_UP) this.gear[name].worn = !travel && pose === hold;
     let changing = false;
     for (const name of Object.keys(this.gear) as (GearName | 'strap')[]) changing = this.gear[name].update(wanted(name), dt) || changing;
     return changing;

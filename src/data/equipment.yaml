@@ -6,6 +6,7 @@
 - { id: pull-up-bar, name: Pull-up bar, short: Pull-up bar, icon: pull-up-bar }
 - { id: low-bar, name: Low bar (waist height) or sturdy table, short: Low bar, icon: low-bar }
 - { id: dip-bars, name: Dip bars or two sturdy chairs, short: Dip bars, icon: dip-bars }
+- { id: rings, name: Gymnastic rings or a suspension trainer, short: Rings, icon: rings }
 - { id: parallettes, name: Parallettes, short: Parallettes, icon: parallettes }
 - { id: dumbbells, name: Dumbbells, short: Dumbbells, icon: dumbbells }
 - { id: barbell, name: Barbell, short: Barbell, icon: barbell }
