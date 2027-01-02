@@ -69,6 +69,7 @@ export const POSE_NAMES = [
   'planche', 'planche-lean', 'feet-in-bands', 'feet-in-rings', 'straddle', 'straddle-lean', 'feet-in-bands-high',
   'side-band', 'knee-up', 'knee-up-reach', 'hollow', 'elbows', 'legs-in', 'post-hold', 'star',
   'hanging-l', 'hanging-tuck', 'prone-band',
+  'box-reverse', 'bench-hold', 'legs-bent',
 ] as const;
 export type Pose = (typeof POSE_NAMES)[number];
 

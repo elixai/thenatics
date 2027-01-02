@@ -59,6 +59,9 @@
 #          star: arms and legs spread; legs-in: lying, feet up in front of him; post-hold: flat, his hands at the head-post
 #          hanging-l and hanging-tuck: from the bar, thighs level, legs long or knees bent;
 #          prone-band: on his stomach, arms long in front of him, a band between his fists;
+#          box-reverse: hands on the floor behind him, heels on the hand-box, hips just off the floor;
+#          bench-hold: on his back on the flat-bench, holding on to it behind his head, legs up;
+#          legs-bent: lying, thighs upright, shins level
 #          box-plank (a high plank with his toes on the box), handstand (facing the wall)
 # view   what the camera frames, in meters: center (x, y), width and height;
 #        turn is where the camera stands: 0 is his side, -90 straight in front of him
@@ -1416,3 +1419,89 @@
   view: { x: 0.28, y: 0.34, w: 2.5, h: 1.16, turn: -36 }
   fade: 0.35
   still: 1.06
+- id: elevated-reverse-plank-raises
+  from: box-reverse
+  view: { x: 0.28, y: 0.50, w: 2.5, h: 1.44, turn: -24 }
+  gear: hand-box
+  still: 1.5
+- id: reverse-plank
+  from: reverse-plank
+  view: { x: 0.44, y: 0.42, w: 2.15, h: 1.14, turn: -26 }
+  still: 0
+- id: reverse-plank-pumps
+  from: reverse-plank
+  view: { x: 0.44, y: 0.42, w: 2.15, h: 1.14, turn: -26 }
+  still: 1.05
+- id: reverse-plank-raises
+  from: reverse-plank
+  view: { x: 0.44, y: 0.44, w: 2.15, h: 1.2, turn: -26 }
+  fade: 0.4
+  still: 0
+- id: high-side-plank-raises
+  from: side-plank
+  view: { x: 0.46, y: 0.57, w: 1.95, h: 1.48, turn: -18 }
+  fade: 0.55
+  still: 0.89
+- id: hip-raises
+  from: legs-bent
+  view: { x: 0.70, y: 0.56, w: 1.95, h: 1.5, turn: -24 }
+  still: 1.07
+- id: dragon-flag-hip-raises
+  from: bench-hold
+  view: { x: 0.92, y: 1.00, w: 2.3, h: 2.24, turn: -24 }
+  gear: flat-bench
+  still: 1.4
+- id: high-leg-raise-pull-up
+  from: hang
+  view: { x: 0.20, y: 1.50, w: 2.4, h: 3.3, turn: -48 }
+  gear: pull-up-bar
+  unwind: true
+  still: 1.7
+- id: corner-raises-dip-bar
+  from: support
+  view: { x: 0.25, y: 1.10, w: 1.9, h: 2.42, turn: -58 }
+  gear: dip-bars
+  still: 0.62
+- id: hip-raises-dip-bars
+  from: support
+  view: { x: 0.25, y: 1.10, w: 1.9, h: 2.42, turn: -34 }
+  gear: dip-bars
+  still: 0.69
+- id: leg-raises-on-dip-bars
+  from: support
+  view: { x: 0.10, y: 1.10, w: 2.1, h: 2.42, turn: -34 }
+  gear: dip-bars
+  still: 0.89
+- id: leg-raises-on-dip-bars-weighted-vest
+  from: support
+  view: { x: 0.10, y: 1.10, w: 2.1, h: 2.42, turn: -34 }
+  gear: [dip-bars, weighted-vest]
+  still: 0.8
+- id: alternating-curtsy-lunge
+  from: stand-guard
+  view: { x: 0.44, y: 0.92, w: 2.0, h: 2.04, turn: -60 }
+  unwind: 2
+  still: 4.05
+- id: curtsy-lunges
+  from: stand-guard
+  view: { x: 0.44, y: 0.90, w: 2.0, h: 2.0, turn: -56 }
+  fade: 0.5
+  unwind: true
+  still: 0.88
+- id: curtsy-lunges-dumbbell
+  from: stand-dumbbells
+  view: { x: 0.44, y: 0.92, w: 2.0, h: 2.04, turn: -60 }
+  gear: dumbbells
+  unwind: 2
+  still: 4.68
+- id: explosive-curtsy-lunges
+  from: stand-guard
+  view: { x: 0.44, y: 1.00, w: 2.1, h: 2.3, turn: -56 }
+  fade: 0.45
+  unwind: true
+  still: 1.26
+- id: lateral-lunge-and-curtsy-lunge
+  from: stand-guard
+  view: { x: 0.36, y: 0.93, w: 3.7, h: 2.1, turn: -76 }
+  unwind: true
+  still: 1.01

@@ -10,7 +10,7 @@ def cyl(a,b,r,n=14):
     a,b=np.array(a,float),np.array(b,float); d=nz(b-a); u=nz(np.cross(d,[.3,.2,.9])); v=np.cross(d,u); th=np.linspace(0,2*np.pi,n,endpoint=False); c=np.outer(np.cos(th),u)*r+np.outer(np.sin(th),v)*r
     P=np.vstack([a+c,b+c]); F=[[i,(i+1)%n,n+i] for i in range(n)]+[[(i+1)%n,n+(i+1)%n,n+i] for i in range(n)]; return P,np.array(F)
 def gear(name):
-    if name in('dips','to-support','jump-dips','to-dip-stand','jump-negative-dips','advanced-reverse-australian-chin-up','to-bars-behind','knee-raises-dip-bars','high-knee-raises-dip-bars','alternating-knee-raises-dip-bar','to-support-lean','full-planche-lean-hold-dip-bars'): return [cyl((rig.DX-.55,y,rig.DZ),(rig.DX+.55,y,rig.DZ),.019) for y in(-rig.DY,rig.DY)]
+    if name in('dips','to-support','jump-dips','to-dip-stand','jump-negative-dips','advanced-reverse-australian-chin-up','to-bars-behind','knee-raises-dip-bars','high-knee-raises-dip-bars','alternating-knee-raises-dip-bar','to-support-lean','full-planche-lean-hold-dip-bars','corner-raises-dip-bar','hip-raises-dip-bars','leg-raises-on-dip-bars','leg-raises-on-dip-bars-weighted-vest'): return [cyl((rig.DX-.55,y,rig.DZ),(rig.DX+.55,y,rig.DZ),.019) for y in(-rig.DY,rig.DY)]
     box=lambda x0,x1,h,w=.45,t=None:(lambda P:(P,np.array([[0,1,2],[0,2,3],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]])))(np.array([[x,y,z] for z in(h if t is None else t+0,0 if t is None else h-t) for x,y in((x0,-w),(x1,-w),(x1,w),(x0,w))]) if t is None else np.array([[x,y,z] for z in(h,h-t) for x,y in((x0,-w),(x1,-w),(x1,w),(x0,w))]))
     if name.startswith('elevated-planche') or 'feet-in' in name or 'resistance-band' in name and 'planche-lean' in name:
         def up(R,H,p): return [cyl(H['foot.'+s]+[0,0,-.02],[H['foot.'+s][0]*.5+.5,(-1 if s=='L' else 1)*.11,2.3],.008) for s in 'LR']
@@ -21,7 +21,7 @@ def gear(name):
     if name in('incline-tricep-extensions-resistance-band','to-box-tricep'): return [box(-.895,rig.HB['x'],rig.HB['h'],.38)]
     if name in('straight-bar-dips','to-bar-support','skull-crushers','to-bar-lean'): return [cyl((rig.LB[0],-.85,rig.LB[1]),(rig.LB[0],.85,rig.LB[1]),.016)]
     if 'commando' in name and 'australian' not in name: return [cyl((rig.BAR[0]-.78,0,rig.BAR[1]),(rig.BAR[0]+.78,0,rig.BAR[1]),.016)]
-    if name in('bench-press-barbell','to-bench-barbell','dumbbell-flys','to-bench-dumbbells'): return [box(.50,1.56,.45,.14,.08)]
+    if name in('bench-press-barbell','to-bench-barbell','dumbbell-flys','to-bench-dumbbells','dragon-flag-hip-raises','to-bench-hold'): return [box(.50,1.56,.45,.14,.08)]
     if name in('military-press-sitting-dumbbell','to-sit-dumbbells'): return [box(.50,.80,.45,.43,.08)]
     if name in('bench-dips','supinated-bench-dips','one-arm-bench-dips','to-bench','to-bench-reversed','to-one-arm-bench'): return [box(rig.BX,rig.BX+.32,rig.BH,.55,.08)]
     if name in('beginner-bench-dips','to-stool'): return [box(rig.BX,rig.BX+.36,rig.SH,.30,.05)]
@@ -35,6 +35,7 @@ def gear(name):
     if name in('box-step-up','box-jumps'): return [box(rig.SB['x']-.55,rig.SB['x'],rig.SB['h'],.38)]
     if name in('incline-explosive-negative-push-ups','incline-archer-push-ups','to-incline-wide'): return [box(rig.HB['x']-.30,rig.HB['x'],rig.HB['h'],.56,.08)]
     if 'incline' in name or name=='elevated-diamond-push-ups-feet-raised': return [box(rig.HB['x']-.55,rig.HB['x'],rig.HB['h'],.38)]
+    if name in('elevated-reverse-plank-raises','to-box-reverse'): return [box(rig.HB['x']-.55,rig.HB['x'],rig.HB['h'],.38)]
     if (name.startswith('elevated-') and 'australian' not in name) or name in('to-box-pike','to-box-plank','to-box-diamond','to-diamond-pike','to-wide-pike'): return [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)]
     if 'split' in name or name in('switching-lunges-dumbbells','to-stand-dumbbells','dumbbell-squats-and-lunge'):
         g=[] if 'split' not in name else [box(rig.BOX['x'],rig.BOX['x']+.55,rig.BOX['h'],.36)] if any(k in name for k in('goblet','vest','box')) else [box(rig.BX,rig.BX+.32,rig.BH,.55,.08)]
@@ -56,7 +57,7 @@ def gear(name):
     if 'australian' in name or name.startswith(('to-low-bar','to-face')): return rail(rig.LB)+([box(rig.BOXX-.42,rig.BOXX+.13,rig.BOXH,.38)] if 'elevated' in name or name=='to-low-bar-box' else [])
     if 'wall-sit' in name: return [cyl((rig.WX+.02,y,0),(rig.WX+.02,y,1.9),.02) for y in(-.7,-.35,0,.35,.7)]
     if name=='wall-walks' or 'handstand' in name: return [cyl((rig.WALL+.02,y,0),(rig.WALL+.02,y,2.3),.02) for y in(-.6,0,.6)]
-    if 'knee-raise' in name and ('hang' in name or 'high' in name) or name in('to-reverse-hang','to-hanging-l','hanging-l-sit-hold','to-hanging-tuck','hanging-tuck-l-sit-hold') or name.startswith('hanging-corner') or name.startswith('hanging-bar-crunches') or name in('jump-pull-ups','hanging-scapula-retractions','to-hang','pull-ups','to-inverted-hang','to-chin-top','hanging-on-the-bar','to-pull-top','pull-up-hold','to-hang-wide','pull-ups-wide-and-shoulder-and-close-grip','jump-negative-pull-ups-wide-shoulder-close') or 'chin-up' in name or 'chin-hang' in name: return [cyl((rig.BAR[0],-.75,rig.BAR[1]),(rig.BAR[0],.75,rig.BAR[1]),.016)]+[cyl((rig.BAR[0],y,0),(rig.BAR[0],y,rig.BAR[1]+.05),.03) for y in(-.75,.75)]
+    if 'knee-raise' in name and ('hang' in name or 'high' in name) or name in('high-leg-raise-pull-up','to-reverse-hang','to-hanging-l','hanging-l-sit-hold','to-hanging-tuck','hanging-tuck-l-sit-hold') or name.startswith('hanging-corner') or name.startswith('hanging-bar-crunches') or name in('jump-pull-ups','hanging-scapula-retractions','to-hang','pull-ups','to-inverted-hang','to-chin-top','hanging-on-the-bar','to-pull-top','pull-up-hold','to-hang-wide','pull-ups-wide-and-shoulder-and-close-grip','jump-negative-pull-ups-wide-shoulder-close') or 'chin-up' in name or 'chin-hang' in name: return [cyl((rig.BAR[0],-.75,rig.BAR[1]),(rig.BAR[0],.75,rig.BAR[1]),.016)]+[cyl((rig.BAR[0],y,0),(rig.BAR[0],y,rig.BAR[1]+.05),.03) for y in(-.75,.75)]
     if name in('tuck-l-sit-hold','to-tuck-hold') or 'straddle' in name or name.endswith('on-parallettes'): return [cyl((rig.PX-.24,y,rig.PZ),(rig.PX+.24,y,rig.PZ),.019) for y in(-rig.PY,rig.PY)]
     return []
 def shot(o,G,az,el,cx,cz,h,W,Hh,cy=0):
